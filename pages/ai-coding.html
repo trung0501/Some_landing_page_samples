@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tâm Tí Nị - Trợ lý AI cho lập trình viên</title>
+<meta name="description" content="Tâm Tí Nị là trợ lý AI giúp bạn viết, giải thích, kiểm thử và tái cấu trúc code ngay trong trình soạn thảo. Bạn vẫn là người quyết định.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f0c;
+    --bg-2: #141712;
+    --panel: #181c16;
+    --line: #2a3026;
+    --ink: #ece8dc;
+    --muted: #9aa092;
+    --lime: #d4ff3a;
+    --lime-dim: #a9cc2c;
+    --coral: #ff7a59;
+    --sky: #7cc7ff;
+    --violet: #c9a7ff;
+
+    --font-body: "Be Vietnam Pro", system-ui, sans-serif;
+    --font-display: "Fraunces", Georgia, serif;
+    --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+    --radius: 14px;
+    --space: clamp(1rem, 2.5vw, 1.5rem);
+    --section: clamp(4rem, 10vw, 7.5rem);
+    --max: 1180px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--ink);
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(rgba(236,232,220,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(236,232,220,.035) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-font-smoothing: antialiased;
+  }
+  img, svg { display: block; max-width: 100%; }
+  a { color: inherit; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; border-radius: 4px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .wrap { width: min(100% - 2 * var(--space), var(--max)); margin-inline: auto; }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: .78rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--lime);
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.08; margin: 0; letter-spacing: -.01em; }
+  h2 { font-size: clamp(2rem, 5vw, 3.4rem); }
+  h2 em, h1 em { font-style: italic; color: var(--lime); }
+  .lede { color: var(--muted); font-size: 1.08rem; max-width: 56ch; }
+  section { padding-block: var(--section); }
+  .section-head { display: grid; gap: .9rem; margin-bottom: clamp(2rem, 5vw, 3.5rem); max-width: 720px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    padding: .85rem 1.3rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .2s, background-color .2s, border-color .2s, color .2s;
+  }
+  .btn:hover { border-color: var(--ink); }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--lime); color: #11140c; border-color: var(--lime); }
+  .btn-primary:hover { background: #e4ff7a; border-color: #e4ff7a; }
+
+  /* ---------- Back link & header ---------- */
+  .backlink {
+    display: block;
+    font-family: var(--font-mono); font-size: .78rem;
+    text-align: center; padding: .45rem;
+    background: var(--lime); color: #11140c; text-decoration: none;
+  }
+  .backlink:hover { text-decoration: underline; }
+
+  header.site {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(12px);
+    background: rgba(13,15,12,.78);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .logo { display: flex; align-items: center; gap: .6rem; text-decoration: none; font-family: var(--font-display); font-size: 1.5rem; }
+  .logo-mark {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: grid; place-items: center;
+    background: var(--lime); color: #11140c;
+    font-family: var(--font-mono); font-weight: 700; font-size: .9rem;
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; margin: 0; padding: 0; }
+  .nav-links a { text-decoration: none; color: var(--muted); font-size: .95rem; transition: color .2s; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-cta { display: flex; gap: .75rem; align-items: center; }
+  .menu-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: 10px; width: 44px; height: 44px; cursor: pointer; }
+  .menu-toggle span { display: block; width: 18px; height: 2px; background: var(--ink); margin: 4px auto; transition: transform .25s, opacity .25s; }
+  .menu-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  .menu-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+  @media (max-width: 860px) {
+    .menu-toggle { display: block; }
+    .nav-cta .btn { display: none; }
+    .nav-links {
+      position: absolute; top: 68px; left: 0; right: 0;
+      flex-direction: column; gap: 0;
+      background: var(--bg-2); border-bottom: 1px solid var(--line);
+      padding: .5rem var(--space) 1rem;
+      display: none;
+    }
+    .nav-links.open { display: flex; }
+    .nav-links a { display: block; padding: .8rem 0; font-size: 1.05rem; border-bottom: 1px solid var(--line); }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero { padding-top: clamp(3rem, 8vw, 6rem); }
+  .hero-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .hero h1 { font-size: clamp(2.4rem, 6vw, 4.6rem); margin: 1rem 0 1.4rem; text-wrap: balance; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2rem; }
+  .hero-note { margin-top: 1.4rem; font-size: .88rem; color: var(--muted); display: flex; gap: .5rem; align-items: center; }
+  .hero-note::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px rgba(212,255,58,.15); }
+  @media (max-width: 960px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
+  .hero-grid > *, .tabs > *, .panel-grid > *, .roi > *, .cta-box > * { min-width: 0; }
+
+  /* ---------- Editor demo ---------- */
+  .editor {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 30px 80px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(212,255,58,.04);
+  }
+  .editor-bar {
+    display: flex; align-items: center; gap: .5rem;
+    padding: .7rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-2);
+    font-family: var(--font-mono); font-size: .78rem; color: var(--muted);
+  }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--line); }
+  .editor-bar .file { margin-left: .6rem; }
+  .editor-bar .status { margin-left: auto; display: flex; align-items: center; gap: .4rem; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .status.busy .status-dot { background: var(--coral); animation: pulse 1s infinite; }
+  .status.done .status-dot { background: var(--lime); }
+  @keyframes pulse { 50% { opacity: .3; } }
+
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; padding: 1rem 1rem .4rem; }
+  .chips-label { width: 100%; font-size: .78rem; color: var(--muted); font-family: var(--font-mono); }
+  .chip {
+    border: 1px solid var(--line); background: transparent;
+    border-radius: 999px; padding: .4rem .85rem;
+    font-size: .85rem; cursor: pointer;
+    transition: border-color .2s, background-color .2s, color .2s;
+  }
+  .chip:hover { border-color: var(--muted); }
+  .chip[aria-pressed="true"] { background: var(--lime); color: #11140c; border-color: var(--lime); }
+
+  .prompt-line {
+    margin: .6rem 1rem 0;
+    padding: .75rem .9rem;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px dashed var(--line);
+    font-family: var(--font-mono); font-size: .86rem;
+    min-height: 2.9rem;
+  }
+  .prompt-line .who { color: var(--lime); margin-right: .5rem; }
+  .caret { display: inline-block; width: .55em; height: 1.05em; background: var(--lime); vertical-align: -.15em; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .code {
+    margin: 0;
+    padding: 1rem 0;
+    font-family: var(--font-mono);
+    font-size: clamp(.72rem, 1.6vw, .82rem);
+    line-height: 1.7;
+    min-height: 300px;
+    overflow-x: auto;
+    counter-reset: ln;
+  }
+  .code .ln { display: block; padding-right: 1rem; white-space: pre; }
+  .code .ln::before {
+    counter-increment: ln; content: counter(ln);
+    display: inline-block; width: 3ch; margin: 0 1rem 0 .6rem;
+    text-align: right; color: #4a5244;
+  }
+  .thinking { padding: 0 1rem; color: var(--muted); font-family: var(--font-mono); font-size: .82rem; }
+  .thinking span { animation: pulse 1s infinite; }
+  .thinking span:nth-child(2) { animation-delay: .2s; }
+  .thinking span:nth-child(3) { animation-delay: .4s; }
+
+  .term {
+    border-top: 1px solid var(--line);
+    background: #0a0c09;
+    padding: .9rem 1rem;
+    font-family: var(--font-mono); font-size: .78rem;
+    min-height: 130px;
+    white-space: pre;
+    overflow-x: auto;
+    color: var(--muted);
+  }
+  .term .ok { color: var(--lime); }
+  .term .warn { color: var(--coral); }
+  .term .cmd { color: var(--ink); }
+  .editor-foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .7rem 1rem; border-top: 1px solid var(--line); font-size: .8rem; color: var(--muted); }
+  .editor-foot button { font-size: .8rem; padding: .45rem .9rem; white-space: nowrap; flex-shrink: 0; }
+
+  /* syntax */
+  .t-kw { color: var(--violet); }
+  .t-str { color: var(--lime-dim); }
+  .t-com { color: #5f6858; font-style: italic; }
+  .t-num { color: var(--coral); }
+  .t-fn { color: var(--sky); }
+
+  /* ---------- Stats ---------- */
+  .stats { padding-block: 0; }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-block: 1px solid var(--line);
+  }
+  .stat { padding: 2rem 1.2rem; border-right: 1px solid var(--line); }
+  .stat:last-child { border-right: 0; }
+  .stat b { display: block; font-family: var(--font-display); font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 400; color: var(--ink); }
+  .stat span { color: var(--muted); font-size: .9rem; }
+  @media (max-width: 760px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(2) { border-right: 0; }
+    .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  }
+
+  /* ---------- Feature tabs ---------- */
+  .tabs { display: grid; grid-template-columns: 280px 1fr; gap: 2rem; align-items: start; }
+  [role="tablist"] { display: grid; gap: .5rem; }
+  [role="tab"] {
+    text-align: left;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    cursor: pointer;
+    transition: border-color .2s, background-color .2s;
+  }
+  [role="tab"] strong { display: block; font-size: 1.02rem; }
+  [role="tab"] small { color: var(--muted); font-size: .85rem; }
+  [role="tab"] .num { font-family: var(--font-mono); font-size: .72rem; color: var(--muted); }
+  [role="tab"]:hover { border-color: var(--muted); }
+  [role="tab"][aria-selected="true"] { border-color: var(--lime); background: rgba(212,255,58,.06); }
+  [role="tab"][aria-selected="true"] .num { color: var(--lime); }
+
+  .panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .pane { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .pane-head { display: flex; justify-content: space-between; padding: .6rem 1rem; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: .74rem; color: var(--muted); }
+  .pane.ai { border-color: rgba(212,255,58,.35); }
+  .pane.ai .pane-head { color: var(--lime); }
+  .pane .code { min-height: 0; font-size: .76rem; }
+  .pane-text { padding: 1rem 1.1rem; font-size: .92rem; }
+  .pane-text p { margin: 0 0 .7rem; }
+  .pane-text code { font-family: var(--font-mono); font-size: .82em; background: var(--bg); padding: .1em .35em; border-radius: 4px; color: var(--coral); }
+  .panel-caption { margin-top: 1rem; color: var(--muted); font-size: .92rem; }
+  [role="tabpanel"][hidden] { display: none; }
+  [role="tabpanel"]:not([hidden]) { animation: fadeUp .35s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 960px) {
+    .tabs { grid-template-columns: minmax(0, 1fr); }
+    [role="tablist"] { grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); overflow-x: auto; padding-bottom: .4rem; }
+  }
+  @media (max-width: 680px) { .panel-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  /* ---------- Steps ---------- */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; counter-reset: step; }
+  .step { border-top: 1px solid var(--line); padding-top: 1.4rem; }
+  .step::before {
+    counter-increment: step; content: "0" counter(step);
+    font-family: var(--font-mono); color: var(--lime); font-size: .85rem;
+  }
+  .step h3 { font-size: 1.6rem; margin: .7rem 0 .5rem; }
+  .step p { color: var(--muted); margin: 0; }
+  .human-note {
+    margin-top: 3rem;
+    display: flex; gap: 1rem; align-items: flex-start;
+    padding: 1.3rem 1.5rem;
+    border: 1px solid var(--line); border-left: 3px solid var(--coral);
+    border-radius: 10px; background: var(--bg-2);
+  }
+  .human-note p { margin: 0; color: var(--muted); }
+  .human-note strong { color: var(--ink); }
+  @media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+
+  /* ---------- ROI calculator ---------- */
+  .roi { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .roi-form, .roi-result { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(1.3rem, 3vw, 2rem); }
+  .field { margin-bottom: 1.6rem; }
+  .field:last-child { margin-bottom: 0; }
+  .field-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .6rem; gap: 1rem; }
+  .field label { font-weight: 500; }
+  .field output { font-family: var(--font-mono); color: var(--lime); font-size: .95rem; white-space: nowrap; }
+  input[type="range"] { width: 100%; accent-color: var(--lime); height: 28px; cursor: pointer; }
+  .roi-result { display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; border-color: rgba(212,255,58,.35); }
+  .big { font-family: var(--font-display); font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1; color: var(--lime); }
+  .roi-row { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  .roi-row span:first-child { color: var(--muted); }
+  .roi-row span:last-child { font-family: var(--font-mono); text-align: right; white-space: nowrap; }
+  .fineprint { font-size: .8rem; color: var(--muted); margin: 0; }
+  @media (max-width: 860px) { .roi { grid-template-columns: 1fr; } }
+
+  /* ---------- Pricing ---------- */
+  .billing { display: inline-flex; align-items: center; gap: .9rem; margin-bottom: 2.5rem; font-size: .95rem; }
+  .switch {
+    position: relative; width: 56px; height: 30px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--bg-2); cursor: pointer; padding: 0;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 3px; left: 3px;
+    width: 22px; height: 22px; border-radius: 50%; background: var(--ink);
+    transition: transform .25s, background-color .25s;
+  }
+  .switch[aria-checked="true"]::after { transform: translateX(26px); background: var(--lime); }
+  .save-tag { font-family: var(--font-mono); font-size: .72rem; color: #11140c; background: var(--coral); padding: .2rem .5rem; border-radius: 6px; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; align-items: stretch; }
+  .plan {
+    display: flex; flex-direction: column;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 1.8rem;
+    transition: transform .25s, border-color .25s;
+  }
+  .plan:hover { transform: translateY(-4px); }
+  .plan.featured { border-color: var(--lime); position: relative; }
+  .plan.featured::before {
+    content: "Phổ biến nhất"; position: absolute; top: -12px; left: 1.8rem;
+    font-family: var(--font-mono); font-size: .72rem;
+    background: var(--lime); color: #11140c; padding: .2rem .6rem; border-radius: 6px;
+  }
+  .plan h3 { font-size: 1.7rem; }
+  .plan .desc { color: var(--muted); font-size: .92rem; min-height: 3em; margin: .4rem 0 1.2rem; }
+  .price { font-family: var(--font-display); font-size: 2.6rem; line-height: 1; }
+  .price small { font-family: var(--font-body); font-size: .85rem; color: var(--muted); }
+  .price-note { font-size: .8rem; color: var(--muted); min-height: 1.4em; margin: .4rem 0 1.4rem; }
+  .plan ul { list-style: none; padding: 0; margin: 0 0 1.8rem; display: grid; gap: .6rem; font-size: .93rem; flex: 1; }
+  .plan li { display: flex; gap: .6rem; }
+  .plan li::before { content: "→"; color: var(--lime); font-family: var(--font-mono); }
+  @media (max-width: 900px) { .plans { grid-template-columns: 1fr; max-width: 480px; } }
+
+  /* ---------- FAQ ---------- */
+  .faq { max-width: 820px; }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary {
+    list-style: none; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    padding: 1.3rem 0;
+    font-size: 1.1rem; font-weight: 500;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: "+"; font-family: var(--font-mono); font-size: 1.4rem; color: var(--lime);
+    transition: transform .25s;
+  }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq details p { margin: 0 0 1.4rem; color: var(--muted); max-width: 68ch; }
+
+  /* ---------- CTA ---------- */
+  .cta-box {
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: clamp(2rem, 6vw, 4rem);
+    background:
+      radial-gradient(600px 300px at 100% 0%, rgba(212,255,58,.12), transparent 60%),
+      var(--bg-2);
+    display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; align-items: center;
+  }
+  .signup { display: grid; gap: .8rem; }
+  .signup .row { display: flex; gap: .6rem; flex-wrap: wrap; }
+  .signup input, .signup select {
+    flex: 1 1 200px;
+    padding: .85rem 1rem; border-radius: 12px;
+    background: var(--bg); border: 1px solid var(--line);
+  }
+  .signup input:focus, .signup select:focus { border-color: var(--lime); outline: none; }
+  .signup input[aria-invalid="true"] { border-color: var(--coral); }
+  .form-msg { min-height: 1.4em; font-size: .88rem; margin: 0; }
+  .form-msg.error { color: var(--coral); }
+  .form-msg.success { color: var(--lime); }
+  @media (max-width: 860px) { .cta-box { grid-template-columns: 1fr; } }
+
+  footer { border-top: 1px solid var(--line); padding: 2.5rem 0; color: var(--muted); font-size: .88rem; }
+  .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+
+  /* ---------- Reveal on scroll ---------- */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<a class="backlink" href="../index.html">← Về trang mục lục</a>
+
+<header class="site">
+  <nav class="nav wrap" aria-label="Điều hướng chính">
+    <a class="logo" href="#top" aria-label="Tâm Tí Nị, về đầu trang"><span class="logo-mark" aria-hidden="true">T/</span>Tâm Tí Nị</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#tinh-nang">Tính năng</a></li>
+      <li><a href="#tiet-kiem">Tiết kiệm</a></li>
+      <li><a href="#bang-gia">Bảng giá</a></li>
+      <li><a href="#hoi-dap">Hỏi đáp</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a class="btn btn-primary" href="#dang-ky">Dùng thử miễn phí</a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="navLinks" aria-label="Mở menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Trợ lý AI cho lập trình viên</p>
+        <h1>Bạn nói <em>ý tưởng</em>.<br>Tâm Tí Nị viết bản nháp <span style="white-space:nowrap">đầu tiên.</span></h1>
+        <p class="lede">Tâm Tí Nị đọc ngữ cảnh dự án của bạn, gợi ý code, giải thích lỗi, viết test và đề xuất tái cấu trúc ngay trong trình soạn thảo. Mọi thay đổi đều chờ bạn duyệt.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#dang-ky">Bắt đầu miễn phí</a>
+          <a class="btn" href="#tinh-nang">Xem tính năng</a>
+        </div>
+        <p class="hero-note">Hỗ trợ VS Code, JetBrains và Neovim</p>
+      </div>
+
+      <div class="editor reveal" role="region" aria-label="Bản demo tương tác của Tâm Tí Nị">
+        <div class="editor-bar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="file" id="demoFile">email.js</span>
+          <span class="status" id="demoStatus"><span class="status-dot"></span><span id="demoStatusText">Sẵn sàng</span></span>
+        </div>
+        <div class="chips" role="group" aria-label="Chọn một yêu cầu mẫu">
+          <span class="chips-label">// chọn một yêu cầu để xem Tâm Tí Nị làm việc</span>
+          <button class="chip" data-demo="0" aria-pressed="false">Kiểm tra email hợp lệ</button>
+          <button class="chip" data-demo="1" aria-pressed="false">Gọi API có thử lại</button>
+          <button class="chip" data-demo="2" aria-pressed="false">Doanh thu từ CSV</button>
+        </div>
+        <div class="prompt-line" aria-live="polite"><span class="who">bạn ›</span><span id="demoPrompt"></span><span class="caret" aria-hidden="true"></span></div>
+        <pre class="code" aria-label="Code được tạo"><code id="demoCode"></code></pre>
+        <div class="term" id="demoTerm" aria-live="polite" aria-label="Kết quả chạy"></div>
+        <div class="editor-foot">
+          <span>Bản demo mô phỏng, không gọi AI thật</span>
+          <button class="btn" id="demoReplay" type="button">↻ Chạy lại</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats" aria-label="Số liệu nổi bật">
+    <div class="wrap stats-grid">
+      <div class="stat"><b data-count="38" data-suffix="%">0</b><span>thời gian viết code lặp lại được rút ngắn</span></div>
+      <div class="stat"><b data-count="120" data-suffix="K+">0</b><span>lập trình viên đang dùng hằng ngày</span></div>
+      <div class="stat"><b data-count="40" data-suffix="+">0</b><span>ngôn ngữ và framework được hỗ trợ</span></div>
+      <div class="stat"><b data-count="4.8" data-decimals="1" data-suffix="/5">0</b><span>điểm đánh giá trung bình</span></div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="tinh-nang">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Tính năng</p>
+        <h2>Bốn việc Tâm Tí Nị làm <em>tốt nhất</em></h2>
+        <p class="lede">Chọn từng tính năng để xem Tâm Tí Nị biến code của bạn thành gì.</p>
+      </div>
+
+      <div class="tabs reveal">
+        <div role="tablist" aria-label="Tính năng của Tâm Tí Nị" id="featureTabs">
+          <button role="tab" id="tab-0" aria-controls="panel-0" aria-selected="true" tabindex="0">
+            <span class="num">01</span><strong>Gợi ý tức thì</strong><small>Hoàn thành cả hàm từ vài ký tự đầu</small>
+          </button>
+          <button role="tab" id="tab-1" aria-controls="panel-1" aria-selected="false" tabindex="-1">
+            <span class="num">02</span><strong>Giải thích lỗi</strong><small>Hiểu vì sao hỏng, không chỉ sửa</small>
+          </button>
+          <button role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1">
+            <span class="num">03</span><strong>Viết test</strong><small>Phủ cả các trường hợp biên</small>
+          </button>
+          <button role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1">
+            <span class="num">04</span><strong>Tái cấu trúc</strong><small>Code gọn hơn, hành vi giữ nguyên</small>
+          </button>
+        </div>
+        <div id="featurePanels"><!-- được tạo bằng JS --></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Cách hoạt động</p>
+        <h2>Ba bước, <em>không</em> đổi thói quen</h2>
+      </div>
+      <div class="steps reveal">
+        <div class="step"><h3>Cài tiện ích</h3><p>Một cú nhấp trong trình soạn thảo bạn đang dùng. Không cần cấu hình phức tạp.</p></div>
+        <div class="step"><h3>Viết hoặc hỏi</h3><p>Gõ code như bình thường, hoặc mô tả bằng tiếng Việt điều bạn muốn làm.</p></div>
+        <div class="step"><h3>Duyệt và chấp nhận</h3><p>Xem từng thay đổi dưới dạng diff. Chấp nhận, sửa lại, hoặc bỏ qua.</p></div>
+      </div>
+      <div class="human-note reveal">
+        <span aria-hidden="true" style="font-size:1.4rem">⚑</span>
+        <p><strong>AI có thể sai.</strong> Tâm Tí Nị viết bản nháp nhanh, nhưng bạn vẫn là người hiểu hệ thống và chịu trách nhiệm cuối cùng. Hãy đọc kỹ, chạy test và review code AI như code của một đồng nghiệp mới.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROI CALCULATOR -->
+  <section id="tiet-kiem" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Ước tính tiết kiệm</p>
+        <h2>Nhóm của bạn lấy lại <em>bao nhiêu giờ</em>?</h2>
+        <p class="lede">Kéo các thanh trượt để ước tính thời gian và chi phí tiết kiệm mỗi tháng.</p>
+      </div>
+      <div class="roi reveal">
+        <form class="roi-form" id="roiForm" onsubmit="return false">
+          <div class="field">
+            <div class="field-top"><label for="roiTeam">Số lập trình viên</label><output for="roiTeam" id="roiTeamOut">8 người</output></div>
+            <input type="range" id="roiTeam" min="1" max="100" value="8">
+          </div>
+          <div class="field">
+            <div class="field-top"><label for="roiHours">Giờ viết code mỗi tuần / người</label><output for="roiHours" id="roiHoursOut">25 giờ</output></div>
+            <input type="range" id="roiHours" min="5" max="45" value="25">
+          </div>
+          <div class="field">
+            <div class="field-top"><label for="roiRate">Chi phí mỗi giờ / người</label><output for="roiRate" id="roiRateOut">250.000 ₫</output></div>
+            <input type="range" id="roiRate" min="100000" max="1500000" step="50000" value="250000">
+          </div>
+          <div class="field">
+            <div class="field-top"><label for="roiGain">Mức tăng hiệu suất giả định</label><output for="roiGain" id="roiGainOut">20%</output></div>
+            <input type="range" id="roiGain" min="5" max="40" value="20">
+          </div>
+        </form>
+        <div class="roi-result" aria-live="polite">
+          <div>
+            <p class="eyebrow" style="margin:0 0 .8rem">Giờ tiết kiệm mỗi tháng</p>
+            <div class="big" id="roiSavedHours">0</div>
+          </div>
+          <div>
+            <div class="roi-row"><span>Giá trị thời gian tiết kiệm</span><span id="roiSavedMoney">0 ₫</span></div>
+            <div class="roi-row"><span>Chi phí gói Nhóm</span><span id="roiCost">0 ₫</span></div>
+            <div class="roi-row"><span>Lợi ích ròng mỗi tháng</span><span id="roiNet" style="color:var(--lime)">0 ₫</span></div>
+          </div>
+          <p class="fineprint">Con số chỉ mang tính minh họa, tính với 4,33 tuần mỗi tháng và gói Nhóm thanh toán theo năm. Hiệu quả thực tế tùy vào loại công việc.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="bang-gia" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Bảng giá</p>
+        <h2>Bắt đầu miễn phí, <em>nâng cấp</em> khi cần</h2>
+      </div>
+      <div class="billing reveal">
+        <span id="lblMonthly">Theo tháng</span>
+        <button class="switch" role="switch" aria-checked="false" id="billingSwitch" aria-labelledby="lblYearly"></button>
+        <span id="lblYearly">Theo năm</span>
+        <span class="save-tag">Tiết kiệm 20%</span>
+      </div>
+      <div class="plans reveal">
+        <article class="plan">
+          <h3>Cá nhân</h3>
+          <p class="desc">Cho người mới học và dự án nhỏ.</p>
+          <div class="price"><span data-monthly="0" data-yearly="0">0 ₫</span></div>
+          <p class="price-note">Miễn phí mãi mãi</p>
+          <ul>
+            <li>2.000 gợi ý mỗi tháng</li>
+            <li>Giải thích lỗi cơ bản</li>
+            <li>1 trình soạn thảo</li>
+          </ul>
+          <a class="btn" href="#dang-ky">Bắt đầu</a>
+        </article>
+        <article class="plan featured">
+          <h3>Pro</h3>
+          <p class="desc">Cho lập trình viên làm việc hằng ngày.</p>
+          <div class="price"><span data-monthly="249000" data-yearly="199000">249.000 ₫</span> <small>/ tháng</small></div>
+          <p class="price-note" data-note-yearly="Thanh toán 2.388.000 ₫ mỗi năm">Thanh toán hằng tháng</p>
+          <ul>
+            <li>Gợi ý không giới hạn</li>
+            <li>Trò chuyện theo ngữ cảnh dự án</li>
+            <li>Viết test và tái cấu trúc</li>
+            <li>Mọi trình soạn thảo</li>
+          </ul>
+          <a class="btn btn-primary" href="#dang-ky">Dùng thử 14 ngày</a>
+        </article>
+        <article class="plan">
+          <h3>Nhóm</h3>
+          <p class="desc">Cho đội ngũ cần quản trị và bảo mật.</p>
+          <div class="price"><span data-monthly="449000" data-yearly="359000">449.000 ₫</span> <small>/ người / tháng</small></div>
+          <p class="price-note" data-note-yearly="Thanh toán 4.308.000 ₫ / người / năm">Thanh toán hằng tháng</p>
+          <ul>
+            <li>Mọi tính năng của Pro</li>
+            <li>Không dùng code của bạn để huấn luyện</li>
+            <li>Quản lý quyền và nhật ký sử dụng</li>
+            <li>Hỗ trợ ưu tiên</li>
+          </ul>
+          <a class="btn" href="#dang-ky">Liên hệ</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="hoi-dap" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Hỏi đáp</p>
+        <h2>Những câu <em>hay được hỏi</em></h2>
+      </div>
+      <div class="faq reveal">
+        <details>
+          <summary>Tâm Tí Nị có thay thế lập trình viên không?</summary>
+          <p>Không. Tâm Tí Nị giúp bạn bỏ qua phần việc lặp lại và có bản nháp nhanh hơn, nhưng thiết kế hệ thống, hiểu yêu cầu nghiệp vụ và quyết định cuối cùng vẫn là việc của con người.</p>
+        </details>
+        <details>
+          <summary>Code của tôi có bị dùng để huấn luyện mô hình không?</summary>
+          <p>Với gói Nhóm, code của bạn không bao giờ được dùng để huấn luyện. Với gói Cá nhân và Pro, bạn có thể tắt tùy chọn chia sẻ dữ liệu trong phần cài đặt bất cứ lúc nào.</p>
+        </details>
+        <details>
+          <summary>Code do AI tạo ra có đáng tin không?</summary>
+          <p>Thường là một điểm khởi đầu tốt, nhưng không phải lúc nào cũng đúng. Tâm Tí Nị có thể tạo ra code có lỗi tinh vi hoặc dùng API đã cũ. Hãy luôn đọc lại, chạy test và review như với mọi pull request khác.</p>
+        </details>
+        <details>
+          <summary>Tôi có thể viết yêu cầu bằng tiếng Việt không?</summary>
+          <p>Có. Bạn có thể mô tả bằng tiếng Việt, tiếng Anh hoặc trộn cả hai. Tên biến và comment sẽ theo phong cách bạn đang dùng trong dự án.</p>
+        </details>
+        <details>
+          <summary>Tôi có thể hủy gói bất cứ lúc nào không?</summary>
+          <p>Có. Gói tháng dừng ở cuối chu kỳ hiện tại. Gói năm được hoàn tiền theo tỷ lệ trong 30 ngày đầu.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="dang-ky" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta-box reveal">
+        <div>
+          <p class="eyebrow">Dùng thử miễn phí</p>
+          <h2 style="margin-top:.8rem">Viết ít hơn, <em>nghĩ</em> nhiều hơn.</h2>
+          <p class="lede" style="margin-top:1rem">Nhận lời mời dùng thử gói Pro 14 ngày, không cần thẻ thanh toán.</p>
+        </div>
+        <form class="signup" id="signupForm" novalidate>
+          <div class="row">
+            <label class="sr-only" for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="ban@congty.vn" autocomplete="email" required aria-describedby="formMsg">
+          </div>
+          <div class="row">
+            <label class="sr-only" for="role">Vai trò</label>
+            <select id="role" name="role" aria-describedby="formMsg">
+              <option value="">Bạn đang làm vai trò gì?</option>
+              <option>Frontend</option>
+              <option>Backend</option>
+              <option>Fullstack</option>
+              <option>Sinh viên</option>
+              <option>Khác</option>
+            </select>
+            <button class="btn btn-primary" type="submit">Nhận lời mời</button>
+          </div>
+          <p class="form-msg" id="formMsg" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 Tâm Tí Nị. Thương hiệu hư cấu, chỉ dùng cho mục đích minh họa.</span>
+    <a href="../index.html">← Về trang mục lục</a>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const vnd = (n) => new Intl.NumberFormat("vi-VN").format(Math.round(n)) + " ₫";
+
+  /* ---------- Syntax highlighter (nhỏ gọn, đủ cho demo) ---------- */
+  const KEYWORDS = {
+    js: "const|let|var|function|return|async|await|if|else|for|of|in|import|from|export|new|class|try|catch|throw|true|false|null|undefined|typeof|while|describe|it|expect",
+    py: "def|return|import|from|as|if|else|for|in|print|True|False|None|with|class|try|except",
+  };
+  const escapeHtml = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+  function highlight(src, lang) {
+    const comment = lang === "py" ? "#.*" : "\\/\\/.*";
+    const re = new RegExp(
+      `(${comment})|("(?:[^"\\\\\\n]|\\\\.)*"?|'(?:[^'\\\\\\n]|\\\\.)*'?|\`[^\`]*\`?)|\\b(${KEYWORDS[lang]})\\b|\\b(\\d+(?:\\.\\d+)?)\\b|([A-Za-z_]\\w*)(?=\\()`,
+      "g"
+    );
+    let out = "", last = 0, m;
+    while ((m = re.exec(src))) {
+      out += escapeHtml(src.slice(last, m.index));
+      const cls = m[1] ? "com" : m[2] ? "str" : m[3] ? "kw" : m[4] ? "num" : "fn";
+      out += `<span class="t-${cls}">${escapeHtml(m[0])}</span>`;
+      last = re.lastIndex;
+    }
+    out += escapeHtml(src.slice(last));
+    return out.split("\n").map((l) => `<span class="ln">${l || " "}</span>`).join("");
+  }
+
+  /* ---------- Hero demo ---------- */
+  const DEMOS = [
+    {
+      file: "email.js", lang: "js",
+      prompt: "Viết hàm kiểm tra email hợp lệ, kèm test",
+      code: `// Kiểm tra email hợp lệ (rút gọn theo RFC 5322)
+export function isValidEmail(input) {
+  if (typeof input !== "string") return false;
+  const email = input.trim().toLowerCase();
+  const pattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/;
+  return email.length <= 254 && pattern.test(email);
+}`,
+      term: [
+        ["cmd", "$ npm test"],
+        ["ok", "✓ chấp nhận \"an.nguyen@tamtini.dev\""],
+        ["ok", "✓ từ chối \"an@@tamtini\""],
+        ["ok", "✓ từ chối chuỗi rỗng"],
+        ["ok", "✓ từ chối giá trị không phải chuỗi"],
+        ["", "4 test đã qua · 0.41s"],
+      ],
+    },
+    {
+      file: "weather.js", lang: "js",
+      prompt: "Gọi API lấy thời tiết Hà Nội, tự thử lại khi lỗi",
+      code: `// Lấy thời tiết, thử lại với độ trễ tăng dần
+const API = "https://api.example.com/weather";
+
+export async function getWeather(city = "Hà Nội", retries = 3) {
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(\`\${API}?q=\${encodeURIComponent(city)}\`);
+      if (!res.ok) throw new Error(\`HTTP \${res.status}\`);
+      return await res.json();
+    } catch (err) {
+      if (attempt === retries) throw err;
+      await new Promise((r) => setTimeout(r, 2 ** attempt * 200));
+    }
+  }
+}`,
+      term: [
+        ["cmd", "$ node weather.js"],
+        ["warn", "⚠ Lần 1 thất bại: HTTP 503, thử lại sau 400ms"],
+        ["ok", "✓ Lần 2 thành công"],
+        ["", "{ city: \"Hà Nội\", temp: 21, desc: \"Mưa phùn nhẹ\" }"],
+      ],
+    },
+    {
+      file: "doanh_thu.py", lang: "py",
+      prompt: "Đọc file CSV, tính tổng doanh thu theo tháng",
+      code: `# Tổng doanh thu theo tháng từ file CSV
+import pandas as pd
+
+def doanh_thu_theo_thang(path: str) -> pd.DataFrame:
+    df = pd.read_csv(path, parse_dates=["ngay"])
+    df["thang"] = df["ngay"].dt.to_period("M")
+    return (
+        df.groupby("thang")["doanh_thu"]
+          .sum()
+          .reset_index()
+    )
+
+print(doanh_thu_theo_thang("don_hang.csv"))`,
+      term: [
+        ["cmd", "$ python doanh_thu.py"],
+        ["", "     thang   doanh_thu"],
+        ["", "0  2026-09   182400000"],
+        ["", "1  2026-10   205750000"],
+        ["", "2  2026-11   231900000"],
+      ],
+    },
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const chips = document.querySelectorAll(".chip");
+  const promptEl = $("demoPrompt"), codeEl = $("demoCode"), termEl = $("demoTerm");
+  const statusEl = $("demoStatus"), statusText = $("demoStatusText"), fileEl = $("demoFile");
+  let runId = 0, current = 0;
+
+  function setStatus(state, text) {
+    statusEl.className = "status " + state;
+    statusText.textContent = text;
+  }
+
+  async function runDemo(index) {
+    const id = ++runId;
+    const alive = () => id === runId;
+    const d = DEMOS[index];
+    current = index;
+    chips.forEach((c) => c.setAttribute("aria-pressed", String(+c.dataset.demo === index)));
+    fileEl.textContent = d.file;
+    promptEl.textContent = "";
+    codeEl.innerHTML = "";
+    termEl.innerHTML = "";
+
+    if (reduceMotion) {
+      promptEl.textContent = d.prompt;
+      codeEl.innerHTML = highlight(d.code, d.lang);
+      termEl.innerHTML = d.term.map(([c, t]) => `<div class="${c}">${escapeHtml(t)}</div>`).join("");
+      setStatus("done", "Hoàn tất");
+      return;
+    }
+
+    setStatus("busy", "Đang nhận yêu cầu");
+    for (let i = 1; i <= d.prompt.length; i++) {
+      if (!alive()) return;
+      promptEl.textContent = d.prompt.slice(0, i);
+      await sleep(22);
+    }
+
+    setStatus("busy", "Đang suy nghĩ");
+    codeEl.innerHTML = '<span class="thinking">Tâm Tí Nị đang đọc ngữ cảnh<span>.</span><span>.</span><span>.</span></span>';
+    await sleep(700);
+    if (!alive()) return;
+
+    setStatus("busy", "Đang viết code");
+    for (let i = 0; i <= d.code.length; i += 3) {
+      if (!alive()) return;
+      codeEl.innerHTML = highlight(d.code.slice(0, i), d.lang);
+      await sleep(14);
+    }
+    codeEl.innerHTML = highlight(d.code, d.lang);
+
+    setStatus("busy", "Đang chạy");
+    await sleep(350);
+    for (const [cls, text] of d.term) {
+      if (!alive()) return;
+      const line = document.createElement("div");
+      line.className = cls;
+      line.textContent = text;
+      termEl.appendChild(line);
+      await sleep(cls === "cmd" ? 450 : 180);
+    }
+    setStatus("done", "Hoàn tất");
+  }
+
+  chips.forEach((c) => c.addEventListener("click", () => runDemo(+c.dataset.demo)));
+  $("demoReplay").addEventListener("click", () => runDemo(current));
+
+  // Tự chạy demo đầu tiên khi editor xuất hiện trên màn hình
+  const editor = document.querySelector(".editor");
+  const startObs = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) { runDemo(0); startObs.disconnect(); }
+  }, { threshold: 0.3 });
+  startObs.observe(editor);
+
+  /* ---------- Feature tabs ---------- */
+  const FEATURES = [
+    {
+      left: { label: "bạn gõ", lang: "js", code: `function formatVND(` },
+      right: { label: "tâm tí nị gợi ý · Tab để nhận", lang: "js", code: `function formatVND(amount) {
+  return new Intl.NumberFormat("vi-VN", {
+    style: "currency",
+    currency: "VND",
+  }).format(amount);
+}
+
+formatVND(1250000); // "1.250.000 ₫"` },
+      caption: "Tâm Tí Nị đoán ý định từ tên hàm và các file liên quan trong dự án.",
+    },
+    {
+      left: { label: "lỗi trong console", lang: "js", code: `// TypeError: Cannot read properties
+//   of undefined (reading 'map')
+
+function UserList({ users }) {
+  return users.map((u) => u.name);
+}` },
+      right: { label: "tâm tí nị giải thích", html: `
+        <p><strong>Nguyên nhân:</strong> lần render đầu, dữ liệu chưa tải xong nên <code>users</code> là <code>undefined</code>. Gọi <code>.map</code> trên <code>undefined</code> sẽ gây lỗi.</p>
+        <p><strong>Cách sửa:</strong> đặt giá trị mặc định cho prop, ví dụ <code>{ users = [] }</code>, hoặc hiển thị trạng thái đang tải khi chưa có dữ liệu.</p>
+        <p style="margin:0;color:var(--muted)">Tâm Tí Nị chỉ ra dòng 4 là nơi phát sinh lỗi.</p>` },
+      caption: "Hiểu nguyên nhân giúp bạn không lặp lại lỗi cũ.",
+    },
+    {
+      left: { label: "hàm của bạn", lang: "js", code: `export function slugify(text) {
+  return text
+    .normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}` },
+      right: { label: "tâm tí nị viết test", lang: "js", code: `describe("slugify", () => {
+  it("bỏ dấu tiếng Việt", () => {
+    expect(slugify("Phở Hà Nội")).toBe("pho-ha-noi");
+  });
+  it("xử lý chữ đ", () => {
+    expect(slugify("đường")).toBe("duong");
+  });
+  it("cắt gạch nối thừa", () => {
+    expect(slugify("  !Xin chào!  ")).toBe("xin-chao");
+  });
+  it("chuỗi rỗng", () => {
+    expect(slugify("")).toBe("");
+  });
+});` },
+      caption: "Tâm Tí Nị để ý chữ “Đ” viết hoa chưa được xử lý và gợi ý thêm một test cho trường hợp này.",
+    },
+    {
+      left: { label: "trước", lang: "js", code: `getUser(id, function (err, user) {
+  if (err) return handle(err);
+  getOrders(user.id, function (err, orders) {
+    if (err) return handle(err);
+    render(user, orders);
+  });
+});` },
+      right: { label: "sau · hành vi giữ nguyên", lang: "js", code: `try {
+  const user = await getUser(id);
+  const orders = await getOrders(user.id);
+  render(user, orders);
+} catch (err) {
+  handle(err);
+}` },
+      caption: "Chuyển callback lồng nhau sang async/await, kèm diff để bạn duyệt từng dòng.",
+    },
+  ];
+
+  const panelsWrap = $("featurePanels");
+  const pane = (p, ai) => `
+    <div class="pane${ai ? " ai" : ""}">
+      <div class="pane-head"><span>${p.label}</span><span>${ai ? "✦ AI" : ""}</span></div>
+      ${p.html ? `<div class="pane-text">${p.html}</div>` : `<pre class="code"><code>${highlight(p.code, p.lang)}</code></pre>`}
+    </div>`;
+  panelsWrap.innerHTML = FEATURES.map((f, i) => `
+    <div role="tabpanel" id="panel-${i}" aria-labelledby="tab-${i}" tabindex="0" ${i ? "hidden" : ""}>
+      <div class="panel-grid">${pane(f.left, false)}${pane(f.right, true)}</div>
+      <p class="panel-caption">${f.caption}</p>
+    </div>`).join("");
+
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(i, focus) {
+    tabs.forEach((t, j) => {
+      const on = i === j;
+      t.setAttribute("aria-selected", on);
+      t.tabIndex = on ? 0 : -1;
+      $("panel-" + j).hidden = !on;
+    });
+    if (focus) tabs[i].focus();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => selectTab(i));
+    t.addEventListener("keydown", (e) => {
+      const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+      if (e.key in keys) { e.preventDefault(); selectTab((i + keys[e.key] + tabs.length) % tabs.length, true); }
+      else if (e.key === "Home") { e.preventDefault(); selectTab(0, true); }
+      else if (e.key === "End") { e.preventDefault(); selectTab(tabs.length - 1, true); }
+    });
+  });
+
+  /* ---------- ROI calculator ---------- */
+  const TEAM_PRICE_YEARLY = 359000;
+  const roi = { team: $("roiTeam"), hours: $("roiHours"), rate: $("roiRate"), gain: $("roiGain") };
+  function updateRoi() {
+    const team = +roi.team.value, hours = +roi.hours.value, rate = +roi.rate.value, gain = +roi.gain.value / 100;
+    $("roiTeamOut").textContent = team + " người";
+    $("roiHoursOut").textContent = hours + " giờ";
+    $("roiRateOut").textContent = vnd(rate);
+    $("roiGainOut").textContent = Math.round(gain * 100) + "%";
+
+    const savedHours = team * hours * 4.33 * gain;
+    const savedMoney = savedHours * rate;
+    const cost = team * TEAM_PRICE_YEARLY;
+    $("roiSavedHours").textContent = new Intl.NumberFormat("vi-VN").format(Math.round(savedHours)) + " giờ";
+    $("roiSavedMoney").textContent = vnd(savedMoney);
+    $("roiCost").textContent = vnd(cost);
+    $("roiNet").textContent = vnd(savedMoney - cost);
+  }
+  Object.values(roi).forEach((el) => el.addEventListener("input", updateRoi));
+  updateRoi();
+
+  /* ---------- Pricing toggle ---------- */
+  const sw = $("billingSwitch");
+  function animateNumber(el, to) {
+    const from = +el.dataset.current || +el.dataset.monthly;
+    el.dataset.current = to;
+    if (reduceMotion || from === to) { el.textContent = vnd(to); return; }
+    const start = performance.now(), dur = 400;
+    const step = (now) => {
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = vnd(from + (to - from) * eased);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  sw.addEventListener("click", () => {
+    const yearly = sw.getAttribute("aria-checked") !== "true";
+    sw.setAttribute("aria-checked", yearly);
+    document.querySelectorAll("[data-monthly]").forEach((el) => animateNumber(el, +(yearly ? el.dataset.yearly : el.dataset.monthly)));
+    document.querySelectorAll("[data-note-yearly]").forEach((el) => {
+      el.dataset.noteMonthly ??= el.textContent;
+      el.textContent = yearly ? el.dataset.noteYearly : el.dataset.noteMonthly;
+    });
+  });
+  $("lblMonthly").addEventListener("click", () => sw.getAttribute("aria-checked") === "true" && sw.click());
+  $("lblYearly").addEventListener("click", () => sw.getAttribute("aria-checked") !== "true" && sw.click());
+
+  /* ---------- Signup form ---------- */
+  const form = $("signupForm"), email = $("email"), msg = $("formMsg");
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const value = email.value.trim();
+    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+    msg.className = "form-msg";
+    if (!value || !valid) {
+      email.setAttribute("aria-invalid", "true");
+      msg.classList.add("error");
+      msg.textContent = value ? "Email chưa đúng định dạng, ví dụ: ban@congty.vn" : "Bạn hãy nhập email để nhận lời mời.";
+      email.focus();
+      return;
+    }
+    email.removeAttribute("aria-invalid");
+    msg.classList.add("success");
+    msg.textContent = `Đã ghi nhận! Lời mời sẽ được gửi tới ${value} (mô phỏng, không gửi email thật).`;
+    form.reset();
+  });
+  email.addEventListener("input", () => email.removeAttribute("aria-invalid"));
+
+  /* ---------- Mobile menu ---------- */
+  const toggle = document.querySelector(".menu-toggle"), links = $("navLinks");
+  const setMenu = (open) => {
+    toggle.setAttribute("aria-expanded", open);
+    toggle.setAttribute("aria-label", open ? "Đóng menu" : "Mở menu");
+    links.classList.toggle("open", open);
+  };
+  toggle.addEventListener("click", () => setMenu(toggle.getAttribute("aria-expanded") !== "true"));
+  links.addEventListener("click", (e) => e.target.closest("a") && setMenu(false));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") { setMenu(false); toggle.focus(); }
+  });
+
+  /* ---------- Count-up stats & reveal ---------- */
+  function countUp(el) {
+    const target = +el.dataset.count, dec = +(el.dataset.decimals || 0), suffix = el.dataset.suffix || "";
+    const fmt = (v) => v.toFixed(dec).replace(".", ",") + suffix;
+    if (reduceMotion) { el.textContent = fmt(target); return; }
+    const start = performance.now(), dur = 1400;
+    const step = (now) => {
+      const p = Math.min(1, (now - start) / dur);
+      el.textContent = fmt(target * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add("in");
+      if (en.target.dataset.count) countUp(en.target);
+      io.unobserve(en.target);
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll(".reveal, [data-count]").forEach((el) => io.observe(el));
+})();
+</script>
+</body>
+</html>
