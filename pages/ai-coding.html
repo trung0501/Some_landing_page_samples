@@ -115,6 +115,7 @@
   .nav-links { display: flex; justify-content: center; gap: clamp(1.25rem, 2.2vw, 2.25rem); list-style: none; margin: 0; padding: 0; white-space: nowrap; }
   .nav-links a { text-decoration: none; color: var(--muted); font-size: .95rem; transition: color .2s; }
   .nav-links a:hover { color: var(--ink); }
+  .nav-links-cta { display: none; }
   .nav-cta { display: flex; gap: 1.25rem; align-items: center; justify-self: end; }
   .nav-cta .btn { height: var(--ctl-h); padding: 0 1.3rem; font-size: .95rem; }
   /* Đồng hồ + ngày trên header */
@@ -162,6 +163,9 @@
     }
     .nav-links.open { display: flex; }
     .nav-links a { display: block; padding: .8rem 0; font-size: 1.05rem; border-bottom: 1px solid var(--line); }
+    /* Nút dùng thử thay cho nút bị ẩn trên header */
+    .nav-links .nav-links-cta { display: block; padding-top: 1rem; }
+    .nav-links .nav-links-cta .btn { display: flex; width: 100%; height: 48px; padding: 0 1.3rem; color: #11140c; border-bottom: 1px solid var(--lime); font-size: 1rem; }
   }
 
   /* ---------- Hero ---------- */
@@ -461,6 +465,7 @@
       <li><a href="#tiet-kiem">Tiết kiệm</a></li>
       <li><a href="#bang-gia">Bảng giá</a></li>
       <li><a href="#hoi-dap">Hỏi đáp</a></li>
+      <li class="nav-links-cta"><a class="btn btn-primary" href="#dang-ky">Dùng thử miễn phí</a></li>
     </ul>
     <div class="nav-cta">
       <div class="clock" aria-label="Giờ và ngày hiện tại">
