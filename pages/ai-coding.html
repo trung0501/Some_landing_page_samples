@@ -236,7 +236,8 @@
   /* ---------- Hero ---------- */
   .hero { padding-top: clamp(3rem, 8vw, 6rem); }
   .hero-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
-  .hero h1 { font-size: clamp(2.4rem, 6vw, 4.6rem); margin: 1rem 0 1.4rem; text-wrap: balance; }
+  .hero h1 { font-size: clamp(2.4rem, 4.9vw, 4rem); margin: 1rem 0 1.4rem; text-wrap: balance; }
+  .nowrap { white-space: nowrap; }
   .hero-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2rem; }
   .hero-note { margin-top: 1.4rem; font-size: .88rem; color: var(--muted); display: flex; gap: .5rem; align-items: center; }
   .hero-note::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-ink); box-shadow: 0 0 0 4px rgba(212,255,58,.15); }
@@ -565,7 +566,7 @@
     <div class="wrap hero-grid">
       <div>
         <p class="eyebrow">Trợ lý AI cho lập trình viên</p>
-        <h1>Bạn nói <em>ý tưởng</em>.<br>Tâm Tí Nị viết bản nháp <span style="white-space:nowrap">đầu tiên.</span></h1>
+        <h1>Bạn nói <em>ý tưởng</em>.<br>Tâm Tí Nị viết <span class="nowrap">bản nháp đầu tiên.</span></h1>
         <p class="lede">Tâm Tí Nị đọc ngữ cảnh dự án của bạn, gợi ý code, giải thích lỗi, viết test và đề xuất tái cấu trúc ngay trong trình soạn thảo. Mọi thay đổi đều chờ bạn duyệt.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#dang-ky">Bắt đầu miễn phí</a>
