@@ -193,11 +193,6 @@
   .menu-btn[aria-expanded="true"] span { background: transparent; }
   .menu-btn[aria-expanded="true"] span::before { transform: translateY(6px) rotate(45deg); }
   .menu-btn[aria-expanded="true"] span::after { transform: translateY(-6px) rotate(-45deg); }
-  .backlink {
-    font-size: .85rem; text-decoration: none; color: var(--muted);
-    padding: .35rem .7rem; border: 1px dashed var(--line); border-radius: 999px; white-space: nowrap;
-  }
-  .backlink:hover { color: var(--ink); border-color: var(--ink); }
 
   /* Màn hình vừa: ẩn ô ngày để menu không xuống dòng */
   @media (min-width: 1181px) and (max-width: 1379px) { .clock-date { display: none; } }
@@ -550,9 +545,8 @@
   @media (min-width: 900px) { .signup-grid { grid-template-columns: 1fr 1fr; gap: 4rem; } }
 
   /* ---------- Footer ---------- */
-  .site-footer { padding: 3rem 0; }
-  .footer-row { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: center; }
-  .site-footer p { color: var(--muted); font-size: .9rem; }
+  .site-footer { border-top: 1px solid var(--line); padding: 2.5rem 0; color: var(--muted); font-size: .88rem; }
+  .footer-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
 
   /* ---------- Toast ---------- */
   .toast {
@@ -1114,8 +1108,8 @@
 
 <footer class="site-footer">
   <div class="wrap footer-row">
-    <a class="brand" href="#top">Zen</a>
-    <a class="backlink" href="../index.html">← Về trang mục lục</a>
+    <span>© 2026 Zen.</span>
+    <a href="../index.html">← Về trang mục lục</a>
   </div>
 </footer>
 
