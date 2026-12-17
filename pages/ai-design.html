@@ -321,14 +321,19 @@
 
   /* ---------- Số liệu ---------- */
   .stats { border-block: 2px solid var(--ink); background: var(--yellow); color: var(--dark); }
-  .stats ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); }
-  .stats li { padding: 1.4rem 1rem; border-right: 1px solid rgba(22,20,15,.2); border-bottom: 1px solid rgba(22,20,15,.2); }
-  .stats b { display: block; font-family: var(--font-display); font-size: clamp(1.8rem, 5vw, 2.8rem); letter-spacing: -.03em; line-height: 1.1; }
-  .stats span { font-size: .9rem; }
+  /* Canh giữa theo .wrap: không đặt margin: 0 để giữ margin-inline: auto */
+  .stats ul { list-style: none; margin-block: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); }
+  .stats li { display: grid; gap: .35rem; align-content: center; padding: 1.4rem 1rem; }
+  .stats li:nth-child(odd) { padding-left: 0; border-right: 1px solid rgba(22,20,15,.22); }
+  .stats li:nth-child(-n+2) { border-bottom: 1px solid rgba(22,20,15,.22); }
+  .stats b { display: block; font-family: var(--font-display); font-size: clamp(1.8rem, 5vw, 2.8rem); letter-spacing: -.03em; line-height: 1.05; }
+  .stats span { font-size: .9rem; line-height: 1.4; }
   @media (min-width: 760px) {
     .stats ul { grid-template-columns: repeat(4, 1fr); }
-    .stats li { border-bottom: 0; padding: 1.8rem 1.4rem; }
-    .stats li:last-child { border-right: 0; }
+    .stats li { padding: 2rem clamp(1rem, 2.5vw, 2rem); border: 0; border-left: 1px solid rgba(22,20,15,.22); }
+    .stats li:nth-child(odd) { border-right: 0; padding-left: clamp(1rem, 2.5vw, 2rem); }
+    .stats li:first-child { padding-left: 0; border-left: 0; }
+    .stats li:nth-child(-n+2) { border-bottom: 0; }
   }
 
   /* ---------- Tab vai trò ---------- */
@@ -466,20 +471,18 @@
 
   /* ---------- Bảng giá ---------- */
   .pricing-controls { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; margin-bottom: 2rem; }
-  .billing { display: inline-flex; align-items: center; gap: .7rem; font-weight: 600; }
-  .switch {
-    position: relative; width: 60px; height: 34px; border-radius: 999px; border: 2px solid var(--ink);
-    background: var(--card); cursor: pointer; padding: 0; flex: none;
+  .billing { display: inline-flex; padding: 4px; gap: 4px; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); }
+  .billing-opt {
+    display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .4rem 1.1rem;
+    border: 0; border-radius: 999px; background: transparent; color: var(--ink); font-weight: 600; cursor: pointer;
+    transition: background-color .2s, color .2s;
   }
-  .switch::after {
-    content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
-    background: var(--ink); transition: transform .25s;
-  }
-  .switch[aria-checked="true"] { background: var(--blue); border-color: var(--blue); }
-  .switch[aria-checked="true"]::after { transform: translateX(26px); background: #fff; }
+  .billing-opt:hover { background: var(--paper-2); }
+  .billing-opt[aria-checked="true"] { background: var(--blue); color: #fff; }
   .save-tag { font-size: .78rem; background: var(--tangerine); padding: .15rem .55rem; border-radius: 999px; font-weight: 600; color: var(--dark); }
   .plans { display: grid; gap: var(--gap); align-items: stretch; }
-  .plan { border: 2px solid var(--ink); border-radius: var(--radius); padding: 1.6rem; background: var(--card); display: grid; gap: 1rem; align-content: start; }
+  .plan { border: 2px solid var(--ink); border-radius: var(--radius); padding: 1.6rem; background: var(--card); display: flex; flex-direction: column; gap: 1rem; }
+  .plan-desc { min-height: 3.2em; }
   .plan.featured { background: var(--blue); color: #fff; border-color: var(--ink); box-shadow: 8px 8px 0 var(--ink); }
   .plan.featured .plan-desc, .plan.featured .per, .plan.featured li { color: #e3e6ff; }
   .plan-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
@@ -488,7 +491,13 @@
   .plan-desc { color: var(--muted); font-size: .95rem; }
   .price { font-family: var(--font-display); font-size: clamp(2.2rem, 6vw, 2.8rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
   .price small { font-size: 1rem; font-weight: 600; }
-  .per { font-size: .85rem; color: var(--muted); min-height: 1.4em; }
+  .per { font-size: .85rem; color: var(--muted); min-height: 2.6em; }
+  /* Dòng giá tháng gốc khi chọn trả theo năm; giữ chiều cao để thẻ không nhảy */
+  .was { min-height: 1.4em; margin-bottom: -.6rem; font-size: .95rem; color: var(--muted); }
+  .was s { text-decoration-thickness: 2px; }
+  .plan.featured .was { color: #e3e6ff; }
+  .per b { color: var(--ink); font-weight: 600; }
+  .plan.featured .per b { color: #fff; }
   .plan ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; font-size: .95rem; }
   .plan li { padding-left: 1.5rem; position: relative; color: var(--muted); }
   .plan li::before { content: ""; position: absolute; left: 0; top: .55em; width: 10px; height: 10px; border: 2px solid currentColor; border-radius: 2px; transform: rotate(45deg); }
@@ -969,10 +978,9 @@
       </div>
 
       <div class="pricing-controls">
-        <div class="billing">
-          <span id="billing-label">Thanh toán theo năm</span>
-          <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="billing-label" id="billing"></button>
-          <span class="save-tag">Tiết kiệm 20%</span>
+        <div class="billing" id="billing" role="radiogroup" aria-label="Chu kỳ thanh toán">
+          <button class="billing-opt" type="button" role="radio" aria-checked="true" data-cycle="month">Theo tháng</button>
+          <button class="billing-opt" type="button" role="radio" aria-checked="false" data-cycle="year" tabindex="-1">Theo năm <span class="save-tag">−20%</span></button>
         </div>
       </div>
 
@@ -980,8 +988,9 @@
         <article class="plan" aria-labelledby="plan-free">
           <div class="plan-head"><h3 id="plan-free">Nháp</h3></div>
           <p class="plan-desc">Cho sinh viên và người mới muốn thử AI trong quy trình.</p>
-          <p class="price">0đ</p>
-          <p class="per">Miễn phí mãi mãi</p>
+          <p class="was" aria-hidden="true"></p>
+          <p class="price">0đ<small>/tháng</small></p>
+          <p class="per">Miễn phí mãi mãi, không cần thẻ thanh toán</p>
           <ul>
             <li>30 lượt phác mỗi tháng</li>
             <li>Xưởng bảng màu và kiểm tra tương phản</li>
@@ -993,8 +1002,9 @@
         <article class="plan featured" aria-labelledby="plan-pro">
           <div class="plan-head"><h3 id="plan-pro">Pro</h3><span class="flag">Phổ biến</span></div>
           <p class="plan-desc">Cho designer tự do và người làm sáng tạo độc lập.</p>
-          <p class="price" data-price="pro">199.000đ<small>/tháng</small></p>
-          <p class="per" data-per="pro">Thanh toán 2.388.000đ mỗi năm</p>
+          <p class="was" data-was="pro"></p>
+          <p class="price" data-price="pro">249.000đ<small>/tháng</small></p>
+          <p class="per" data-per="pro"></p>
           <ul>
             <li>Lượt phác không giới hạn</li>
             <li>Phác tay → wireframe, xuất SVG và PDF</li>
@@ -1007,12 +1017,13 @@
         <article class="plan" aria-labelledby="plan-studio">
           <div class="plan-head"><h3 id="plan-studio">Studio</h3></div>
           <p class="plan-desc">Cho agency và team in-house cần giữ đúng bộ nhận diện.</p>
+          <p class="was" data-was="studio"></p>
+          <p class="price" data-price="studio">1.095.000đ<small>/tháng</small></p>
+          <p class="per" data-per="studio"></p>
           <div class="seats">
             <div class="seats-row"><label for="seats">Số thành viên</label><output id="seats-out" for="seats">5 người</output></div>
             <input class="slider" type="range" id="seats" min="3" max="50" value="5" aria-valuetext="5 người">
           </div>
-          <p class="price" data-price="studio">875.000đ<small>/tháng</small></p>
-          <p class="per" data-per="studio">175.000đ mỗi người, thanh toán theo năm</p>
           <ul>
             <li>Mọi tính năng của Pro</li>
             <li>Nạp brand guideline, khoá bảng màu và font</li>
@@ -1430,25 +1441,45 @@
   /* ---------- Bảng giá ---------- */
   const fmt = (n) => new Intl.NumberFormat("vi-VN").format(n) + "đ";
   const PRICES = { pro: { month: 249000, year: 199000 }, studio: { month: 219000, year: 175000 } };
-  const billing = $("#billing");
+  const cycleBtns = $$(".billing-opt");
   const seats = $("#seats");
   const seatsOut = $("#seats-out");
   const updatePrices = () => {
-    const yearly = billing.getAttribute("aria-checked") === "true";
-    const key = yearly ? "year" : "month";
+    const yearly = $('.billing-opt[aria-checked="true"]').dataset.cycle === "year";
     const n = +seats.value;
-    const pro = PRICES.pro[key];
-    const studioTotal = PRICES.studio[key] * n;
-    $('[data-price="pro"]').innerHTML = `${fmt(pro)}<small>/tháng</small>`;
-    $('[data-per="pro"]').textContent = yearly ? `Thanh toán ${fmt(pro * 12)} mỗi năm` : "Thanh toán hằng tháng, huỷ bất cứ lúc nào";
-    $('[data-price="studio"]').innerHTML = `${fmt(studioTotal)}<small>/tháng</small>`;
-    $('[data-per="studio"]').textContent = `${fmt(PRICES.studio[key])} mỗi người, ${yearly ? "thanh toán theo năm" : "thanh toán hằng tháng"}`;
+    const plans = {
+      pro: { month: PRICES.pro.month, year: PRICES.pro.year, unit: "" },
+      studio: { month: PRICES.studio.month * n, year: PRICES.studio.year * n, unit: ` (${fmt(PRICES.studio[yearly ? "year" : "month"])} mỗi người)` },
+    };
+    for (const [key, p] of Object.entries(plans)) {
+      const shown = yearly ? p.year : p.month;
+      $(`[data-price="${key}"]`).innerHTML = `${fmt(shown)}<small>/tháng</small>`;
+      $(`[data-was="${key}"]`).innerHTML = yearly
+        ? `<span class="sr-only">Giá khi trả theo tháng: </span><s>${fmt(p.month)}/tháng</s>`
+        : "";
+      $(`[data-per="${key}"]`).innerHTML = yearly
+        ? `Thanh toán ${fmt(p.year * 12)} mỗi năm${p.unit}. <b>Tiết kiệm ${fmt((p.month - p.year) * 12)}/năm</b>`
+        : `Thanh toán hằng tháng${p.unit}. Trả theo năm chỉ <b>${fmt(p.year)}/tháng</b>`;
+    }
     seatsOut.textContent = `${n} người`;
     seats.setAttribute("aria-valuetext", `${n} người`);
   };
-  billing.addEventListener("click", () => {
-    billing.setAttribute("aria-checked", String(billing.getAttribute("aria-checked") !== "true"));
+  const selectCycle = (btn, focus = false) => {
+    cycleBtns.forEach((b) => {
+      const on = b === btn;
+      b.setAttribute("aria-checked", String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+    if (focus) btn.focus();
     updatePrices();
+  };
+  cycleBtns.forEach((btn, i) => {
+    btn.addEventListener("click", () => selectCycle(btn));
+    btn.addEventListener("keydown", (e) => {
+      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+      e.preventDefault();
+      selectCycle(cycleBtns[(i + 1) % cycleBtns.length], true);
+    });
   });
   seats.addEventListener("input", updatePrices);
   updatePrices();
