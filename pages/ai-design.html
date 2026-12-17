@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zen - Trợ lý AI đồng sáng tạo cho designer</title>
+<meta name="description" content="Zen là trợ lý AI cho designer UI/UX, graphic và người làm sáng tạo: dựng moodboard từ brief, gợi ý bảng màu đạt chuẩn tương phản, biến bản phác tay thành wireframe. Quyết định thẩm mỹ vẫn là của bạn.">
+<meta name="theme-color" content="#f3efe6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500&family=Patrick+Hand&display=swap" rel="stylesheet">
+<script>
+  // Áp dụng giao diện đã lưu trước khi vẽ trang để không bị nháy màu
+  (() => {
+    let t = null;
+    try { t = localStorage.getItem("zen-theme"); } catch {}
+    document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+  })();
+</script>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f3efe6;
+    --paper-2: #e9e2d3;
+    --card: #fbf9f4;
+    --ink: #16140f;
+    --muted: #5b5548;
+    --line: #d5ccba;
+    --blue: #2f3cff;
+    --blue-deep: #1f29c9;
+    --tangerine: #ff6a2b;
+    --pink: #ffa6c9;
+    --yellow: #ffd23f;
+    --mint: #a8e6cf;
+    --graphite: #2d2a24;
+    --success: #1d7a46;
+    --danger: #b3261e;
+
+    --font-display: "Bricolage Grotesque", "Archivo", system-ui, sans-serif;
+    --font-body: "Archivo", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --font-hand: "Patrick Hand", "Comic Sans MS", cursive;
+
+    --radius: 20px;
+    --radius-sm: 10px;
+    --gap: clamp(1rem, 2.5vw, 1.5rem);
+    --section: clamp(4rem, 10vw, 7.5rem);
+    --max: 1200px;
+    --shadow: 0 1px 0 var(--ink), 0 24px 60px -32px rgba(22, 20, 15, .45);
+
+    /* Màu theo giao diện sáng / tối */
+    --accent-ink: #2f3cff;   /* chữ, viền màu nhấn */
+    --dark: #16140f;         /* chữ tối cố định trên mảng màu tươi */
+    --field: #ffffff;
+    --header-bg: rgba(243, 239, 230, .86);
+    --topbar-bg: #e3e5ff;
+    --topbar-ink: #1f29c9;
+    --topbar-line: #cdd0fb;
+    --studio-bg: #16140f;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #121110;
+    --paper-2: #1a1814;
+    --card: #1f1d18;
+    --ink: #f1ece0;
+    --muted: #b4ac9a;
+    --line: #3b372d;
+    --danger: #ff8a80;
+    --accent-ink: #a3a9ff;
+    --field: #17150f;
+    --header-bg: rgba(18, 17, 16, .84);
+    --topbar-bg: #2f3cff;
+    --topbar-ink: #ffffff;
+    --topbar-line: transparent;
+    --studio-bg: #0a0908;
+    --shadow: 0 1px 0 var(--ink), 0 24px 60px -32px rgba(0, 0, 0, .8);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--paper);
+    -webkit-font-smoothing: antialiased;
+  }
+  img, svg { max-width: 100%; display: block; }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.08; letter-spacing: -.02em; margin: 0; }
+  p { margin: 0; }
+  a { color: inherit; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: min(100% - 2.5rem, var(--max)); margin-inline: auto; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .skip {
+    position: absolute; left: 1rem; top: -4rem; z-index: 100;
+    background: var(--ink); color: var(--paper); padding: .6rem 1rem; border-radius: 999px;
+  }
+  .skip:focus { top: 1rem; }
+
+  /* ---------- Nút chung ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 48px; padding: .7rem 1.3rem;
+    border: 2px solid var(--ink); border-radius: 999px;
+    font-weight: 600; text-decoration: none; cursor: pointer;
+    background: var(--card); color: var(--ink);
+    transition: transform .2s, box-shadow .2s, background-color .2s;
+  }
+  .btn:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+  .btn:active { transform: none; box-shadow: none; }
+  .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-primary:hover { box-shadow: 4px 4px 0 var(--ink); }
+  .btn[disabled] { opacity: .6; cursor: progress; transform: none; box-shadow: none; }
+
+  .eyebrow {
+    font-family: var(--font-mono); font-size: .78rem; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--accent-ink); display: inline-flex; align-items: center; gap: .5rem;
+  }
+  .eyebrow::before { content: ""; width: 10px; height: 10px; border: 2px solid currentColor; }
+  .section { padding-block: var(--section); }
+  .section-head { display: grid; gap: .9rem; max-width: 46rem; margin-bottom: clamp(2rem, 5vw, 3.5rem); }
+  .section-head h2 { font-size: clamp(2rem, 5.5vw, 3.6rem); font-weight: 700; }
+  .section-head p { color: var(--muted); font-size: 1.08rem; max-width: 60ch; }
+
+  /* ---------- Thanh về mục lục + header ---------- */
+  .topbar {
+    display: block; text-align: center; padding: .45rem 1rem;
+    font-family: var(--font-mono); font-size: .78rem; text-decoration: none;
+    background: var(--topbar-bg); color: var(--topbar-ink); border-bottom: 1px solid var(--topbar-line);
+  }
+  .topbar:hover { text-decoration: underline; }
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--header-bg);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .wrap-wide { width: min(100% - 2.5rem, 1320px); margin-inline: auto; }
+  /* Lưới 3 cột: logo | menu canh giữa | cụm công cụ bên phải */
+  .header-row {
+    --ctl-h: 44px; /* chiều cao chung cho đồng hồ, nút sáng/tối, nút menu, nút CTA */
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center; column-gap: 1.5rem; min-height: 72px;
+  }
+  .brand { display: inline-flex; align-items: center; gap: .6rem; text-decoration: none; font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; letter-spacing: -.03em; white-space: nowrap; }
+  .brand-mark { width: 34px; height: 34px; flex: none; }
+  .site-nav ul { display: flex; justify-content: center; gap: clamp(1.1rem, 2vw, 2rem); list-style: none; margin: 0; padding: 0; white-space: nowrap; }
+  .site-nav li a {
+    display: inline-block; padding: .3rem 0; text-decoration: none; font-weight: 500; font-size: .95rem; color: var(--muted);
+    background: linear-gradient(var(--accent-ink), var(--accent-ink)) left bottom / 0 2px no-repeat;
+    transition: background-size .25s, color .2s;
+  }
+  .site-nav li a:hover { color: var(--ink); background-size: 100% 2px; }
+  .site-nav .nav-cta-mobile { display: none; }
+  .header-tools { display: flex; align-items: center; gap: 1.1rem; justify-self: end; }
+  .tools { display: flex; align-items: center; gap: .5rem; padding-right: 1.1rem; border-right: 1px solid var(--line); }
+  .clock { display: flex; gap: .5rem; }
+  .clock-chip {
+    display: inline-flex; align-items: center; gap: .45rem;
+    height: var(--ctl-h); padding: 0 .95rem;
+    border: 1.5px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink);
+    font-family: var(--font-mono); font-size: .82rem; white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .clock-chip svg { width: 15px; height: 15px; flex: none; color: var(--accent-ink); }
+  .theme-toggle, .menu-btn {
+    display: grid; place-items: center; flex: none; padding: 0;
+    width: var(--ctl-h); height: var(--ctl-h); border-radius: 50%;
+    border: 1.5px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer;
+    transition: border-color .2s;
+  }
+  .theme-toggle:hover, .menu-btn:hover { border-color: var(--ink); }
+  .theme-toggle svg { width: 18px; height: 18px; transition: transform .4s ease; }
+  .theme-toggle:active svg { transform: rotate(-30deg); }
+  .theme-toggle .i-sun, [data-theme="dark"] .theme-toggle .i-moon { display: none; }
+  [data-theme="dark"] .theme-toggle .i-sun { display: block; }
+  .header-cta { min-height: var(--ctl-h); padding: 0 1.3rem; font-size: .95rem; white-space: nowrap; }
+  .menu-btn { display: none; }
+  .menu-btn span, .menu-btn span::before, .menu-btn span::after {
+    display: block; width: 18px; height: 2px; background: var(--ink); position: relative; transition: transform .25s;
+  }
+  .menu-btn span::before, .menu-btn span::after { content: ""; position: absolute; left: 0; }
+  .menu-btn span::before { top: -6px; }
+  .menu-btn span::after { top: 6px; }
+  .menu-btn[aria-expanded="true"] span { background: transparent; }
+  .menu-btn[aria-expanded="true"] span::before { transform: translateY(6px) rotate(45deg); }
+  .menu-btn[aria-expanded="true"] span::after { transform: translateY(-6px) rotate(-45deg); }
+  .backlink {
+    font-size: .85rem; text-decoration: none; color: var(--muted);
+    padding: .35rem .7rem; border: 1px dashed var(--line); border-radius: 999px; white-space: nowrap;
+  }
+  .backlink:hover { color: var(--ink); border-color: var(--ink); }
+
+  /* Màn hình vừa: ẩn ô ngày để menu không xuống dòng */
+  @media (min-width: 1181px) and (max-width: 1379px) { .clock-date { display: none; } }
+  /* Máy tính bảng và điện thoại: menu thu vào nút ☰ */
+  @media (max-width: 1180px) {
+    .header-row { grid-template-columns: auto auto; justify-content: space-between; }
+    .header-tools { gap: .6rem; }
+    .tools { padding-right: 0; border-right: 0; }
+    .header-cta { display: none; }
+    .menu-btn { display: grid; }
+    .site-nav {
+      display: none; position: absolute; left: 0; right: 0; top: 100%;
+      background: var(--paper); border-bottom: 2px solid var(--ink); padding: .5rem 1.25rem 1.5rem;
+    }
+    .site-nav.open { display: block; }
+    .site-nav ul { flex-direction: column; gap: 0; width: min(100%, 1320px); margin-inline: auto; }
+    .site-nav li a { display: block; padding: .8rem 0; font-size: 1.05rem; color: var(--ink); background: none; border-bottom: 1px solid var(--line); }
+    .site-nav .nav-cta-mobile { display: block; padding-top: 1rem; }
+    .site-nav .nav-cta-mobile .btn { display: flex; width: 100%; padding: .7rem 1.3rem; background: var(--blue); border: 2px solid var(--blue); color: #fff; }
+  }
+  @media (max-width: 600px) { .clock-date { display: none; } }
+  @media (max-width: 420px) {
+    .header-row { --ctl-h: 40px; column-gap: .75rem; min-height: 64px; }
+    .header-tools, .tools { gap: .4rem; }
+    .clock-chip { padding: 0 .6rem; gap: .35rem; font-size: .78rem; }
+    .brand { font-size: 1.3rem; gap: .45rem; }
+    .brand-mark { width: 30px; height: 30px; }
+  }
+  @media (max-width: 330px) { .clock { display: none; } }
+
+  /* ---------- Hero ---------- */
+  .hero { padding-block: clamp(2.5rem, 7vw, 5rem) var(--section); position: relative; overflow: hidden; }
+  .hero::before {
+    /* thước kẻ ở mép trên */
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 14px;
+    background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 10px),
+                repeating-linear-gradient(90deg, var(--muted) 0 1px, transparent 1px 100px);
+    background-size: auto 6px, auto 14px; background-repeat: repeat-x; opacity: .7;
+  }
+  .hero-grid { display: grid; gap: clamp(2.5rem, 6vw, 4rem); align-items: center; }
+  .hero-copy { display: grid; gap: 1.4rem; }
+  .hero h1 { font-size: clamp(3rem, 12vw, 6.4rem); font-weight: 800; letter-spacing: -.045em; line-height: .95; }
+  .hero h1 .line { display: block; }
+  .swash { position: relative; white-space: nowrap; color: var(--accent-ink); }
+  .swash svg { position: absolute; left: -2%; bottom: -.12em; width: 104%; height: .32em; overflow: visible; }
+  .swash path { fill: none; stroke: var(--tangerine); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 420; stroke-dashoffset: 420; animation: draw 1.2s .4s ease-out forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .hero-lede { font-size: clamp(1.05rem, 2.2vw, 1.2rem); color: var(--muted); max-width: 54ch; }
+  .hero-lede strong { color: var(--ink); font-weight: 600; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: .8rem; }
+  .proof { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; font-size: .9rem; color: var(--muted); list-style: none; padding: 0; margin: 0; }
+  .proof li { display: inline-flex; align-items: center; gap: .4rem; }
+  .proof li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--tangerine); }
+
+  /* Artboard demo */
+  .stage { position: relative; padding: 1.4rem .4rem .4rem; }
+  .artboard {
+    position: relative; background: var(--card); border: 1.5px solid var(--accent-ink);
+    padding: clamp(1rem, 3vw, 1.4rem); display: grid; gap: 1rem;
+  }
+  .artboard-label {
+    position: absolute; left: -1.5px; bottom: 100%; margin-bottom: 4px;
+    font-family: var(--font-mono); font-size: .72rem; color: var(--accent-ink);
+  }
+  .artboard-size {
+    position: absolute; left: 50%; top: 100%; transform: translate(-50%, 8px);
+    font-family: var(--font-mono); font-size: .7rem; background: var(--blue); color: #fff;
+    padding: .1rem .45rem; border-radius: 4px; white-space: nowrap;
+  }
+  .handle { position: absolute; width: 10px; height: 10px; background: var(--card); border: 1.5px solid var(--accent-ink); }
+  .handle.tl { left: -6px; top: -6px; } .handle.tr { right: -6px; top: -6px; }
+  .handle.bl { left: -6px; bottom: -6px; } .handle.br { right: -6px; bottom: -6px; }
+
+  .brief { display: grid; gap: .6rem; }
+  .brief label { font-family: var(--font-mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  .brief-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .brief-row input {
+    flex: 1 1 200px; min-width: 0; min-height: 48px; padding: .6rem .9rem;
+    border: 2px solid var(--ink); border-radius: var(--radius-sm); background: var(--field);
+  }
+  .brief-row .btn { flex: 0 0 auto; border-radius: var(--radius-sm); }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .chip {
+    border: 1px solid var(--line); background: var(--paper); border-radius: 999px;
+    padding: .35rem .75rem; font-size: .82rem; cursor: pointer; min-height: 34px;
+    transition: border-color .2s, background-color .2s;
+  }
+  .chip:hover { border-color: var(--ink); background: var(--card); }
+
+  .board {
+    display: grid; gap: 6px; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, minmax(56px, 1fr));
+    aspect-ratio: 4 / 3; border-radius: var(--radius-sm); overflow: hidden;
+  }
+  .tile { border-radius: 6px; position: relative; overflow: hidden; display: grid; place-items: center; opacity: 1; transform: none; transition: opacity .45s, transform .45s; }
+  .board.loading .tile { opacity: .15; transform: scale(.94); }
+  .tile.t1 { grid-column: 1 / 3; grid-row: 1 / 3; }
+  .tile.t2 { font-size: clamp(1.8rem, 6vw, 3rem); font-weight: 700; }
+  .tile.t6 { font-family: var(--font-mono); font-size: .7rem; padding: .4rem; text-align: center; line-height: 1.3; }
+  .tile.t1 .glyph { font-family: var(--font-hand); font-size: clamp(1rem, 3vw, 1.3rem); position: absolute; left: .7rem; bottom: .5rem; opacity: .9; }
+
+  .board-meta { display: grid; gap: .7rem; }
+  .mini-palette { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .mini-palette li { font-family: var(--font-mono); font-size: .62rem; padding: 1.6rem .3rem .3rem; border-radius: 6px; text-transform: uppercase; overflow: hidden; }
+  .pairing { font-size: .85rem; color: var(--muted); }
+  .pairing b { color: var(--ink); font-weight: 600; }
+  .status { font-family: var(--font-mono); font-size: .75rem; color: var(--accent-ink); min-height: 1.2em; }
+
+  .cursor { position: absolute; z-index: 3; pointer-events: none; display: flex; align-items: flex-start; }
+  .cursor svg { width: 20px; height: 20px; }
+  .cursor span { font-size: .72rem; font-weight: 600; padding: .15rem .5rem; border-radius: 4px 999px 999px 999px; margin-top: 14px; margin-left: -4px; white-space: nowrap; }
+  .cursor.you { right: 8%; top: 38%; animation: drift1 9s ease-in-out infinite; }
+  .cursor.you span { background: var(--tangerine); color: var(--dark); }
+  .cursor.ai { left: 4%; bottom: 18%; animation: drift2 11s ease-in-out infinite; }
+  .cursor.ai span { background: var(--blue); color: #fff; }
+  @keyframes drift1 { 0%,100% { transform: translate(0, 0); } 50% { transform: translate(-40px, 30px); } }
+  @keyframes drift2 { 0%,100% { transform: translate(0, 0); } 50% { transform: translate(50px, -24px); } }
+
+  @media (min-width: 960px) {
+    .hero-grid { grid-template-columns: 1fr 1.05fr; }
+  }
+
+  /* ---------- Số liệu ---------- */
+  .stats { border-block: 2px solid var(--ink); background: var(--yellow); color: var(--dark); }
+  .stats ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); }
+  .stats li { padding: 1.4rem 1rem; border-right: 1px solid rgba(22,20,15,.2); border-bottom: 1px solid rgba(22,20,15,.2); }
+  .stats b { display: block; font-family: var(--font-display); font-size: clamp(1.8rem, 5vw, 2.8rem); letter-spacing: -.03em; line-height: 1.1; }
+  .stats span { font-size: .9rem; }
+  @media (min-width: 760px) {
+    .stats ul { grid-template-columns: repeat(4, 1fr); }
+    .stats li { border-bottom: 0; padding: 1.8rem 1.4rem; }
+    .stats li:last-child { border-right: 0; }
+  }
+
+  /* ---------- Tab vai trò ---------- */
+  .tablist { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .tab {
+    border: 2px solid var(--ink); background: transparent; border-radius: 999px;
+    padding: .6rem 1.1rem; min-height: 46px; font-weight: 600; cursor: pointer;
+    transition: background-color .2s, color .2s;
+  }
+  .tab[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+  .tab:not([aria-selected="true"]):hover { background: var(--card); }
+  .panel {
+    display: grid; gap: var(--gap); background: var(--card); border: 2px solid var(--ink);
+    border-radius: var(--radius); padding: clamp(1.2rem, 4vw, 2.4rem); box-shadow: 8px 8px 0 var(--ink);
+  }
+  .panel[hidden] { display: none; }
+  .panel h3 { font-size: clamp(1.5rem, 3.5vw, 2.1rem); }
+  .panel > div > p { color: var(--muted); margin-top: .6rem; }
+  .feature-list { list-style: none; padding: 0; margin: 1.4rem 0 0; display: grid; gap: 1rem; }
+  .feature-list li { display: grid; grid-template-columns: 40px 1fr; gap: .8rem; align-items: start; }
+  .feature-list .ico { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; border: 2px solid var(--ink); font-size: 1.1rem; color: var(--dark); }
+  .feature-list b { display: block; }
+  .feature-list span { color: var(--muted); font-size: .95rem; }
+  .mock { border-radius: 14px; border: 2px solid var(--ink); padding: 1rem; min-height: 260px; display: grid; gap: .6rem; align-content: start; font-size: .82rem; }
+  .mock-title { font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; }
+  .mock-states { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+  .mock-states div { border-radius: 8px; padding: .7rem .5rem; text-align: center; font-weight: 600; border: 2px solid var(--ink); }
+  .mock-note { font-family: var(--font-hand); font-size: 1.05rem; color: var(--accent-ink); }
+  .on-color { color: var(--dark); }
+  .on-color .mock-note { color: var(--blue-deep); }
+  .mock-variants { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+  .mock-variants div { aspect-ratio: 3 / 4; border-radius: 6px; border: 1.5px solid var(--dark); display: grid; place-items: end start; padding: .4rem; font-weight: 700; font-family: var(--font-display); line-height: 1; }
+  .mock-check { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; }
+  .mock-check li { display: flex; gap: .5rem; align-items: center; background: rgba(255,255,255,.7); border-radius: 8px; padding: .5rem .6rem; border: 1px solid rgba(22,20,15,.2); }
+  .mock-check li::before { content: "✓"; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--dark); color: #fff; font-size: .7rem; flex: none; }
+  .mock-check li.todo::before { content: ""; background: transparent; border: 2px solid var(--dark); }
+  @media (min-width: 860px) { .panel { grid-template-columns: 1.15fr 1fr; align-items: center; } }
+
+  /* ---------- Xưởng bảng màu ---------- */
+  .studio { background: var(--studio-bg); color: #f3efe6; border-block: 1px solid var(--line); }
+  .studio .eyebrow { color: var(--yellow); }
+  .studio .section-head p { color: #bdb6a6; }
+  .studio-tools { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin-bottom: 1.2rem; }
+  .studio-tools label { font-size: .85rem; color: #bdb6a6; }
+  .select {
+    min-height: 46px; padding: .5rem 2.2rem .5rem .9rem; border-radius: 999px;
+    border: 2px solid currentColor; background: transparent; cursor: pointer; appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat;
+  }
+  .studio .select option { color: #16140f; background: #fff; }
+  .studio .btn { background: var(--yellow); border-color: var(--yellow); color: var(--dark); }
+  .studio .btn:hover { box-shadow: 4px 4px 0 #f3efe6; }
+  .kbd-hint { font-size: .82rem; color: #bdb6a6; }
+  kbd { font-family: var(--font-mono); font-size: .75rem; border: 1px solid #bdb6a6; border-bottom-width: 3px; border-radius: 5px; padding: .05rem .4rem; color: #f3efe6; }
+  .swatches { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; border-radius: var(--radius); overflow: hidden; border: 2px solid #f3efe6; }
+  .swatch { min-height: 92px; display: flex; align-items: flex-end; justify-content: space-between; gap: .5rem; padding: .8rem; transition: background-color .4s; }
+  .swatch-copy, .swatch-lock {
+    background: rgba(255,255,255,.18); border: 1.5px solid currentColor; border-radius: 999px; cursor: pointer;
+    min-height: 40px; padding: .3rem .8rem; font-family: var(--font-mono); font-size: .85rem; text-transform: uppercase; color: inherit;
+  }
+  .swatch-lock { width: 40px; padding: 0; display: grid; place-items: center; }
+  .swatch-lock svg { width: 18px; height: 18px; }
+  .swatch-lock[aria-pressed="true"] { background: currentColor; }
+  .swatch-lock[aria-pressed="true"] svg { color: var(--lock-ink, #000); }
+  .swatch-name { font-size: .75rem; opacity: .85; display: block; font-family: var(--font-mono); text-transform: none; }
+  @media (min-width: 760px) {
+    .swatches { grid-template-columns: repeat(5, 1fr); }
+    .swatch { min-height: 320px; flex-direction: column; align-items: flex-start; justify-content: flex-end; }
+  }
+
+  .contrast { margin-top: 1.5rem; display: grid; gap: 1rem; background: #23201a; border-radius: var(--radius); padding: clamp(1rem, 3vw, 1.6rem); }
+  .contrast h3 { font-size: 1.3rem; }
+  .contrast-controls { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .contrast-controls > div { display: grid; gap: .3rem; }
+  .contrast-preview { border-radius: 14px; padding: 1.2rem; display: grid; gap: .4rem; transition: background-color .3s, color .3s; }
+  .contrast-preview .big { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; line-height: 1.15; }
+  .ratio { font-family: var(--font-display); font-size: 2.6rem; font-weight: 800; line-height: 1; }
+  .badges { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: 0; }
+  .badges li { font-family: var(--font-mono); font-size: .78rem; padding: .25rem .6rem; border-radius: 999px; border: 1.5px solid; }
+  .badges .pass { color: #9be5b6; border-color: #9be5b6; }
+  .badges .fail { color: #ffaaa3; border-color: #ffaaa3; text-decoration: line-through; }
+  @media (min-width: 860px) { .contrast { grid-template-columns: 1fr 1.3fr auto; align-items: center; } }
+
+  /* ---------- So sánh phác tay / wireframe ---------- */
+  .compare {
+    --pos: 50%;
+    position: relative; aspect-ratio: 8 / 5; border: 2px solid var(--ink); border-radius: var(--radius);
+    overflow: hidden; background: #fff; box-shadow: var(--shadow); user-select: none; touch-action: pan-y;
+  }
+  .compare .layer { position: absolute; inset: 0; }
+  .compare .layer svg { width: 100%; height: 100%; }
+  .layer.sketch {
+    background-color: #fbfaf5;
+    background-image: linear-gradient(rgba(47,60,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(47,60,255,.12) 1px, transparent 1px);
+    background-size: 20px 20px;
+    clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+  }
+  .compare-tag {
+    position: absolute; top: .7rem; z-index: 2; font-family: var(--font-mono); font-size: .7rem;
+    padding: .2rem .55rem; border-radius: 999px; background: #16140f; color: #fff;
+  }
+  .compare-tag.left { left: .7rem; }
+  .compare-tag.right { right: .7rem; background: var(--blue); }
+  .compare .divider { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #16140f; pointer-events: none; z-index: 2; }
+  .compare .knob {
+    position: absolute; top: 50%; left: 50%; width: 46px; height: 46px; transform: translate(-50%, -50%);
+    border-radius: 50%; background: var(--yellow); border: 2px solid #16140f; color: #16140f; display: grid; place-items: center; font-weight: 700;
+  }
+  .compare input[type="range"] {
+    position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; z-index: 3;
+  }
+  .compare input[type="range"]:focus-visible ~ .divider .knob { outline: 3px solid #2f3cff; outline-offset: 3px; }
+  .compare-steps { display: grid; gap: 1rem; margin-top: 2rem; counter-reset: step; list-style: none; padding: 0; }
+  .compare-steps li { counter-increment: step; padding-top: 1rem; border-top: 2px solid var(--ink); }
+  .compare-steps li::before { content: "0" counter(step); font-family: var(--font-mono); font-size: .8rem; color: var(--accent-ink); display: block; margin-bottom: .3rem; }
+  .compare-steps b { display: block; font-family: var(--font-display); font-size: 1.2rem; }
+  .compare-steps span { color: var(--muted); font-size: .95rem; }
+  @media (min-width: 760px) { .compare-steps { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; } }
+  .sk { fill: none; stroke: var(--graphite); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .sk-note { font-family: var(--font-hand); font-size: 22px; fill: #1f29c9; }
+
+  /* ---------- Cam kết ---------- */
+  .pledge-grid { display: grid; gap: var(--gap); }
+  .pledge { border-radius: var(--radius); padding: 1.6rem; border: 2px solid var(--ink); display: grid; gap: .6rem; align-content: start; }
+  .pledge:nth-child(1) { background: var(--mint); color: var(--dark); }
+  .pledge:nth-child(2) { background: var(--pink); color: var(--dark); }
+  .pledge:nth-child(3) { background: var(--card); }
+  .pledge .num { font-family: var(--font-mono); font-size: .8rem; }
+  .pledge h3 { font-size: 1.45rem; }
+  .quote { margin: clamp(2rem, 5vw, 3.5rem) 0 0; display: grid; gap: 1rem; max-width: 52rem; }
+  .quote p { font-family: var(--font-display); font-size: clamp(1.4rem, 3.4vw, 2.1rem); line-height: 1.25; font-weight: 500; letter-spacing: -.015em; }
+  .quote footer { color: var(--muted); font-size: .95rem; }
+  @media (min-width: 860px) { .pledge-grid { grid-template-columns: repeat(3, 1fr); } }
+
+  /* ---------- Bảng giá ---------- */
+  .pricing-controls { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; margin-bottom: 2rem; }
+  .billing { display: inline-flex; align-items: center; gap: .7rem; font-weight: 600; }
+  .switch {
+    position: relative; width: 60px; height: 34px; border-radius: 999px; border: 2px solid var(--ink);
+    background: var(--card); cursor: pointer; padding: 0; flex: none;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--ink); transition: transform .25s;
+  }
+  .switch[aria-checked="true"] { background: var(--blue); border-color: var(--blue); }
+  .switch[aria-checked="true"]::after { transform: translateX(26px); background: #fff; }
+  .save-tag { font-size: .78rem; background: var(--tangerine); padding: .15rem .55rem; border-radius: 999px; font-weight: 600; color: var(--dark); }
+  .plans { display: grid; gap: var(--gap); align-items: stretch; }
+  .plan { border: 2px solid var(--ink); border-radius: var(--radius); padding: 1.6rem; background: var(--card); display: grid; gap: 1rem; align-content: start; }
+  .plan.featured { background: var(--blue); color: #fff; border-color: var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+  .plan.featured .plan-desc, .plan.featured .per, .plan.featured li { color: #e3e6ff; }
+  .plan-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+  .plan h3 { font-size: 1.5rem; }
+  .plan .flag { font-size: .75rem; font-family: var(--font-mono); background: var(--yellow); color: var(--dark); padding: .15rem .55rem; border-radius: 999px; }
+  .plan-desc { color: var(--muted); font-size: .95rem; }
+  .price { font-family: var(--font-display); font-size: clamp(2.2rem, 6vw, 2.8rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  .price small { font-size: 1rem; font-weight: 600; }
+  .per { font-size: .85rem; color: var(--muted); min-height: 1.4em; }
+  .plan ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; font-size: .95rem; }
+  .plan li { padding-left: 1.5rem; position: relative; color: var(--muted); }
+  .plan li::before { content: ""; position: absolute; left: 0; top: .55em; width: 10px; height: 10px; border: 2px solid currentColor; border-radius: 2px; transform: rotate(45deg); }
+  .plan .btn { margin-top: auto; }
+  .plan.featured .btn { background: #fff; color: var(--dark); border-color: #fff; }
+  .seats { display: grid; gap: .4rem; padding: .9rem; border-radius: 12px; background: var(--paper); border: 1px solid var(--line); }
+  .seats-row { display: flex; justify-content: space-between; align-items: baseline; font-size: .9rem; }
+  .seats output { font-family: var(--font-mono); font-weight: 500; }
+  input[type="range"].slider { width: 100%; accent-color: var(--blue); min-height: 32px; }
+  @media (min-width: 960px) { .plans { grid-template-columns: repeat(3, 1fr); } }
+
+  /* ---------- Hỏi đáp ---------- */
+  .faq { display: grid; gap: .7rem; max-width: 52rem; }
+  .faq-item { border: 2px solid var(--ink); border-radius: 16px; background: var(--card); overflow: hidden; }
+  .faq-item h3 { font-family: var(--font-body); font-size: 1.05rem; letter-spacing: 0; }
+  .faq-q {
+    width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    background: none; border: 0; text-align: left; padding: 1.1rem 1.2rem; cursor: pointer; font-weight: 600; min-height: 56px;
+  }
+  .faq-q .plus { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ink); color: var(--ink); position: relative; transition: transform .3s, background-color .3s; }
+  .faq-q .plus::before, .faq-q .plus::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; background: currentColor; transform: translate(-50%, -50%); }
+  .faq-q .plus::after { transform: translate(-50%, -50%) rotate(90deg); transition: opacity .3s; }
+  .faq-q[aria-expanded="true"] .plus { background: var(--yellow); color: var(--dark); transform: rotate(180deg); }
+  .faq-q[aria-expanded="true"] .plus::after { opacity: 0; }
+  .faq-a { padding: 0 1.2rem 1.2rem; color: var(--muted); }
+
+  /* ---------- Đăng ký ---------- */
+  .signup { background: var(--tangerine); color: var(--dark); border-block: 2px solid var(--ink); }
+  .signup-grid { display: grid; gap: 2rem; align-items: start; }
+  .signup h2 { font-size: clamp(2.2rem, 7vw, 4.4rem); font-weight: 800; letter-spacing: -.04em; }
+  .signup .lead { font-size: 1.1rem; margin-top: 1rem; max-width: 40ch; }
+  .form { color: var(--ink); background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius); padding: clamp(1.2rem, 4vw, 2rem); display: grid; gap: 1.1rem; box-shadow: 8px 8px 0 var(--ink); }
+  .field { display: grid; gap: .35rem; }
+  .field > label, .field legend { font-weight: 600; font-size: .95rem; padding: 0; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .input { min-height: 50px; padding: .6rem .9rem; border: 2px solid var(--ink); border-radius: var(--radius-sm); background: var(--field); width: 100%; }
+  .input[aria-invalid="true"] { border-color: var(--danger); }
+  .roles { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .4rem; }
+  .roles input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .roles label { border: 2px solid var(--ink); border-radius: 999px; padding: .45rem .9rem; cursor: pointer; font-size: .9rem; min-height: 42px; display: inline-flex; align-items: center; }
+  .roles input:checked + label { background: var(--ink); color: var(--paper); }
+  .roles input:focus-visible + label { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
+  .error { color: var(--danger); font-size: .85rem; min-height: 1.2em; }
+  .check { display: flex; gap: .6rem; align-items: flex-start; font-size: .9rem; color: var(--muted); }
+  .check input { width: 20px; height: 20px; margin-top: .15rem; accent-color: var(--blue); flex: none; }
+  .success { display: grid; gap: .6rem; text-align: center; padding: 1rem 0; }
+  .success[hidden] { display: none; }
+  .success .big { font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; }
+  .success .ticket { font-family: var(--font-mono); background: var(--yellow); color: var(--dark); border: 2px dashed var(--dark); border-radius: 10px; padding: .6rem; }
+  @media (min-width: 900px) { .signup-grid { grid-template-columns: 1fr 1fr; gap: 4rem; } }
+
+  /* ---------- Footer ---------- */
+  .site-footer { padding: 3rem 0; }
+  .footer-row { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: center; }
+  .site-footer p { color: var(--muted); font-size: .9rem; }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 1.5rem; z-index: 80; transform: translate(-50%, calc(100% + 2rem));
+    background: var(--ink); color: var(--paper); padding: .7rem 1.2rem; border-radius: 999px;
+    font-size: .9rem; transition: transform .3s, visibility .3s; pointer-events: none; visibility: hidden; max-width: calc(100% - 2rem); text-align: center;
+  }
+  .toast.show { transform: translate(-50%, 0); visibility: visible; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    .swash path { stroke-dashoffset: 0; }
+    .cursor { animation: none !important; }
+    .btn:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Bỏ qua tới nội dung chính</a>
+
+<a class="topbar" href="../index.html">← Về trang mục lục</a>
+
+<header class="site-header">
+  <div class="wrap-wide header-row">
+    <a class="brand" href="#top" aria-label="Zen, về đầu trang">
+      <svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true">
+        <rect x="3" y="3" width="28" height="28" fill="none" stroke="#2f3cff" stroke-width="1.5"/>
+        <rect x="0" y="0" width="6" height="6" fill="#fff" stroke="#2f3cff" stroke-width="1.5"/>
+        <rect x="28" y="28" width="6" height="6" fill="#fff" stroke="#2f3cff" stroke-width="1.5"/>
+        <path d="M10 24 L21 9 L25 12 L14 27 L9 28 Z" fill="currentColor"/>
+        <circle cx="23.5" cy="10.5" r="2.5" fill="#ff6a2b"/>
+      </svg>
+      <span class="brand-text">Zen</span>
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Điều hướng chính">
+      <ul>
+        <li><a href="#vai-tro">Theo vai trò</a></li>
+        <li><a href="#bang-mau">Bảng màu</a></li>
+        <li><a href="#phac-thao">Phác → Wireframe</a></li>
+        <li><a href="#bang-gia">Bảng giá</a></li>
+        <li><a href="#hoi-dap">Hỏi đáp</a></li>
+        <li class="nav-cta-mobile"><a class="btn btn-primary" href="#dang-ky">Dùng thử miễn phí</a></li>
+      </ul>
+    </nav>
+    <div class="header-tools">
+      <div class="tools">
+        <div class="clock" role="group" aria-label="Giờ và ngày hiện tại">
+          <span class="clock-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <time id="clock-time">--:--:--</time>
+          </span>
+          <span class="clock-chip clock-date">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+            <time id="clock-date">--</time>
+          </span>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Chuyển sang giao diện tối" title="Chuyển sang giao diện tối">
+          <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        </button>
+      </div>
+      <a class="btn btn-primary header-cta" href="#dang-ky">Dùng thử miễn phí</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Mở menu"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ========== HERO ========== -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">AI đồng sáng tạo cho designer</span>
+        <h1 id="hero-title">
+          <span class="line">Bạn cầm cọ.</span>
+          <span class="line">AI <span class="swash">pha màu.<svg viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20 C 60 6, 120 28, 180 14 S 270 8, 296 18"/></svg></span></span>
+        </h1>
+        <p class="hero-lede">
+          <strong>Zen</strong> giúp designer UI/UX, graphic và người làm sáng tạo đi từ brief tới bản nháp nhanh hơn:
+          dựng moodboard, gợi ý bảng màu đạt chuẩn tương phản, biến bản phác tay thành wireframe.
+          Gu thẩm mỹ và quyết định cuối cùng vẫn là của bạn.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#dang-ky">Dùng thử 14 ngày</a>
+          <a class="btn" href="#bang-mau">Thử xưởng bảng màu</a>
+        </div>
+        <ul class="proof">
+          <li>Không huấn luyện trên file của bạn</li>
+          <li>Xuất SVG, PNG, PDF, design tokens</li>
+        </ul>
+      </div>
+
+      <div class="stage">
+        <div class="cursor you" aria-hidden="true">
+          <svg viewBox="0 0 20 20"><path d="M2 2 L17 9 L10 11 L7 18 Z" fill="#ff6a2b" stroke="#16140f" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span>Bạn</span>
+        </div>
+        <div class="cursor ai" aria-hidden="true">
+          <svg viewBox="0 0 20 20"><path d="M2 2 L17 9 L10 11 L7 18 Z" fill="#2f3cff" stroke="#16140f" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span>Zen AI</span>
+        </div>
+
+        <div class="artboard">
+          <span class="artboard-label">Khung 01 / Moodboard từ brief</span>
+          <span class="handle tl" aria-hidden="true"></span><span class="handle tr" aria-hidden="true"></span>
+          <span class="handle bl" aria-hidden="true"></span><span class="handle br" aria-hidden="true"></span>
+
+          <form class="brief" id="brief-form" novalidate>
+            <label for="brief">Brief dự án của bạn</label>
+            <div class="brief-row">
+              <input id="brief" name="brief" type="text" maxlength="80" autocomplete="off"
+                     value="Tiệm trà thảo mộc, ấm áp, thủ công" aria-describedby="brief-help">
+              <button class="btn btn-primary" type="submit" id="brief-btn">Phác thử</button>
+            </div>
+            <p id="brief-help" class="sr-only">Gõ vài từ mô tả dự án, Zen sẽ gợi ý bảng màu, cặp font và moodboard.</p>
+            <div class="chips" role="group" aria-label="Brief mẫu">
+              <button class="chip" type="button">Ứng dụng fintech tối giản</button>
+              <button class="chip" type="button">Lễ hội âm nhạc sôi động</button>
+              <button class="chip" type="button">Spa thiên nhiên thư giãn</button>
+              <button class="chip" type="button">Đồ chơi trẻ em dễ thương</button>
+              <button class="chip" type="button">Nước hoa cao cấp</button>
+            </div>
+          </form>
+
+          <div class="board" id="board" aria-hidden="true">
+            <div class="tile t1"><span class="glyph">ánh sáng</span></div>
+            <div class="tile t2">Aa</div>
+            <div class="tile t3"></div>
+            <div class="tile t4"></div>
+            <div class="tile t5"></div>
+            <div class="tile t6"></div>
+          </div>
+
+          <div class="board-meta">
+            <ul class="mini-palette" id="mini-palette" aria-label="Bảng màu gợi ý"></ul>
+            <p class="pairing" id="pairing"></p>
+          </div>
+          <p class="status" id="brief-status" role="status" aria-live="polite"></p>
+          <span class="artboard-size" aria-hidden="true">1440 × 1080</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SỐ LIỆU ========== -->
+  <section class="stats" aria-label="Zen qua những con số">
+    <ul class="wrap">
+      <li><b>38.000+</b><span>designer đang dùng mỗi tuần</span></li>
+      <li><b>2,4 triệu</b><span>bảng màu đã được phác</span></li>
+      <li><b>6,5 giờ</b><span>tiết kiệm mỗi tuần cho khâu nháp</span></li>
+      <li><b>100%</b><span>bản quyền thuộc về bạn</span></li>
+    </ul>
+  </section>
+
+  <!-- ========== THEO VAI TRÒ ========== -->
+  <section class="section" id="vai-tro" aria-labelledby="roles-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Theo vai trò</span>
+        <h2 id="roles-title">Một trợ lý, ba cách làm việc</h2>
+        <p>Zen hiểu ngôn ngữ của từng nghề: component và trạng thái với UI/UX, lưới và biến thể với graphic, brief và phản hồi với người dẫn dắt sáng tạo.</p>
+      </div>
+
+      <div class="tablist" role="tablist" aria-label="Chọn vai trò">
+        <button class="tab" role="tab" id="tab-ux" aria-selected="true" aria-controls="panel-ux">UI/UX designer</button>
+        <button class="tab" role="tab" id="tab-graphic" aria-selected="false" aria-controls="panel-graphic" tabindex="-1">Graphic designer</button>
+        <button class="tab" role="tab" id="tab-lead" aria-selected="false" aria-controls="panel-lead" tabindex="-1">Creative lead</button>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-ux" aria-labelledby="tab-ux" tabindex="0">
+        <div>
+          <h3>Từ luồng người dùng tới component đủ trạng thái</h3>
+          <p>Mô tả màn hình bằng lời, Zen dựng wireframe và liệt kê các trạng thái mà bạn hay quên.</p>
+          <ul class="feature-list">
+            <li><span class="ico" style="background:var(--mint)" aria-hidden="true">◧</span><div><b>Sinh đủ trạng thái component</b><span>Mặc định, hover, focus, lỗi, rỗng, đang tải: đủ cả, không sót ca nào.</span></div></li>
+            <li><span class="ico" style="background:var(--yellow)" aria-hidden="true">⌘</span><div><b>Soát khả năng truy cập</b><span>Cảnh báo chữ thiếu tương phản, vùng chạm nhỏ hơn 44px, thứ tự focus lộn xộn.</span></div></li>
+            <li><span class="ico" style="background:var(--pink)" aria-hidden="true">✎</span><div><b>Viết microcopy thử</b><span>Ba phương án giọng văn cho mỗi nút và thông báo lỗi, bạn chọn hoặc tự viết lại.</span></div></li>
+          </ul>
+        </div>
+        <div class="mock" style="background:var(--paper)" aria-hidden="true">
+          <span class="mock-title">Nút chính / 6 trạng thái</span>
+          <div class="mock-states">
+            <div style="background:var(--blue);color:#fff;border-color:var(--blue)">Mặc định</div>
+            <div style="background:var(--blue-deep);color:#fff;border-color:var(--blue-deep)">Hover</div>
+            <div style="background:var(--blue);color:#fff;outline:3px solid var(--tangerine);outline-offset:2px">Focus</div>
+            <div style="background:#d8d3c7;color:#5b5548;border-color:#bdb6a6">Vô hiệu</div>
+            <div style="background:var(--card);color:var(--danger);border-color:var(--danger)">Lỗi</div>
+            <div style="background:var(--card)">Đang tải…</div>
+          </div>
+          <p class="mock-note">↑ Zen gợi ý: thêm trạng thái “thành công”?</p>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-graphic" aria-labelledby="tab-graphic" tabindex="0" hidden>
+        <div>
+          <h3>Một ý tưởng, hàng chục biến thể bố cục</h3>
+          <p>Giữ nguyên chữ và hình chính, Zen xoay vòng lưới, cỡ chữ và tỷ lệ để bạn so sánh nhanh rồi chọn hướng đi.</p>
+          <ul class="feature-list">
+            <li><span class="ico" style="background:var(--yellow)" aria-hidden="true">▦</span><div><b>Biến thể bố cục theo lưới</b><span>Poster, banner, bìa sách: mỗi lần sinh 9 phương án trên cùng một hệ lưới.</span></div></li>
+            <li><span class="ico" style="background:var(--mint)" aria-hidden="true">⤢</span><div><b>Chuyển kích thước thông minh</b><span>Từ khổ A3 sang bài đăng vuông, story dọc, banner ngang mà không vỡ thứ bậc chữ.</span></div></li>
+            <li><span class="ico" style="background:var(--pink)" aria-hidden="true">Aa</span><div><b>Ghép cặp font có lý do</b><span>Mỗi gợi ý đi kèm giải thích tương phản nét, chiều cao chữ x và hỗ trợ tiếng Việt.</span></div></li>
+          </ul>
+        </div>
+        <div class="mock on-color" style="background:var(--pink)" aria-hidden="true">
+          <span class="mock-title">Poster / biến thể 1–6</span>
+          <div class="mock-variants">
+            <div style="background:#16140f;color:var(--yellow);font-size:1.4rem">Mùa<br>hè</div>
+            <div style="background:var(--yellow);font-size:1rem">MÙA HÈ ’26</div>
+            <div style="background:var(--blue);color:#fff;place-items:center;font-size:1.6rem">☀</div>
+            <div style="background:#fff;font-size:.9rem;place-items:start">mùa<br>hè<br>mùa<br>hè</div>
+            <div style="background:var(--tangerine);font-size:1.2rem;place-items:center">MH</div>
+            <div style="background:var(--mint);font-size:1rem;place-items:end">Hè.</div>
+          </div>
+          <p class="mock-note">Bạn chọn biến thể 1 &amp; 5 → Zen pha trộn tiếp</p>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-lead" aria-labelledby="tab-lead" tabindex="0" hidden>
+        <div>
+          <h3>Brief rõ ràng, phản hồi có hệ thống</h3>
+          <p>Dành cho người dẫn dắt team: chuẩn hoá brief, gom phản hồi rải rác và giữ cả nhóm bám đúng bộ nhận diện.</p>
+          <ul class="feature-list">
+            <li><span class="ico" style="background:var(--pink)" aria-hidden="true">✦</span><div><b>Biên tập brief</b><span>Zen hỏi lại những điểm mơ hồ: đối tượng, giọng điệu, ràng buộc, tiêu chí đánh giá.</span></div></li>
+            <li><span class="ico" style="background:var(--yellow)" aria-hidden="true">◎</span><div><b>Giữ đúng bộ nhận diện</b><span>Nạp brand guideline một lần, mọi gợi ý đều nằm trong bảng màu và font đã duyệt.</span></div></li>
+            <li><span class="ico" style="background:var(--mint)" aria-hidden="true">☰</span><div><b>Gom phản hồi thành việc cần làm</b><span>Bình luận từ khách hàng được tóm tắt, gắn vào đúng khung và giao cho đúng người.</span></div></li>
+          </ul>
+        </div>
+        <div class="mock on-color" style="background:var(--mint)" aria-hidden="true">
+          <span class="mock-title">Brief / Chiến dịch Tết</span>
+          <ul class="mock-check">
+            <li>Đối tượng: người trẻ 22–30 tuổi đi làm xa nhà</li>
+            <li>Giọng điệu: ấm, hài hước nhẹ, không sến</li>
+            <li>Ràng buộc: dùng màu nhận diện, tránh đỏ thuần</li>
+            <li class="todo">Tiêu chí đánh giá? (Zen đang hỏi lại)</li>
+          </ul>
+          <p class="mock-note">3 phản hồi mới từ khách → đã gom thành 2 việc</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== XƯỞNG BẢNG MÀU ========== -->
+  <section class="section studio" id="bang-mau" aria-labelledby="studio-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Xưởng bảng màu</span>
+        <h2 id="studio-title">Khoá màu bạn thích, để AI lo phần còn lại</h2>
+        <p>Chọn kiểu phối, khoá những màu muốn giữ rồi tạo lại. Bấm mã màu để sao chép. Mọi cặp màu đều được kiểm tra tương phản theo WCAG ngay lập tức.</p>
+      </div>
+
+      <div class="studio-tools">
+        <label for="harmony">Kiểu phối</label>
+        <select class="select" id="harmony">
+          <option value="analogous">Tương đồng</option>
+          <option value="complementary">Bổ túc</option>
+          <option value="triadic">Tam giác</option>
+          <option value="mono">Đơn sắc</option>
+        </select>
+        <button class="btn" type="button" id="regen">Tạo bảng màu mới</button>
+        <span class="kbd-hint">hoặc nhấn <kbd>Space</kbd> khi đang xem khu này</span>
+      </div>
+
+      <ul class="swatches" id="swatches" aria-label="Bảng màu 5 màu"></ul>
+
+      <div class="contrast" aria-labelledby="contrast-title">
+        <div>
+          <h3 id="contrast-title">Kiểm tra tương phản</h3>
+          <div class="contrast-controls">
+            <div>
+              <label for="bg-pick">Màu nền</label>
+              <select class="select" id="bg-pick"></select>
+            </div>
+            <div>
+              <label for="fg-pick">Màu chữ</label>
+              <select class="select" id="fg-pick"></select>
+            </div>
+          </div>
+        </div>
+        <div class="contrast-preview" id="contrast-preview">
+          <span class="big">Thiết kế tốt là thiết kế ai cũng đọc được.</span>
+          <span>Chữ thường cỡ 16px để thử độ dễ đọc của nội dung dài.</span>
+        </div>
+        <div aria-live="polite">
+          <p class="ratio" id="ratio">-</p>
+          <ul class="badges" id="badges"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== PHÁC → WIREFRAME ========== -->
+  <section class="section" id="phac-thao" aria-labelledby="sketch-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Phác → Wireframe</span>
+        <h2 id="sketch-title">Chụp bản phác trên giấy, nhận wireframe chỉnh được</h2>
+        <p>Zen nhận diện khối, chữ ghi chú và thứ bậc nội dung trong nét vẽ tay, rồi dựng lại thành layout có lưới, có component. Kéo thanh trượt để so sánh.</p>
+      </div>
+
+      <div class="compare" id="compare">
+        <div class="layer wire" aria-hidden="true">
+          <svg viewBox="0 0 800 500">
+            <rect x="30" y="30" width="740" height="440" rx="14" fill="#ffffff" stroke="#16140f" stroke-width="2"/>
+            <path d="M30 44 a14 14 0 0 1 14 -14 h712 a14 14 0 0 1 14 14 v36 h-740z" fill="#e9e2d3"/>
+            <circle cx="55" cy="55" r="6" fill="#ff6a2b"/><circle cx="75" cy="55" r="6" fill="#ffd23f"/><circle cx="95" cy="55" r="6" fill="#a8e6cf"/>
+            <rect x="60" y="98" width="86" height="28" rx="14" fill="#16140f"/>
+            <text x="103" y="117" text-anchor="middle" font-family="Archivo, sans-serif" font-size="14" font-weight="700" fill="#fff">Tiệm Lam</text>
+            <text x="520" y="117" font-family="Archivo, sans-serif" font-size="14" fill="#5b5548">Thực đơn</text>
+            <text x="600" y="117" font-family="Archivo, sans-serif" font-size="14" fill="#5b5548">Câu chuyện</text>
+            <text x="692" y="117" font-family="Archivo, sans-serif" font-size="14" fill="#5b5548">Liên hệ</text>
+            <text x="60" y="182" font-family="Bricolage Grotesque, sans-serif" font-size="40" font-weight="800" fill="#16140f">Trà thảo mộc</text>
+            <text x="60" y="224" font-family="Bricolage Grotesque, sans-serif" font-size="40" font-weight="800" fill="#2f3cff">pha bằng tay</text>
+            <rect x="60" y="242" width="290" height="10" rx="5" fill="#d5ccba"/>
+            <rect x="60" y="262" width="240" height="10" rx="5" fill="#d5ccba"/>
+            <rect x="60" y="295" width="150" height="44" rx="22" fill="#2f3cff"/>
+            <text x="135" y="322" text-anchor="middle" font-family="Archivo, sans-serif" font-size="15" font-weight="600" fill="#fff">Đặt trà ngay</text>
+            <rect x="420" y="150" width="320" height="200" rx="16" fill="#a8e6cf"/>
+            <circle cx="540" cy="260" r="62" fill="#ffd23f"/>
+            <circle cx="640" cy="215" r="34" fill="#ff6a2b"/>
+            <rect x="460" y="300" width="240" height="22" rx="11" fill="#16140f" opacity=".15"/>
+            <g font-family="Archivo, sans-serif" font-size="14" font-weight="600" fill="#16140f">
+              <rect x="60" y="375" width="210" height="72" rx="12" fill="#f3efe6" stroke="#d5ccba"/>
+              <circle cx="88" cy="411" r="14" fill="#ffa6c9"/><text x="112" y="406">Lá tươi mỗi sáng</text>
+              <rect x="112" y="415" width="120" height="7" rx="3.5" fill="#d5ccba"/>
+              <rect x="295" y="375" width="210" height="72" rx="12" fill="#f3efe6" stroke="#d5ccba"/>
+              <circle cx="323" cy="411" r="14" fill="#ffd23f"/><text x="347" y="406">Pha theo mùa</text>
+              <rect x="347" y="415" width="120" height="7" rx="3.5" fill="#d5ccba"/>
+              <rect x="530" y="375" width="210" height="72" rx="12" fill="#f3efe6" stroke="#d5ccba"/>
+              <circle cx="558" cy="411" r="14" fill="#a8e6cf"/><text x="582" y="406">Giao trong 2 giờ</text>
+              <rect x="582" y="415" width="120" height="7" rx="3.5" fill="#d5ccba"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="layer sketch" aria-hidden="true">
+          <svg viewBox="0 0 800 500">
+            <defs>
+              <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="4"/>
+                <feDisplacementMap in="SourceGraphic" scale="5"/>
+              </filter>
+            </defs>
+            <g filter="url(#wobble)">
+              <rect class="sk" x="30" y="30" width="740" height="440" rx="14"/>
+              <path class="sk" d="M32 80 H768"/>
+              <circle class="sk" cx="55" cy="55" r="6"/><circle class="sk" cx="75" cy="55" r="6"/><circle class="sk" cx="95" cy="55" r="6"/>
+              <rect class="sk" x="60" y="98" width="86" height="28" rx="6"/>
+              <path class="sk" d="M520 112 h50 M600 112 h62 M692 112 h52"/>
+              <path class="sk" style="stroke-width:9" d="M60 170 l20 -6 l20 8 l24 -7 l22 6 l26 -5 l22 7 l24 -6 l26 5 l22 -4 l24 6 l26 -5 l20 4"/>
+              <path class="sk" style="stroke-width:9" d="M60 212 l22 -5 l22 7 l24 -6 l26 6 l22 -5 l26 6 l22 -5 l24 4"/>
+              <path class="sk" d="M60 247 H350 M60 267 H300"/>
+              <rect class="sk" x="60" y="295" width="150" height="44" rx="20"/>
+              <rect class="sk" x="420" y="150" width="320" height="200" rx="6"/>
+              <path class="sk" d="M420 150 L740 350 M740 150 L420 350"/>
+              <rect class="sk" x="60" y="375" width="210" height="72" rx="8"/>
+              <rect class="sk" x="295" y="375" width="210" height="72" rx="8"/>
+              <rect class="sk" x="530" y="375" width="210" height="72" rx="8"/>
+              <path class="sk" d="M80 400 h60 M80 420 h120 M315 400 h60 M315 420 h120 M550 400 h60 M550 420 h120"/>
+            </g>
+            <text class="sk-note" x="158" y="122">← logo?</text>
+            <text class="sk-note" x="222" y="325">nút CTA to, màu nổi</text>
+            <text class="sk-note" x="520" y="140">ảnh ấm trà</text>
+            <text class="sk-note" x="300" y="368">3 lý do chọn</text>
+          </svg>
+        </div>
+
+        <span class="compare-tag left" aria-hidden="true">Bản phác tay</span>
+        <span class="compare-tag right" aria-hidden="true">Wireframe từ Zen</span>
+        <input type="range" min="0" max="100" value="50" id="compare-range"
+               aria-label="Kéo để so sánh bản phác tay và wireframe" aria-valuetext="Đang hiện 50% bản phác tay">
+        <div class="divider" aria-hidden="true"><span class="knob">⇔</span></div>
+      </div>
+      <p class="sr-only">Hình minh hoạ: bên trái là bản phác bằng bút chì một trang web bán trà, có logo, tiêu đề, nút kêu gọi, ảnh lớn và ba thẻ; bên phải là wireframe hoàn chỉnh cùng bố cục, có màu sắc và chữ thật.</p>
+
+      <ol class="compare-steps">
+        <li><b>Chụp hoặc tải lên</b><span>Ảnh chụp từ điện thoại cũng được, Zen tự cắt nền và làm thẳng giấy.</span></li>
+        <li><b>Nhận diện bố cục</b><span>Khối, chữ ghi chú, mũi tên đều được hiểu thành component và chú thích.</span></li>
+        <li><b>Chỉnh tiếp như file thường</b><span>Xuất ra các lớp có tên rõ ràng, auto-layout và design tokens.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ========== CAM KẾT ========== -->
+  <section class="section" id="cam-ket" aria-labelledby="pledge-title" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Cam kết sáng tạo</span>
+        <h2 id="pledge-title">Tác phẩm của bạn là của bạn</h2>
+        <p>AI chỉ là công cụ trong hộp bút. Chúng tôi xây Zen dựa trên ba nguyên tắc mà người làm nghề quan tâm nhất.</p>
+      </div>
+      <div class="pledge-grid">
+        <article class="pledge">
+          <span class="num">01</span>
+          <h3>Không học lén</h3>
+          <p>File, bản phác và brief của bạn không bao giờ được dùng để huấn luyện mô hình. Không có ngoại lệ ẩn trong điều khoản.</p>
+        </article>
+        <article class="pledge">
+          <span class="num">02</span>
+          <h3>Bản quyền trọn vẹn</h3>
+          <p>Mọi thứ bạn tạo cùng Zen thuộc về bạn hoặc khách hàng của bạn, dùng thương mại thoải mái.</p>
+        </article>
+        <article class="pledge">
+          <span class="num">03</span>
+          <h3>Gợi ý, không thay thế</h3>
+          <p>Zen đưa phương án và lý do, không tự ý chốt. Mỗi quyết định thẩm mỹ đều cần một cú nhấp của bạn.</p>
+        </article>
+      </div>
+      <figure class="quote">
+        <blockquote><p>“Trước đây mình mất cả buổi chiều cho moodboard đầu tiên. Giờ Zen dựng khung trong năm phút, phần thời gian còn lại mình dành để thật sự nghĩ.”</p></blockquote>
+        <footer>Hà My, UI designer tại một studio nhỏ ở Đà Nẵng (nhân vật hư cấu)</footer>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ========== BẢNG GIÁ ========== -->
+  <section class="section" id="bang-gia" aria-labelledby="pricing-title" style="background:var(--paper-2);border-top:2px solid var(--ink)">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Bảng giá</span>
+        <h2 id="pricing-title">Giá rõ ràng như một bản vẽ kỹ thuật</h2>
+        <p>Bắt đầu miễn phí, nâng cấp khi dự án cần. Huỷ bất cứ lúc nào, file vẫn ở lại với bạn.</p>
+      </div>
+
+      <div class="pricing-controls">
+        <div class="billing">
+          <span id="billing-label">Thanh toán theo năm</span>
+          <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="billing-label" id="billing"></button>
+          <span class="save-tag">Tiết kiệm 20%</span>
+        </div>
+      </div>
+
+      <div class="plans">
+        <article class="plan" aria-labelledby="plan-free">
+          <div class="plan-head"><h3 id="plan-free">Nháp</h3></div>
+          <p class="plan-desc">Cho sinh viên và người mới muốn thử AI trong quy trình.</p>
+          <p class="price">0đ</p>
+          <p class="per">Miễn phí mãi mãi</p>
+          <ul>
+            <li>30 lượt phác mỗi tháng</li>
+            <li>Xưởng bảng màu và kiểm tra tương phản</li>
+            <li>Xuất PNG có độ phân giải thường</li>
+          </ul>
+          <a class="btn" href="#dang-ky">Bắt đầu miễn phí</a>
+        </article>
+
+        <article class="plan featured" aria-labelledby="plan-pro">
+          <div class="plan-head"><h3 id="plan-pro">Pro</h3><span class="flag">Phổ biến</span></div>
+          <p class="plan-desc">Cho designer tự do và người làm sáng tạo độc lập.</p>
+          <p class="price" data-price="pro">199.000đ<small>/tháng</small></p>
+          <p class="per" data-per="pro">Thanh toán 2.388.000đ mỗi năm</p>
+          <ul>
+            <li>Lượt phác không giới hạn</li>
+            <li>Phác tay → wireframe, xuất SVG và PDF</li>
+            <li>Design tokens và thư viện màu riêng</li>
+            <li>Lịch sử phiên bản 90 ngày</li>
+          </ul>
+          <a class="btn" href="#dang-ky">Dùng thử Pro 14 ngày</a>
+        </article>
+
+        <article class="plan" aria-labelledby="plan-studio">
+          <div class="plan-head"><h3 id="plan-studio">Studio</h3></div>
+          <p class="plan-desc">Cho agency và team in-house cần giữ đúng bộ nhận diện.</p>
+          <div class="seats">
+            <div class="seats-row"><label for="seats">Số thành viên</label><output id="seats-out" for="seats">5 người</output></div>
+            <input class="slider" type="range" id="seats" min="3" max="50" value="5" aria-valuetext="5 người">
+          </div>
+          <p class="price" data-price="studio">875.000đ<small>/tháng</small></p>
+          <p class="per" data-per="studio">175.000đ mỗi người, thanh toán theo năm</p>
+          <ul>
+            <li>Mọi tính năng của Pro</li>
+            <li>Nạp brand guideline, khoá bảng màu và font</li>
+            <li>Gom phản hồi khách hàng thành việc cần làm</li>
+            <li>Quản trị thành viên, đăng nhập một lần</li>
+          </ul>
+          <a class="btn" href="#dang-ky">Liên hệ đội ngũ</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== HỎI ĐÁP ========== -->
+  <section class="section" id="hoi-dap" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Hỏi đáp</span>
+        <h2 id="faq-title">Những điều designer hay hỏi</h2>
+      </div>
+      <div class="faq" id="faq">
+        <div class="faq-item">
+          <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-1" id="faq-q1">Zen có dùng file của tôi để huấn luyện AI không?<span class="plus" aria-hidden="true"></span></button></h3>
+          <div class="faq-a" id="faq-1" role="region" aria-labelledby="faq-q1" hidden><p>Không. Dữ liệu của bạn chỉ được dùng để tạo kết quả cho chính bạn trong phiên làm việc đó. Bạn có thể xoá toàn bộ lịch sử bất cứ lúc nào trong phần cài đặt.</p></div>
+        </div>
+        <div class="faq-item">
+          <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-2" id="faq-q2">Ai sở hữu bản quyền những gì tôi tạo ra?<span class="plus" aria-hidden="true"></span></button></h3>
+          <div class="faq-a" id="faq-2" role="region" aria-labelledby="faq-q2" hidden><p>Bạn, hoặc khách hàng của bạn theo hợp đồng giữa hai bên. Zen không giữ bất kỳ quyền nào với kết quả, kể cả ở gói miễn phí.</p></div>
+        </div>
+        <div class="faq-item">
+          <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-3" id="faq-q3">Tôi có thể đưa kết quả sang công cụ thiết kế đang dùng không?<span class="plus" aria-hidden="true"></span></button></h3>
+          <div class="faq-a" id="faq-3" role="region" aria-labelledby="faq-q3" hidden><p>Có. Zen xuất SVG có lớp đặt tên rõ ràng, PDF, PNG và file design tokens dạng JSON để dán thẳng vào các công cụ thiết kế và mã nguồn phổ biến.</p></div>
+        </div>
+        <div class="faq-item">
+          <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-4" id="faq-q4">AI có làm mọi thiết kế trông na ná nhau không?<span class="plus" aria-hidden="true"></span></button></h3>
+          <div class="faq-a" id="faq-4" role="region" aria-labelledby="faq-q4" hidden><p>Zen được thiết kế để mở rộng lựa chọn chứ không thu hẹp. Mỗi lần sinh đều có các phương án lệch hướng có chủ ý, và bạn có thể nạp moodboard riêng để kéo kết quả về gu của mình.</p></div>
+        </div>
+        <div class="faq-item">
+          <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-5" id="faq-q5">Huỷ gói thì file của tôi thế nào?<span class="plus" aria-hidden="true"></span></button></h3>
+          <div class="faq-a" id="faq-5" role="region" aria-labelledby="faq-q5" hidden><p>Tài khoản tự chuyển về gói Nháp, mọi file vẫn còn nguyên và tải về được. Chỉ các tính năng trả phí tạm khoá cho tới khi bạn nâng cấp lại.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== ĐĂNG KÝ ========== -->
+  <section class="section signup" id="dang-ky" aria-labelledby="signup-title">
+    <div class="wrap signup-grid">
+      <div>
+        <h2 id="signup-title">Bắt đầu bản phác đầu tiên.</h2>
+        <p class="lead">14 ngày dùng thử gói Pro, không cần thẻ thanh toán. Chọn vai trò để Zen chuẩn bị sẵn bộ công cụ phù hợp.</p>
+      </div>
+      <form class="form" id="signup-form" novalidate>
+        <div id="form-body" style="display:grid;gap:1.1rem">
+          <div class="field">
+            <label for="name">Tên của bạn</label>
+            <input class="input" id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-err">
+            <p class="error" id="name-err"></p>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-err" placeholder="ban@studio.vn">
+            <p class="error" id="email-err"></p>
+          </div>
+          <fieldset class="field" aria-describedby="role-err">
+            <legend>Bạn đang làm</legend>
+            <div class="roles">
+              <input type="radio" name="role" id="r-ux" value="UI/UX"><label for="r-ux">UI/UX</label>
+              <input type="radio" name="role" id="r-graphic" value="Graphic"><label for="r-graphic">Graphic</label>
+              <input type="radio" name="role" id="r-motion" value="Motion"><label for="r-motion">Motion</label>
+              <input type="radio" name="role" id="r-lead" value="Creative lead"><label for="r-lead">Creative lead</label>
+              <input type="radio" name="role" id="r-student" value="Sinh viên"><label for="r-student">Sinh viên</label>
+            </div>
+            <p class="error" id="role-err"></p>
+          </fieldset>
+          <label class="check"><input type="checkbox" id="news" checked> Nhận bản tin hai tuần một lần về quy trình thiết kế cùng AI.</label>
+          <button class="btn btn-primary" type="submit">Tạo tài khoản dùng thử</button>
+        </div>
+        <div class="success" id="success" hidden tabindex="-1">
+          <p class="big">Xong rồi! 🎨</p>
+          <p id="success-msg"></p>
+          <p class="ticket" id="ticket"></p>
+          <button class="btn" type="button" id="reset-form">Đăng ký cho người khác</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <a class="brand" href="#top">Zen</a>
+    <a class="backlink" href="../index.html">← Về trang mục lục</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? 0 : ms));
+
+  /* ---------- Tiện ích màu ---------- */
+  const hslToHex = (h, s, l) => {
+    h = ((h % 360) + 360) % 360; s /= 100; l /= 100;
+    const k = (n) => (n + h / 30) % 12;
+    const a = s * Math.min(l, 1 - l);
+    const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return "#" + [f(0), f(8), f(4)].map((x) => Math.round(x * 255).toString(16).padStart(2, "0")).join("");
+  };
+  const luminance = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a, b) => {
+    const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
+    return (x + 0.05) / (y + 0.05);
+  };
+  const inkOn = (hex) => (contrast(hex, "#16140f") >= contrast(hex, "#ffffff") ? "#16140f" : "#ffffff");
+
+  /* ---------- Toast ---------- */
+  const toast = $("#toast");
+  let toastTimer;
+  const showToast = (msg) => {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+  };
+
+  /* ---------- Giao diện sáng / tối ---------- */
+  const root = document.documentElement;
+  const themeBtn = $("#theme-toggle");
+  const themeMeta = $('meta[name="theme-color"]');
+  const applyTheme = (theme) => {
+    root.dataset.theme = theme;
+    const label = theme === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối";
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.title = label;
+    themeMeta?.setAttribute("content", theme === "dark" ? "#121110" : "#f3efe6");
+  };
+  applyTheme(root.dataset.theme === "dark" ? "dark" : "light");
+  themeBtn.addEventListener("click", () => {
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem("zen-theme", next); } catch { /* chế độ riêng tư: bỏ qua */ }
+  });
+
+  /* ---------- Đồng hồ trên header ---------- */
+  const timeEl = $("#clock-time");
+  const dateEl = $("#clock-date");
+  const pad = (n) => String(n).padStart(2, "0");
+  const dayName = (d) => (d === 0 ? "Chủ nhật" : `Thứ ${d + 1}`);
+  const tick = () => {
+    const now = new Date();
+    const hms = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    timeEl.textContent = hms;
+    timeEl.dateTime = hms;
+    dateEl.textContent = `${dayName(now.getDay())}, ${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
+    dateEl.dateTime = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    // Căn theo mốc giây tiếp theo để đồng hồ không trễ dần
+    setTimeout(tick, 1000 - now.getMilliseconds());
+  };
+  tick();
+
+  /* ---------- Menu di động ---------- */
+  const menuBtn = $(".menu-btn");
+  const nav = $("#site-nav");
+  const setMenu = (open) => {
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Đóng menu" : "Mở menu");
+    nav.classList.toggle("open", open);
+  };
+  menuBtn.addEventListener("click", () => setMenu(menuBtn.getAttribute("aria-expanded") !== "true"));
+  nav.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && menuBtn.getAttribute("aria-expanded") === "true") { setMenu(false); menuBtn.focus(); }
+  });
+
+  /* ---------- Hero: brief → moodboard ---------- */
+  const normalize = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
+  const hash = (s) => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const prng = (seed) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+  // Mỗi "tông" gồm từ khoá nhận diện, dải hue gốc và công thức 5 màu [lệch hue, độ bão hoà, độ sáng, hue tuyệt đối?]
+  const MOODS = [
+    { name: "Ấm áp, thủ công", kw: ["am", "tra", "ca phe", "go", "thu cong", "thao moc", "gom", "mua thu", "banh", "moc", "vintage", "co dien", "nha"],
+      hue: [18, 40], recipe: [[0, 40, 93], [0, 58, 56], [-14, 45, 38], [150, 28, 46], [8, 32, 15]],
+      display: "Serif mềm mại", body: "Sans nhân văn", dStack: "Georgia, 'Times New Roman', serif", tags: "mộc · ấm · chạm tay" },
+    { name: "Tối giản, đáng tin", kw: ["fintech", "toi gian", "ngan hang", "tai chinh", "cong nghe", "saas", "phan mem", "doanh nghiep", "app", "ung dung"],
+      hue: [205, 235], recipe: [[0, 14, 96], [0, 16, 84], [0, 22, 44], [0, 92, 56], [0, 28, 12]],
+      display: "Grotesk hình học", body: "Sans trung tính", dStack: "var(--font-display)", tags: "rõ ràng · tin cậy · thoáng" },
+    { name: "Rực rỡ, sôi động", kw: ["le hoi", "am nhac", "soi dong", "neon", "tre trung", "su kien", "the thao", "festival", "party", "gen z"],
+      hue: [290, 340], recipe: [[0, 90, 94], [0, 88, 58], [100, 85, 55], [190, 90, 55], [250, 60, 16]],
+      display: "Display nén đậm", body: "Grotesk", dStack: "Impact, 'Arial Narrow', sans-serif", tags: "năng lượng · tương phản · ồn ào" },
+    { name: "Thiên nhiên, thư giãn", kw: ["spa", "thien nhien", "thu gian", "xanh", "bien", "rung", "yoga", "huu co", "suc khoe", "cay"],
+      hue: [95, 160], recipe: [[0, 22, 94], [0, 32, 62], [28, 28, 42], [-70, 45, 72], [10, 35, 17]],
+      display: "Serif thanh mảnh", body: "Sans nhân văn", dStack: "Georgia, serif", tags: "dịu · thoáng · hữu cơ" },
+    { name: "Vui tươi, pastel", kw: ["tre em", "do choi", "de thuong", "pastel", "be", "keo", "giao duc", "thu cung", "vui"],
+      hue: [330, 360], recipe: [[0, 80, 95], [0, 78, 79], [120, 65, 78], [220, 72, 80], [250, 45, 28]],
+      display: "Sans tròn", body: "Sans tròn nhẹ", dStack: "'Trebuchet MS', 'Segoe UI', sans-serif", tags: "tròn trịa · ngọt · thân thiện" },
+    { name: "Sang trọng, tối", kw: ["cao cap", "sang trong", "nuoc hoa", "luxury", "trang suc", "dem", "toi", "ruou", "khach san"],
+      hue: [20, 40], recipe: [[0, 18, 9], [0, 14, 20], [42, 62, 58, true], [0, 30, 86], [42, 40, 80, true]],
+      display: "Serif tương phản cao", body: "Sans hẹp", dStack: "Didot, 'Bodoni MT', Georgia, serif", tags: "tĩnh · bóng bẩy · tiết chế" },
+  ];
+  const FALLBACK = { name: "Tương đồng, cân bằng", hue: [0, 360], recipe: [[0, 30, 95], [0, 62, 55], [30, 55, 48], [-30, 50, 68], [0, 35, 14]],
+    display: "Grotesk", body: "Sans trung tính", dStack: "var(--font-display)", tags: "cân bằng · linh hoạt" };
+
+  const brief = (text) => {
+    const n = normalize(text);
+    const scored = MOODS.map((m) => ({ m, score: m.kw.filter((k) => n.includes(k)).length }))
+      .sort((a, b) => b.score - a.score);
+    const mood = scored[0].score > 0 ? scored[0].m : FALLBACK;
+    const rnd = prng(hash(n));
+    const base = mood.hue[0] + rnd() * (mood.hue[1] - mood.hue[0]);
+    const jitter = (v, amt) => Math.max(0, Math.min(100, v + (rnd() - 0.5) * amt));
+    const palette = mood.recipe.map(([dh, s, l, abs]) => hslToHex(abs ? dh : base + dh, jitter(s, 10), jitter(l, 6)));
+    return { mood, palette };
+  };
+
+  const board = $("#board");
+  const tiles = $$(".tile", board);
+  const miniPalette = $("#mini-palette");
+  const pairing = $("#pairing");
+  const briefStatus = $("#brief-status");
+  const briefInput = $("#brief");
+  const briefBtn = $("#brief-btn");
+
+  const paint = ({ mood, palette: p }) => {
+    const [t1, t2, t3, t4, t5, t6] = tiles;
+    t1.style.background = `radial-gradient(circle at 28% 30%, ${p[3]} 0 18%, transparent 52%), linear-gradient(155deg, ${p[1]}, ${p[2]})`;
+    t1.style.color = inkOn(p[2]);
+    t2.style.background = p[0]; t2.style.color = p[4]; t2.style.fontFamily = mood.dStack;
+    t3.style.background = `repeating-linear-gradient(45deg, ${p[1]} 0 10px, ${p[0]} 10px 20px)`;
+    t4.style.background = `radial-gradient(circle at 50% 55%, ${p[3]} 0 30%, transparent 31%), ${p[4]}`;
+    t5.style.background = `linear-gradient(90deg, ${p.map((c, i) => `${c} ${i * 20}% ${(i + 1) * 20}%`).join(", ")})`;
+    t6.style.background = p[2]; t6.style.color = inkOn(p[2]); t6.textContent = mood.tags;
+    miniPalette.innerHTML = p.map((c) => `<li style="background:${c};color:${inkOn(c)}">${c}</li>`).join("");
+    pairing.innerHTML = `Tông: <b>${mood.name}</b>. Tiêu đề: <b>${mood.display}</b> · Nội dung: <b>${mood.body}</b>`;
+  };
+
+  let busy = false;
+  const runBrief = async (text) => {
+    const value = text.trim();
+    if (!value) { briefStatus.textContent = "Hãy gõ vài từ mô tả dự án trước nhé."; briefInput.focus(); return; }
+    if (busy) return;
+    busy = true;
+    briefBtn.disabled = true;
+    board.classList.add("loading");
+    for (const step of ["Đọc brief…", "Pha màu…", "Ghép moodboard…"]) {
+      briefStatus.textContent = step;
+      await wait(380);
+    }
+    const result = brief(value);
+    paint(result);
+    board.classList.remove("loading");
+    briefStatus.textContent = `Đã phác xong: tông ${result.mood.name.toLowerCase()}, 5 màu, 1 cặp font.`;
+    briefBtn.disabled = false;
+    busy = false;
+  };
+
+  $("#brief-form").addEventListener("submit", (e) => { e.preventDefault(); runBrief(briefInput.value); });
+  $$(".chip").forEach((chip) => chip.addEventListener("click", () => {
+    briefInput.value = chip.textContent;
+    runBrief(chip.textContent);
+  }));
+  paint(brief(briefInput.value));
+
+  /* ---------- Tab vai trò ---------- */
+  const tabs = $$('[role="tab"]');
+  const selectTab = (tab, focus = true) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      $("#" + t.getAttribute("aria-controls")).hidden = !on;
+    });
+    if (focus) tab.focus();
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => selectTab(tab, false));
+    tab.addEventListener("keydown", (e) => {
+      const map = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+      if (!(e.key in map)) return;
+      e.preventDefault();
+      selectTab(tabs[(map[e.key] + tabs.length) % tabs.length]);
+    });
+  });
+
+  /* ---------- Xưởng bảng màu ---------- */
+  const NAMES = ["Nền", "Phụ nhạt", "Chính", "Đậm", "Mực"];
+  const LIGHTS = [94, 76, 56, 36, 15];
+  const swatchList = $("#swatches");
+  const harmony = $("#harmony");
+  const bgPick = $("#bg-pick");
+  const fgPick = $("#fg-pick");
+  const lockIcon = (locked) => locked
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+
+  let colors = ["#f6efe4", "#f2b48c", "#d9663a", "#8a3a22", "#2a1710"].map((hex) => ({ hex, locked: false }));
+
+  const hueFor = (mode, base, i) => {
+    switch (mode) {
+      case "complementary": return i < 3 ? base : base + 180;
+      case "triadic": return base + [0, 120, 0, 240, 0][i];
+      case "mono": return base;
+      default: return base + (i - 2) * 18;
+    }
+  };
+
+  const regenerate = () => {
+    const base = Math.random() * 360;
+    const sat = 45 + Math.random() * 35;
+    const mode = harmony.value;
+    colors = colors.map((c, i) => c.locked ? c : {
+      hex: hslToHex(hueFor(mode, base, i), mode === "mono" ? sat * 0.8 : sat - Math.abs(i - 2) * 6, LIGHTS[i] + (Math.random() - 0.5) * 6),
+      locked: false,
+    });
+    renderSwatches();
+  };
+
+  const renderSwatches = () => {
+    swatchList.innerHTML = colors.map((c, i) => {
+      const ink = inkOn(c.hex);
+      return `<li class="swatch" style="background:${c.hex};color:${ink};--lock-ink:${c.hex}">
+        <button class="swatch-copy" type="button" data-i="${i}" aria-label="Sao chép mã màu ${c.hex} (${NAMES[i]})">${c.hex}<span class="swatch-name">${NAMES[i]}</span></button>
+        <button class="swatch-lock" type="button" data-lock="${i}" aria-pressed="${c.locked}" aria-label="Khoá màu ${NAMES[i]}">${lockIcon(c.locked)}</button>
+      </li>`;
+    }).join("");
+    [bgPick, fgPick].forEach((sel) => {
+      const keep = sel.value;
+      sel.innerHTML = colors.map((c, i) => `<option value="${i}">${NAMES[i]} · ${c.hex}</option>`).join("");
+      if (keep !== "") sel.value = keep;
+    });
+    updateContrast();
+  };
+
+  const copyText = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = Object.assign(document.createElement("textarea"), { value: text });
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.append(ta); ta.select();
+      try { document.execCommand("copy"); } catch { /* trình duyệt chặn: vẫn báo mã màu */ }
+      ta.remove();
+    }
+    showToast(`Đã sao chép ${text}`);
+  };
+
+  swatchList.addEventListener("click", (e) => {
+    const copyBtn = e.target.closest("[data-i]");
+    const lockBtn = e.target.closest("[data-lock]");
+    if (copyBtn) copyText(colors[+copyBtn.dataset.i].hex);
+    if (lockBtn) {
+      const i = +lockBtn.dataset.lock;
+      colors[i].locked = !colors[i].locked;
+      renderSwatches();
+      $(`[data-lock="${i}"]`, swatchList).focus();
+      showToast(colors[i].locked ? `Đã khoá màu ${NAMES[i]}` : `Đã mở khoá màu ${NAMES[i]}`);
+    }
+  });
+
+  const updateContrast = () => {
+    const bg = colors[+bgPick.value]?.hex ?? colors[0].hex;
+    const fg = colors[+fgPick.value]?.hex ?? colors[4].hex;
+    const r = contrast(bg, fg);
+    const preview = $("#contrast-preview");
+    preview.style.background = bg; preview.style.color = fg;
+    $("#ratio").textContent = `${r.toFixed(2)} : 1`;
+    const checks = [["AA chữ lớn", r >= 3], ["AA chữ thường", r >= 4.5], ["AAA", r >= 7]];
+    $("#badges").innerHTML = checks.map(([label, ok]) =>
+      `<li class="${ok ? "pass" : "fail"}">${label}<span class="sr-only">: ${ok ? "đạt" : "chưa đạt"}</span></li>`).join("");
+  };
+
+  bgPick.addEventListener("change", updateContrast);
+  fgPick.addEventListener("change", updateContrast);
+  harmony.addEventListener("change", regenerate);
+  $("#regen").addEventListener("click", regenerate);
+
+  // Space tạo bảng màu mới khi khu xưởng đang trong tầm nhìn và không có ô nào được focus
+  const studio = $("#bang-mau");
+  let studioVisible = false;
+  new IntersectionObserver(([entry]) => { studioVisible = entry.isIntersecting; }, { threshold: 0.4 }).observe(studio);
+  document.addEventListener("keydown", (e) => {
+    if (e.code !== "Space" || !studioVisible) return;
+    const el = document.activeElement;
+    if (el && el !== document.body) return;
+    e.preventDefault();
+    regenerate();
+    showToast("Đã tạo bảng màu mới");
+  });
+
+  renderSwatches();
+  bgPick.value = "0"; fgPick.value = "4";
+  updateContrast();
+
+  /* ---------- So sánh phác tay / wireframe ---------- */
+  const compare = $("#compare");
+  const range = $("#compare-range");
+  const setPos = () => {
+    compare.style.setProperty("--pos", range.value + "%");
+    range.setAttribute("aria-valuetext", `Đang hiện ${range.value}% bản phác tay`);
+  };
+  range.addEventListener("input", setPos);
+  setPos();
+
+  /* ---------- Bảng giá ---------- */
+  const fmt = (n) => new Intl.NumberFormat("vi-VN").format(n) + "đ";
+  const PRICES = { pro: { month: 249000, year: 199000 }, studio: { month: 219000, year: 175000 } };
+  const billing = $("#billing");
+  const seats = $("#seats");
+  const seatsOut = $("#seats-out");
+  const updatePrices = () => {
+    const yearly = billing.getAttribute("aria-checked") === "true";
+    const key = yearly ? "year" : "month";
+    const n = +seats.value;
+    const pro = PRICES.pro[key];
+    const studioTotal = PRICES.studio[key] * n;
+    $('[data-price="pro"]').innerHTML = `${fmt(pro)}<small>/tháng</small>`;
+    $('[data-per="pro"]').textContent = yearly ? `Thanh toán ${fmt(pro * 12)} mỗi năm` : "Thanh toán hằng tháng, huỷ bất cứ lúc nào";
+    $('[data-price="studio"]').innerHTML = `${fmt(studioTotal)}<small>/tháng</small>`;
+    $('[data-per="studio"]').textContent = `${fmt(PRICES.studio[key])} mỗi người, ${yearly ? "thanh toán theo năm" : "thanh toán hằng tháng"}`;
+    seatsOut.textContent = `${n} người`;
+    seats.setAttribute("aria-valuetext", `${n} người`);
+  };
+  billing.addEventListener("click", () => {
+    billing.setAttribute("aria-checked", String(billing.getAttribute("aria-checked") !== "true"));
+    updatePrices();
+  });
+  seats.addEventListener("input", updatePrices);
+  updatePrices();
+
+  /* ---------- Hỏi đáp ---------- */
+  $$(".faq-q").forEach((btn) => btn.addEventListener("click", () => {
+    const open = btn.getAttribute("aria-expanded") === "true";
+    btn.setAttribute("aria-expanded", String(!open));
+    $("#" + btn.getAttribute("aria-controls")).hidden = open;
+  }));
+
+  /* ---------- Form đăng ký ---------- */
+  const form = $("#signup-form");
+  const formBody = $("#form-body");
+  const success = $("#success");
+  const setErr = (input, id, msg) => {
+    $("#" + id).textContent = msg;
+    if (input) input.setAttribute("aria-invalid", String(!!msg));
+    return !msg;
+  };
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = $("#name"), email = $("#email");
+    const role = form.querySelector('input[name="role"]:checked');
+    const okName = setErr(name, "name-err", name.value.trim().length < 2 ? "Cho Zen biết tên bạn nhé (ít nhất 2 ký tự)." : "");
+    const okEmail = setErr(email, "email-err", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim()) ? "" : "Email chưa đúng định dạng, ví dụ: ban@studio.vn");
+    const okRole = setErr(null, "role-err", role ? "" : "Chọn một vai trò để Zen chuẩn bị bộ công cụ phù hợp.");
+    if (!(okName && okEmail && okRole)) {
+      (!okName ? name : !okEmail ? email : $("#r-ux")).focus();
+      return;
+    }
+    $("#success-msg").textContent = `Chào ${name.value.trim()}, bộ công cụ cho ${role.value} đã sẵn sàng. Kiểm tra hộp thư ${email.value.trim()} để kích hoạt (mô phỏng, không có email nào được gửi).`;
+    $("#ticket").textContent = `Mã dùng thử: ZEN-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+    formBody.hidden = true;
+    success.hidden = false;
+    success.focus();
+  });
+  $("#reset-form").addEventListener("click", () => {
+    form.reset();
+    $$(".input", form).forEach((i) => i.removeAttribute("aria-invalid"));
+    success.hidden = true;
+    formBody.hidden = false;
+    $("#name").focus();
+  });
+})();
+</script>
+</body>
+</html>
