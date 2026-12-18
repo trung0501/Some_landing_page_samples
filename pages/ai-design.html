@@ -312,6 +312,8 @@
 
   @media (min-width: 960px) {
     .hero-grid { grid-template-columns: 1fr 1.05fr; }
+    /* Chỉ còn nửa chiều rộng: thu cỡ chữ để mỗi vế giữ trên một dòng */
+    .hero h1 { font-size: clamp(3rem, 7vw, 6.4rem); }
   }
 
   /* ---------- Số liệu ---------- */
@@ -546,7 +548,8 @@
 
   /* ---------- Footer ---------- */
   .site-footer { border-top: 1px solid var(--line); padding: 2.5rem 0; color: var(--muted); font-size: .88rem; }
-  .footer-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+  .footer-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  .footer-row a { display: inline-block; padding-block: .6rem; }
 
   /* ---------- Toast ---------- */
   .toast {
