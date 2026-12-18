@@ -241,7 +241,9 @@
   .section { padding-block: var(--section); }
   .section-alt { background: var(--sheet); border-block: 1px solid var(--line); }
   .section-head { max-width: 40rem; margin-bottom: clamp(2rem, 5vw, 3rem); }
-  .section-head h2 { font-size: clamp(1.9rem, 5vw, 2.9rem); font-variation-settings: "opsz" 60; }
+  .section-head h2 { font-size: clamp(1.9rem, 5vw, 2.9rem); font-variation-settings: "opsz" 60; text-wrap: balance; }
+  /* "sáng thứ Bảy" luôn đi liền; ngắt thường để dòng đầu là "Một bài mỗi" */
+  #sub-title { text-wrap: wrap; }
   .section-head p { margin-top: .9rem; color: var(--muted); font-size: 1.1rem; }
 
   /* ---------- Bài viết ---------- */
@@ -337,7 +339,7 @@
 
   /* ---------- Đăng ký ---------- */
   .subscribe { display: grid; gap: 2.5rem; }
-  @media (min-width: 900px) { .subscribe { grid-template-columns: 1fr 1fr; gap: 4.5rem; align-items: start; } }
+  @media (min-width: 900px) { .subscribe { grid-template-columns: 1.15fr 1fr; gap: 4.5rem; align-items: start; } }
   .author { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
   .avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--violet-soft); color: var(--violet); display: grid; place-items: center; font-weight: 700; font-size: 1.15rem; }
   .author p { font-size: .95rem; color: var(--muted); line-height: 1.55; }
@@ -598,12 +600,12 @@
     <div class="wrap subscribe">
       <div>
         <div class="section-head" style="margin-bottom:0">
-          <h2 id="sub-title">Một bài mỗi sáng thứ Bảy</h2>
+          <h2 id="sub-title">Một bài mỗi sáng&nbsp;thứ&nbsp;Bảy</h2>
           <p>Mỗi thư gồm một bài viết, năm câu lệnh dùng được ngay và một lỗi hay gặp trong tuần. Đọc hết trong mười phút, kèm cà phê.</p>
         </div>
         <div class="author">
-          <span class="avatar" aria-hidden="true">TN</span>
-          <p><b>Lê Thu Ngân</b> dạy tiếng Anh cấp ba mười năm trước khi viết Bút Đỏ. Cô vẫn chấm bài bằng bút đỏ, giờ thêm AI làm trợ giảng. <i>(Nhân vật hư cấu.)</i></p>
+          <span class="avatar" aria-hidden="true">TT</span>
+          <p><b>Phan Thị Thanh Tâm</b> dạy tiếng Anh cấp ba mười năm trước khi viết Bút Đỏ. Cô vẫn chấm bài bằng bút đỏ, giờ thêm AI làm trợ giảng.</p>
         </div>
       </div>
 
