@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bút Đỏ: dùng AI để học tiếng Anh mà vẫn tự học</title>
+<meta name="description" content="Bút Đỏ là blog về cách dùng AI để luyện tiếng Anh: luyện nói, sửa bài viết mà vẫn tự viết, nhớ từ bằng câu của chính mình. Mỗi thứ Bảy một bài mới.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Sriracha&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f6f7fb;
+    --sheet: #ffffff;
+    --grid: #e4dff5;
+    --grid-strong: #cfc6ec;
+    --ink: #1d1b2e;
+    --muted: #514d66;
+    --line: #d8d5e6;
+    --violet: #4a2fa3;      /* mực tím */
+    --violet-deep: #36207f;
+    --violet-soft: #ece7fb;
+    --red: #c8102e;         /* bút đỏ */
+    --red-soft: #fde9ec;
+    --index-blue: #b9d3f0;  /* dòng kẻ thẻ ghi nhớ */
+
+    --font-body: "Literata", Georgia, "Times New Roman", serif;
+    --font-hand: "Sriracha", "Comic Sans MS", cursive;
+
+    --row: 2rem;            /* một dòng ô ly */
+    --gutter: clamp(1.25rem, 4vw, 2.5rem);
+    --section: clamp(4rem, 10vw, 7.5rem);
+    --radius: 10px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.7;
+    font-optical-sizing: auto; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { line-height: 1.15; margin: 0; font-weight: 700; letter-spacing: -.015em; }
+  p { margin: 0; }
+  a { color: var(--violet); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 4px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .wrap { width: min(100% - 2 * var(--gutter), 1160px); margin-inline: auto; }
+
+  /* ---------- Nút ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 48px; padding: .6rem 1.4rem; border-radius: 8px; border: 2px solid var(--violet);
+    font-weight: 600; text-decoration: none; cursor: pointer; transition: background-color .2s, color .2s;
+  }
+  .btn-primary { background: var(--violet); color: #fff; }
+  .btn-primary:hover { background: var(--violet-deep); border-color: var(--violet-deep); }
+  .btn-ghost { background: transparent; color: var(--violet); }
+  .btn-ghost:hover { background: var(--violet-soft); }
+  .btn-red { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn-red:hover { background: #a50c25; border-color: #a50c25; }
+
+  /* ---------- Liên kết về mục lục & header ---------- */
+  .backlink { display: block; background: var(--ink); color: #fff; text-align: center; font-size: .9rem; padding: .55rem 1rem; text-decoration: none; }
+  .backlink:hover { text-decoration: underline; }
+  .site-header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .header-row { display: flex; align-items: center; gap: 1.5rem; min-height: 4rem; }
+  .logo { display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 1.3rem; letter-spacing: -.02em; }
+  .logo svg { width: 30px; height: 30px; }
+  .nav { display: none; gap: 1.6rem; margin-left: auto; }
+  .nav a { color: var(--ink); text-decoration: none; font-size: .98rem; }
+  .nav a:hover { color: var(--violet); text-decoration: underline; text-underline-offset: 5px; }
+  .header-cta { margin-left: auto; min-height: 42px; padding: .4rem 1rem; font-size: .95rem; }
+  @media (min-width: 860px) {
+    .nav { display: flex; }
+    .header-cta { margin-left: 0; }
+  }
+
+  /* ---------- Hero: cuốn vở mở ---------- */
+  .hero { padding-block: clamp(2rem, 6vw, 4.5rem) var(--section); }
+  .spread { display: grid; filter: drop-shadow(0 24px 36px rgba(29,27,46,.12)); }
+  .page {
+    position: relative; background-color: var(--sheet);
+    /* ô ly: dòng đậm mỗi 2rem, dòng mảnh mỗi .5rem, cột dọc mỗi 2rem */
+    background-image:
+      linear-gradient(to bottom, var(--grid-strong) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px),
+      linear-gradient(to right, var(--grid) 1px, transparent 1px);
+    background-size: 100% var(--row), 100% calc(var(--row) / 4), var(--row) 100%;
+    padding: calc(var(--row) * 1.5) clamp(1.25rem, 4vw, 2.75rem) calc(var(--row) * 1.5) clamp(3rem, 7vw, 4.75rem);
+  }
+  /* lề đỏ của vở */
+  .page::before { content: ""; position: absolute; top: 0; bottom: 0; left: clamp(2rem, 5vw, 3.25rem); width: 2px; background: var(--red); opacity: .55; }
+  .page-left { border-radius: 6px 6px 0 0; }
+  .page-right { border-radius: 0 0 6px 6px; border-top: 1px dashed var(--grid-strong); }
+  .hero h1 { font-size: clamp(2.5rem, 8.5vw, 4.4rem); line-height: 1.12; letter-spacing: -.025em; font-variation-settings: "opsz" 72; }
+  .hero h1 span { display: block; text-wrap: balance; }
+  .hero-lede { margin-top: 1.5rem; font-size: clamp(1.05rem, 2.4vw, 1.2rem); line-height: var(--row); max-width: 34rem; color: var(--muted); }
+  .hero-lede strong { color: var(--ink); }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2rem; }
+  .hero-sign { margin-top: 2rem; font-family: var(--font-hand); color: var(--red); font-size: 1.15rem; line-height: var(--row); }
+
+  @media (min-width: 980px) {
+    .spread { grid-template-columns: 1fr 1.08fr; }
+    .page-left { border-radius: 6px 0 0 6px; display: flex; flex-direction: column; justify-content: center; }
+    .page-right { border-radius: 0 6px 6px 0; border-top: 0; }
+    .hero h1 { font-size: clamp(2.6rem, 4vw, 3.5rem); }
+    /* gáy vở */
+    .page-left::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 36px; background: linear-gradient(to left, rgba(29,27,46,.10), transparent); pointer-events: none; }
+    .page-right::after { content: ""; position: absolute; top: 0; left: 0; bottom: 0; width: 28px; background: linear-gradient(to right, rgba(29,27,46,.08), transparent); pointer-events: none; }
+  }
+
+  /* ---------- Bài tập chấm câu ---------- */
+  .exercise h2 { font-size: 1.35rem; line-height: var(--row); }
+  .exercise-hint { color: var(--muted); font-size: .95rem; line-height: var(--row); }
+  .exercise textarea {
+    display: block; width: 100%; margin-top: calc(var(--row) / 2); resize: vertical; min-height: calc(var(--row) * 3);
+    padding: 0 .75rem; border: 2px solid var(--ink); border-radius: 6px; background: transparent;
+    font-size: 1.1rem; line-height: var(--row);
+    background-image: linear-gradient(to bottom, transparent calc(var(--row) - 1px), var(--grid-strong) calc(var(--row) - 1px));
+    background-size: 100% var(--row);
+  }
+  .exercise textarea:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+  .samples { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .9rem; }
+  .samples > span { font-size: .9rem; color: var(--muted); margin-right: .2rem; }
+  .chip {
+    min-height: 36px; padding: .2rem .85rem; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--sheet); font-size: .88rem; cursor: pointer; transition: border-color .2s, background-color .2s;
+  }
+  .chip:hover { border-color: var(--violet); }
+  .chip[aria-pressed="true"] { background: var(--violet); border-color: var(--violet); color: #fff; }
+  .exercise-actions { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; flex-wrap: wrap; }
+  .field-error { color: var(--red); font-size: .92rem; min-height: 1.5em; }
+
+  .result { margin-top: calc(var(--row) / 2); min-height: calc(var(--row) * 3); }
+  .result[hidden] { display: none; }
+  .graded { font-size: 1.2rem; line-height: calc(var(--row) * 1.5); padding-top: .4rem; }
+  .fix { white-space: nowrap; }
+  .fix del { position: relative; display: inline-block; text-decoration: none; color: var(--muted); }
+  .fix del::after {
+    content: ""; position: absolute; left: -2px; right: -2px; top: 54%; height: 2px; background: var(--red);
+    transform: rotate(-3deg) scaleX(1); transform-origin: left center;
+  }
+  .fix ins {
+    position: relative; top: -.55em; margin-left: .2rem; text-decoration: none;
+    font-family: var(--font-hand); color: var(--red); font-size: 1.15em; display: inline-block;
+  }
+  .fix sup { font-family: var(--font-hand); color: var(--red); font-size: .7em; margin-left: .1rem; }
+  .graded .ok { font-family: var(--font-hand); color: var(--red); font-size: 1.6rem; margin-left: .3rem; }
+  .notes { margin: .5rem 0 0; padding-left: 1.4rem; font-family: var(--font-hand); color: var(--red); font-size: 1.05rem; line-height: var(--row); }
+  .notes li::marker { font-size: .9em; }
+  .corrected { margin-top: .75rem; font-style: italic; color: var(--violet); line-height: var(--row); }
+  .corrected b { font-style: normal; color: var(--ink); font-weight: 600; }
+  .demo-note { margin-top: 1rem; font-size: .82rem; color: var(--muted); line-height: 1.5; }
+
+  /* Hoạt ảnh bút đỏ: gạch trước, viết sau, lần lượt theo --i */
+  .animate .fix del::after { animation: strike .35s ease-out both; animation-delay: calc(var(--i) * .55s + .1s); }
+  .animate .fix ins, .animate .fix sup { animation: write .4s ease-out both; animation-delay: calc(var(--i) * .55s + .4s); }
+  .animate .notes li { animation: write .4s ease-out both; animation-delay: calc(var(--n) * .55s + .6s); }
+  @keyframes strike { from { transform: rotate(-3deg) scaleX(0); } to { transform: rotate(-3deg) scaleX(1); } }
+  @keyframes write { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Section chung ---------- */
+  .section { padding-block: var(--section); }
+  .section-alt { background: var(--sheet); border-block: 1px solid var(--line); }
+  .section-head { max-width: 40rem; margin-bottom: clamp(2rem, 5vw, 3rem); }
+  .section-head h2 { font-size: clamp(1.9rem, 5vw, 2.9rem); font-variation-settings: "opsz" 60; }
+  .section-head p { margin-top: .9rem; color: var(--muted); font-size: 1.1rem; }
+
+  /* ---------- Bài viết ---------- */
+  .filters { display: grid; gap: 1rem; margin-bottom: 1.5rem; }
+  .filter-group { display: flex; flex-wrap: wrap; gap: .4rem; border: 0; margin: 0; padding: 0; }
+  .filter-group legend { font-size: .9rem; color: var(--muted); margin-bottom: .4rem; padding: 0; }
+  .filter-row { display: grid; gap: .8rem; }
+  .control { display: grid; gap: .3rem; font-size: .9rem; color: var(--muted); }
+  .control select, .control input {
+    min-height: 46px; padding: .4rem .8rem; border: 1px solid var(--ink); border-radius: 8px; background: var(--sheet); color: var(--ink); font-size: 1rem;
+  }
+  @media (min-width: 700px) {
+    .filter-row { grid-template-columns: 220px 1fr; }
+  }
+  .count { font-size: .95rem; color: var(--muted); margin-bottom: .5rem; }
+  .posts { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+  .post { border-bottom: 1px solid var(--line); }
+  .post-toggle {
+    width: 100%; display: grid; grid-template-columns: 1fr auto; gap: .4rem 1rem; align-items: start;
+    background: none; border: 0; text-align: left; padding: 1.3rem .2rem; cursor: pointer;
+  }
+  .post-toggle:hover .post-title { color: var(--violet); }
+  .post-title { font-size: clamp(1.15rem, 2.6vw, 1.4rem); font-weight: 600; line-height: 1.35; transition: color .2s; }
+  .post-meta { grid-column: 1; display: flex; flex-wrap: wrap; gap: .35rem .9rem; font-size: .9rem; color: var(--muted); }
+  .post-meta .skill { color: var(--violet); font-weight: 600; }
+  .post-sign { grid-column: 2; grid-row: 1 / span 2; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; transition: transform .25s, background-color .2s; }
+  .post-sign svg { width: 14px; height: 14px; }
+  .post-toggle[aria-expanded="true"] .post-sign { transform: rotate(45deg); background: var(--violet-soft); }
+  .post-body { padding: 0 .2rem 1.5rem; max-width: 40rem; color: var(--muted); }
+  .post-body p + p { margin-top: .7rem; }
+  .post-body .soon { font-family: var(--font-hand); color: var(--red); }
+  .post.is-new .post-title::after { content: "bài mới"; font-family: var(--font-hand); font-weight: 400; color: var(--red); font-size: .85rem; margin-left: .6rem; white-space: nowrap; }
+  .empty { padding: 2rem 0; display: grid; gap: .8rem; justify-items: start; }
+  .empty[hidden] { display: none; }
+
+  /* ---------- Câu lệnh ---------- */
+  .tablist { display: flex; gap: .2rem; border-bottom: 2px solid var(--ink); margin-bottom: 2rem; overflow-x: auto; scrollbar-width: none; }
+  .tab {
+    flex: none; min-height: 46px; padding: .5rem clamp(.75rem, 2.5vw, 1.1rem); border: 2px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0;
+    background: none; cursor: pointer; font-weight: 600; color: var(--muted); margin-bottom: -2px;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { color: var(--ink); border-color: var(--ink); background: var(--paper); }
+  .prompts { display: grid; gap: 1.5rem; }
+  @media (min-width: 860px) { .prompts { grid-template-columns: 1fr 1fr; } }
+  .prompt { display: grid; gap: .8rem; align-content: start; }
+  .prompt h3 { font-size: 1.2rem; }
+  .prompt .when { color: var(--muted); font-size: .98rem; }
+  .prompt-text {
+    margin: 0; padding: .5rem 1.1rem; border: 1px solid var(--line); border-radius: 6px; background-color: var(--paper);
+    font-style: italic; line-height: var(--row); font-size: 1rem;
+    background-image: linear-gradient(to bottom, transparent calc(var(--row) - 1px), var(--grid-strong) calc(var(--row) - 1px));
+    background-size: 100% var(--row); background-position: 0 .5rem;
+  }
+  .prompt-text mark { background: none; color: var(--red); font-family: var(--font-hand); font-style: normal; }
+  .copy { justify-self: start; min-height: 42px; font-size: .95rem; padding: .35rem 1rem; }
+
+  /* ---------- Thẻ từ vựng ---------- */
+  .vocab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: center; }
+  @media (min-width: 860px) { .vocab { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4rem; } }
+  .card-stage { perspective: 1200px; }
+  .flashcard {
+    position: relative; width: 100%; aspect-ratio: 5 / 3; min-height: 230px; border: 0; padding: 0; background: none; cursor: pointer;
+    transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3,.7,.3,1);
+  }
+  .flashcard.is-flipped { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background-color: var(--sheet); border-radius: 6px; box-shadow: 0 1px 0 var(--line), 0 16px 32px -16px rgba(29,27,46,.3);
+    display: grid; align-content: center; justify-items: start; gap: .3rem; text-align: left;
+    padding: 2.6rem clamp(1.25rem, 4vw, 2.25rem) 1.5rem;
+    /* thẻ ghi nhớ: một dòng đỏ trên cùng, dòng xanh phía dưới */
+    background-image: linear-gradient(to bottom, transparent 2.1rem, var(--red) 2.1rem, var(--red) calc(2.1rem + 2px), transparent calc(2.1rem + 2px)),
+      linear-gradient(to bottom, transparent calc(var(--row) - 1px), var(--index-blue) calc(var(--row) - 1px));
+    background-size: 100% 100%, 100% var(--row); background-position: 0 0, 0 2.25rem; background-repeat: no-repeat, repeat-y;
+  }
+  .face-back { transform: rotateY(180deg); }
+  .face .pos { position: absolute; top: .45rem; left: clamp(1.25rem, 4vw, 2.25rem); font-size: .85rem; color: var(--muted); font-style: italic; }
+  .face .flip-hint { position: absolute; top: .45rem; right: clamp(1.25rem, 4vw, 2.25rem); font-size: .85rem; color: var(--muted); }
+  .word { font-size: clamp(2rem, 6vw, 3rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; color: var(--ink); }
+  .ipa { color: var(--muted); font-size: 1.05rem; }
+  .meaning { font-family: var(--font-hand); color: var(--red); font-size: clamp(1.4rem, 4vw, 1.8rem); line-height: 1.2; }
+  .example { font-style: italic; color: var(--ink); line-height: var(--row); font-size: 1rem; }
+  .vocab-side { display: grid; gap: 1.2rem; align-content: start; }
+  .progress-text { font-size: 1rem; color: var(--muted); }
+  .progress-text b { color: var(--ink); }
+  .dots { display: flex; gap: .4rem; list-style: none; margin: 0; padding: 0; }
+  .dots li { width: 26px; height: 6px; border-radius: 3px; background: var(--line); transition: background-color .3s; }
+  .dots li.known { background: var(--violet); }
+  .vocab-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .speak[hidden] { display: none; }
+  .done { font-family: var(--font-hand); color: var(--red); font-size: 1.3rem; }
+
+  /* ---------- Đăng ký ---------- */
+  .subscribe { display: grid; gap: 2.5rem; }
+  @media (min-width: 900px) { .subscribe { grid-template-columns: 1fr 1fr; gap: 4.5rem; align-items: start; } }
+  .author { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--violet-soft); color: var(--violet); display: grid; place-items: center; font-weight: 700; font-size: 1.15rem; }
+  .author p { font-size: .95rem; color: var(--muted); line-height: 1.55; }
+  .author b { color: var(--ink); }
+  .sub-form { background: var(--sheet); border: 2px solid var(--ink); border-radius: var(--radius); padding: clamp(1.4rem, 4vw, 2.2rem); display: grid; gap: 1.3rem; }
+  .sub-form .control { font-size: .95rem; color: var(--ink); font-weight: 600; }
+  .sub-form .control input { font-weight: 400; }
+  .sub-form .control input[aria-invalid="true"] { border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }
+  .levels { display: flex; flex-wrap: wrap; gap: .45rem; border: 0; margin: 0; padding: 0; }
+  .levels legend { font-weight: 600; font-size: .95rem; margin-bottom: .5rem; padding: 0; }
+  .levels input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .levels label { min-height: 40px; display: inline-flex; align-items: center; padding: .25rem .95rem; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; font-size: .92rem; }
+  .levels input:checked + label { background: var(--violet); border-color: var(--violet); color: #fff; }
+  .levels input:focus-visible + label { outline: 3px solid var(--violet); outline-offset: 2px; }
+  .sub-form .btn { width: 100%; }
+  .email-field { display: grid; gap: .3rem; }
+  .email-field .field-error:empty { min-height: 0; }
+  .form-note { font-size: .85rem; color: var(--muted); }
+  .success { display: grid; gap: .6rem; }
+  .success[hidden] { display: none; }
+  .success p:first-child { font-family: var(--font-hand); color: var(--red); font-size: 1.7rem; line-height: 1.25; }
+
+  /* ---------- Footer, toast ---------- */
+  .site-footer { border-top: 1px solid var(--line); padding: 2rem 0; font-size: .9rem; color: var(--muted); }
+  .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+  .footer-row a { display: inline-block; padding-block: .6rem; }
+  .toast {
+    position: fixed; left: 50%; bottom: 1.5rem; z-index: 50; background: var(--ink); color: #fff; padding: .7rem 1.2rem; border-radius: 8px;
+    font-size: .95rem; transform: translate(-50%, 200%); opacity: 0; transition: transform .3s, opacity .3s; pointer-events: none;
+  }
+  .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<a class="backlink" href="../index.html">← Về trang mục lục</a>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="logo" href="#top" aria-label="Bút Đỏ, về đầu trang">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M22.5 3.5l6 6L12 26l-7.5 1.5L6 20z" fill="#c8102e"/>
+        <path d="M6 20l6 6" stroke="#fff" stroke-width="1.6"/>
+        <path d="M4.5 27.5L6 20l6 6z" fill="#1d1b2e"/>
+        <path d="M19.5 6.5l6 6" stroke="#fff" stroke-width="1.6"/>
+      </svg>
+      Bút Đỏ
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="#bai-viet">Bài viết</a>
+      <a href="#cau-lenh">Câu lệnh mẫu</a>
+      <a href="#tu-vung">Từ vựng</a>
+    </nav>
+    <a class="btn btn-primary header-cta" href="#nhan-bai">Nhận bài</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero: cuốn vở mở -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap spread">
+      <div class="page page-left">
+        <h1 id="hero-title"><span>Để AI chấm&nbsp;bài,</span> <span>đừng để AI làm&nbsp;bài.</span></h1>
+        <p class="hero-lede"><strong>Bút Đỏ</strong> là blog về cách dùng AI để luyện tiếng Anh: luyện nói không ngại sai, sửa bài viết mà vẫn tự viết, nhớ từ bằng câu chuyện của chính mình. Mỗi sáng thứ Bảy một bài, viết cho người Việt.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#nhan-bai">Nhận bài mỗi thứ Bảy</a>
+          <a class="btn btn-ghost" href="#bai-viet">Đọc bài mới</a>
+        </div>
+        <p class="hero-sign">Thử viết một câu bên cạnh, cô chấm cho.</p>
+      </div>
+
+      <div class="page page-right exercise">
+        <h2 id="ex-title">Bài tập: viết một câu tiếng Anh</h2>
+        <p class="exercise-hint">Viết sai cũng được. Bút đỏ sẽ chỉ chỗ sai và lý do.</p>
+        <label class="sr-only" for="sentence">Câu tiếng Anh của bạn</label>
+        <textarea id="sentence" rows="2" maxlength="220" spellcheck="false" aria-describedby="sentence-error demo-note">Yesterday i go to school and i very like learn English.</textarea>
+
+        <div class="samples">
+          <span id="samples-label">Câu khác:</span>
+          <button type="button" class="chip" data-sample="She don't has time to discuss about the project.">Thời gian</button>
+          <button type="button" class="chip" data-sample="I am agree with you, my English is more better now.">Đồng ý</button>
+          <button type="button" class="chip" data-sample="Can you explain me why i'm boring in the weekend?">Cuối tuần</button>
+          <button type="button" class="chip" data-sample="I have 20 years old and I am good in math.">Giới thiệu</button>
+          <button type="button" class="chip" data-sample="Please open the light, I can to see nothing.">Bật đèn</button>
+        </div>
+
+        <div class="exercise-actions">
+          <button type="button" class="btn btn-red" id="grade">Chấm bài</button>
+          <p class="field-error" id="sentence-error" role="alert"></p>
+        </div>
+
+        <div class="result" id="result" aria-live="polite" hidden></div>
+        <p class="demo-note" id="demo-note">Bản demo chấm bằng bộ quy tắc mẫu cho những lỗi người Việt hay gặp, không gửi câu của bạn đi đâu cả.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bài viết -->
+  <section class="section section-alt" id="bai-viet" aria-labelledby="posts-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="posts-title">Bài viết</h2>
+        <p>Mỗi bài là một cách dùng AI đã thử thật, kèm câu lệnh và lỗi hay gặp. Lọc theo kỹ năng bạn đang cần.</p>
+      </div>
+
+      <div class="filters">
+        <fieldset class="filter-group" id="skill-filter">
+          <legend>Kỹ năng</legend>
+          <button type="button" class="chip" data-skill="all" aria-pressed="true">Tất cả</button>
+          <button type="button" class="chip" data-skill="Nói" aria-pressed="false">Nói</button>
+          <button type="button" class="chip" data-skill="Viết" aria-pressed="false">Viết</button>
+          <button type="button" class="chip" data-skill="Nghe" aria-pressed="false">Nghe</button>
+          <button type="button" class="chip" data-skill="Đọc" aria-pressed="false">Đọc</button>
+          <button type="button" class="chip" data-skill="Từ vựng" aria-pressed="false">Từ vựng</button>
+        </fieldset>
+        <div class="filter-row">
+          <label class="control">Trình độ
+            <select id="level-filter">
+              <option value="all">Mọi trình độ</option>
+              <option value="Mới bắt đầu">Mới bắt đầu (A1–A2)</option>
+              <option value="Trung cấp">Trung cấp (B1–B2)</option>
+              <option value="Nâng cao">Nâng cao (C1)</option>
+            </select>
+          </label>
+          <label class="control">Tìm bài
+            <input type="search" id="search" placeholder="Ví dụ: IELTS, phát âm, podcast" autocomplete="off">
+          </label>
+        </div>
+      </div>
+
+      <p class="count" id="post-count" aria-live="polite"></p>
+      <ul class="posts" id="posts"></ul>
+      <div class="empty" id="empty" hidden>
+        <p>Chưa có bài nào khớp với bộ lọc này. Bỏ bớt điều kiện để xem thêm.</p>
+        <button type="button" class="btn btn-ghost" id="clear-filters">Xoá bộ lọc</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Câu lệnh mẫu -->
+  <section class="section" id="cau-lenh" aria-labelledby="prompts-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="prompts-title">Câu lệnh mẫu để dán vào AI</h2>
+        <p>Viết bằng tiếng Anh để AI trả lời bằng tiếng Anh. Phần chữ đỏ là chỗ bạn thay bằng nội dung của mình.</p>
+      </div>
+      <div class="tablist" role="tablist" aria-label="Mục tiêu luyện tập">
+        <button type="button" class="tab" role="tab" id="tab-speak" aria-controls="panel-speak" aria-selected="true">Luyện nói</button>
+        <button type="button" class="tab" role="tab" id="tab-write" aria-controls="panel-write" aria-selected="false" tabindex="-1">Sửa bài viết</button>
+        <button type="button" class="tab" role="tab" id="tab-words" aria-controls="panel-words" aria-selected="false" tabindex="-1">Học từ vựng</button>
+      </div>
+      <div class="prompts" role="tabpanel" id="panel-speak" aria-labelledby="tab-speak" tabindex="0">
+        <article class="prompt">
+          <h3>Phỏng vấn xin việc thử</h3>
+          <p class="when">Trước buổi phỏng vấn thật một tuần. Gõ hoặc dùng chế độ giọng nói của AI.</p>
+          <p class="prompt-text">You are an interviewer for a <mark>junior marketing</mark> role. Ask me one question at a time. After each answer, point out at most two grammar mistakes, then ask the next question. Keep your English at B1 level.</p>
+          <button type="button" class="btn btn-ghost copy">Sao chép câu lệnh</button>
+        </article>
+        <article class="prompt">
+          <h3>Gọi đồ uống ở quán cà phê</h3>
+          <p class="when">Luyện phản xạ cho các tình huống ngắn hằng ngày, mỗi lần năm phút.</p>
+          <p class="prompt-text">Let's role-play. You are a barista in a busy café in <mark>London</mark>, and I am a customer. Speak naturally but slowly. If I make a mistake, repeat my sentence correctly in brackets, then continue the conversation.</p>
+          <button type="button" class="btn btn-ghost copy">Sao chép câu lệnh</button>
+        </article>
+      </div>
+      <div class="prompts" role="tabpanel" id="panel-write" aria-labelledby="tab-write" tabindex="0" hidden>
+        <article class="prompt">
+          <h3>Chỉ lỗi, không viết lại</h3>
+          <p class="when">Khi bạn muốn tự sửa để nhớ lâu, thay vì nhận về một đoạn văn hoàn hảo không phải của mình.</p>
+          <p class="prompt-text">Here is my paragraph. Do not rewrite it. List each mistake, quote the exact words, explain the rule in one sentence in Vietnamese, and let me fix it myself first: <mark>[dán đoạn văn]</mark></p>
+          <button type="button" class="btn btn-ghost copy">Sao chép câu lệnh</button>
+        </article>
+        <article class="prompt">
+          <h3>Chấm theo tiêu chí IELTS</h3>
+          <p class="when">Sau khi viết xong một bài Task 2 trong 40 phút, không tra cứu gì.</p>
+          <p class="prompt-text">Score my IELTS Writing Task 2 essay on the four official criteria. For each criterion, give one strength and one concrete change that would raise my band. Do not give me a model essay: <mark>[dán bài viết]</mark></p>
+          <button type="button" class="btn btn-ghost copy">Sao chép câu lệnh</button>
+        </article>
+      </div>
+      <div class="prompts" role="tabpanel" id="panel-words" aria-labelledby="tab-words" tabindex="0" hidden>
+        <article class="prompt">
+          <h3>Từ mới bằng chuyện của bạn</h3>
+          <p class="when">Từ gắn với đời sống của mình thì nhớ lâu hơn ví dụ trong sách.</p>
+          <p class="prompt-text">Teach me 5 useful words about <mark>[chủ đề]</mark>. For each word, write one example sentence about my life: <mark>I am a nurse in Da Nang who likes cooking</mark>. Then quiz me with gap-fill sentences.</p>
+          <button type="button" class="btn btn-ghost copy">Sao chép câu lệnh</button>
+        </article>
+        <article class="prompt">
+          <h3>Ôn lại theo khoảng cách</h3>
+          <p class="when">Ba ngày sau khi học một nhóm từ, lúc bạn bắt đầu quên.</p>
+          <p class="prompt-text">Quiz me on these words: <mark>[danh sách từ]</mark>. Ask one at a time, in random order. If I get one wrong, ask it again after two other words.</p>
+          <button type="button" class="btn btn-ghost copy">Sao chép câu lệnh</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Từ vựng -->
+  <section class="section section-alt" id="tu-vung" aria-labelledby="vocab-title">
+    <div class="wrap vocab">
+      <div class="card-stage">
+        <button type="button" class="flashcard" id="flashcard" aria-describedby="card-help">
+          <span class="face face-front">
+            <span class="pos" id="card-pos"></span>
+            <span class="flip-hint" aria-hidden="true">Lật thẻ</span>
+            <span class="word" id="card-word" lang="en"></span>
+            <span class="ipa" id="card-ipa"></span>
+          </span>
+          <span class="face face-back" aria-hidden="true">
+            <span class="pos">Nghĩa</span>
+            <span class="meaning" id="card-meaning"></span>
+            <span class="example" id="card-example" lang="en"></span>
+          </span>
+        </button>
+        <p class="sr-only" id="card-help">Nhấn Enter hoặc Space để lật thẻ.</p>
+      </div>
+      <div class="vocab-side">
+        <div class="section-head" style="margin-bottom:0">
+          <h2 id="vocab-title">Sáu từ của tuần</h2>
+          <p>Toàn là từ hay xuất hiện khi bạn học cùng AI. Lật thẻ để xem nghĩa, rồi tự đánh giá: thuộc rồi hay cần ôn lại.</p>
+        </div>
+        <p class="progress-text" id="progress-text" aria-live="polite"></p>
+        <ul class="dots" id="dots" aria-hidden="true"></ul>
+        <div class="vocab-actions" id="vocab-actions">
+          <button type="button" class="btn btn-primary" id="known">Đã thuộc</button>
+          <button type="button" class="btn btn-ghost" id="again">Ôn lại sau</button>
+          <button type="button" class="btn btn-ghost speak" id="speak" hidden>Nghe phát âm</button>
+        </div>
+        <div id="vocab-done" hidden>
+          <p class="done">Thuộc cả sáu từ rồi. Giỏi lắm!</p>
+          <button type="button" class="btn btn-ghost" id="restart" style="margin-top:.8rem">Học lại từ đầu</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Đăng ký -->
+  <section class="section" id="nhan-bai" aria-labelledby="sub-title">
+    <div class="wrap subscribe">
+      <div>
+        <div class="section-head" style="margin-bottom:0">
+          <h2 id="sub-title">Một bài mỗi sáng thứ Bảy</h2>
+          <p>Mỗi thư gồm một bài viết, năm câu lệnh dùng được ngay và một lỗi hay gặp trong tuần. Đọc hết trong mười phút, kèm cà phê.</p>
+        </div>
+        <div class="author">
+          <span class="avatar" aria-hidden="true">TN</span>
+          <p><b>Lê Thu Ngân</b> dạy tiếng Anh cấp ba mười năm trước khi viết Bút Đỏ. Cô vẫn chấm bài bằng bút đỏ, giờ thêm AI làm trợ giảng. <i>(Nhân vật hư cấu.)</i></p>
+        </div>
+      </div>
+
+      <form class="sub-form" id="sub-form" novalidate>
+        <div class="email-field">
+          <label class="control">Email của bạn
+            <input type="email" id="email" name="email" autocomplete="email" placeholder="ban@email.com" required aria-describedby="email-error">
+          </label>
+          <p class="field-error" id="email-error" role="alert"></p>
+        </div>
+        <fieldset class="levels">
+          <legend>Trình độ hiện tại</legend>
+          <input type="radio" name="level" id="lv1" value="Mới bắt đầu" checked><label for="lv1">Mới bắt đầu</label>
+          <input type="radio" name="level" id="lv2" value="Trung cấp"><label for="lv2">Trung cấp</label>
+          <input type="radio" name="level" id="lv3" value="Nâng cao"><label for="lv3">Nâng cao</label>
+        </fieldset>
+        <button type="submit" class="btn btn-primary">Đăng ký nhận bài</button>
+        <p class="form-note">Miễn phí. Mỗi thư có liên kết huỷ đăng ký ở cuối.</p>
+      </form>
+      <div class="success sub-form" id="success" hidden tabindex="-1">
+        <p>Đã đăng ký!</p>
+        <p id="success-text"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <span>© 2026 Bút Đỏ. Blog, tác giả và số liệu đều là hư cấu.</span>
+    <a href="../index.html">← Về trang mục lục</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const toast = (() => {
+    const el = $('#toast'); let t;
+    return msg => { el.textContent = msg; el.classList.add('show'); clearTimeout(t); t = setTimeout(() => el.classList.remove('show'), 2400); };
+  })();
+
+  /* ---------- Chấm câu bằng bộ quy tắc mẫu ---------- */
+  const keepCase = (orig, repl) => /^[A-Z]/.test(orig) && repl ? repl[0].toUpperCase() + repl.slice(1) : repl;
+  const ing = v => {
+    v = v.toLowerCase();
+    const special = { swim: 'swimming', run: 'running', write: 'writing', practise: 'practising', practice: 'practicing' };
+    if (special[v]) return special[v];
+    if (/[^aeiou]e$/.test(v)) return v.slice(0, -1) + 'ing';
+    return v + 'ing';
+  };
+  const past = { go: 'went', goes: 'went', eat: 'ate', see: 'saw', buy: 'bought', have: 'had', has: 'had', meet: 'met', come: 'came',
+    take: 'took', do: 'did', get: 'got', make: 'made', watch: 'watched', visit: 'visited', play: 'played', study: 'studied', learn: 'learned' };
+  const pastVerbs = Object.keys(past).join('|');
+  const subj = '(?:i|we|they|he|she|you|my \\w+)';
+  const be = { i: 'am', he: 'is', she: 'is', we: 'are', they: 'are', you: 'are' };
+
+  const rules = [
+    { re: /\bvery like\b/gi, fix: m => keepCase(m, 'really like'), note: '"Very" không đi với động từ. Dùng "really like" hoặc "like ... very much".' },
+    { re: /(?<=\b(?:like|love|enjoy|hate|finish|avoid) )(learn|study|read|watch|play|go|cook|travel|swim|sing|speak|write|listen|run|practise|practice)\b/gi, fix: m => ing(m), note: 'Sau "like, love, enjoy...", động từ thêm -ing: like learning.' },
+    { re: /(?<=\b(?:he|she|it) )don't\b/gi, fix: () => "doesn't", note: 'Chủ ngữ ngôi thứ ba số ít (he, she, it) đi với "doesn\'t".' },
+    { re: /(?<=\b(?:don't|doesn't|didn't|does|did) )has\b/gi, fix: () => 'have', note: 'Sau do, does, did thì động từ về nguyên mẫu: doesn\'t have.' },
+    { re: /\b(?:am|is|are) agree\b/gi, fix: () => 'agree', note: '"Agree" đã là động từ, không cần "am/is/are" phía trước.' },
+    { re: new RegExp(`(?<=\\b(?:yesterday|last (?:night|week|weekend|month|year|summer)),? ${subj} )(?:${pastVerbs})\\b`, 'gi'), fix: m => past[m.toLowerCase()], note: 'Có "yesterday" hay "last ..." thì động từ chia ở thì quá khứ.' },
+    { re: new RegExp(`(?<=\\b${subj} )(?:${pastVerbs})\\b(?=[^.!?]*\\b(?:yesterday|last (?:night|week|weekend|month|year)|ago)\\b)`, 'gi'), fix: m => past[m.toLowerCase()], note: 'Có "yesterday" hay "last ..." thì động từ chia ở thì quá khứ.' },
+    { re: /\bgood in\b/gi, fix: m => keepCase(m, 'good at'), note: 'Giỏi một môn là "good at", không phải "good in".' },
+    { re: /\bdiscuss about\b/gi, fix: m => keepCase(m, 'discuss'), note: '"Discuss" không cần "about": discuss the project.' },
+    { re: /\bmarried with\b/gi, fix: () => 'married to', note: 'Kết hôn với ai là "married to".' },
+    { re: /\bexplain me\b/gi, fix: m => keepCase(m, 'explain to me'), note: '"Explain" cần "to" trước người nghe: explain to me.' },
+    { re: /\bmore (better|worse|easier|harder|bigger|faster)\b/gi, fix: (m, g) => g[0], note: 'Từ so sánh hơn đã có sẵn nghĩa "hơn", bỏ "more".' },
+    { re: /\bpeople is\b/gi, fix: m => keepCase(m, 'people are'), note: '"People" là danh từ số nhiều, đi với "are".' },
+    { re: /\b(i|he|she|we|they|you) (?:have|has) (\d+) years? old\b/gi, fix: (m, g) => `${g[0].toLowerCase() === 'i' ? 'I' : g[0]} ${be[g[0].toLowerCase()]} ${g[1]} years old`, note: 'Nói tuổi dùng "to be": I am 20 years old.' },
+    { re: /\bopen the (lights?|tv|fan|air conditioner)\b/gi, fix: (m, g) => keepCase(m, `turn on the ${g[0]}`), note: 'Bật thiết bị điện là "turn on". "Open" dùng cho cửa, hộp, sách.' },
+    { re: /\bclose the (lights?|tv|fan|air conditioner)\b/gi, fix: (m, g) => keepCase(m, `turn off the ${g[0]}`), note: 'Tắt thiết bị điện là "turn off".' },
+    { re: /\b(i'm|i am) boring\b/gi, fix: (m, g) => `${g[0].replace(/^i/, 'I')} bored`, note: '"Boring" là thứ gây chán. Người thấy chán là "bored".' },
+    { re: /\bsame like\b/gi, fix: () => 'same as', note: 'Giống như là "the same as".' },
+    { re: /\bin the weekend\b/gi, fix: () => 'at the weekend', note: 'Vào cuối tuần là "at the weekend" (Anh) hoặc "on the weekend" (Mỹ).' },
+    { re: /\bmake (?:my |the )?homework\b/gi, fix: m => keepCase(m, m.replace(/make/i, 'do')), note: 'Làm bài tập là "do homework", không phải "make".' },
+    { re: /(?<=\b(?:can|could|must|should|will|may|might) )to (?=\w)/gi, fix: () => '', note: 'Sau can, must, should... dùng động từ nguyên mẫu, không có "to".' },
+    { re: /\ba(?= (?:apple|egg|hour|idea|orange|umbrella|interesting|honest|old|exam|English)\b)/gi, fix: m => keepCase(m, 'an'), note: 'Trước âm nguyên âm dùng "an": an idea, an hour.' },
+    { re: /(?<![\w'])i(?=[\s'.,!?]|$)/g, fix: () => 'I', note: 'Đại từ "I" luôn viết hoa.' },
+  ];
+
+  function grade(text) {
+    const found = [];
+    for (const rule of rules) {
+      rule.re.lastIndex = 0;
+      for (const m of text.matchAll(rule.re)) {
+        found.push({ start: m.index, end: m.index + m[0].length, orig: m[0], repl: rule.fix(m[0], m.slice(1)), note: rule.note });
+      }
+    }
+    // Giữ lỗi đến trước; nếu trùng vị trí thì giữ đoạn dài hơn
+    found.sort((a, b) => a.start - b.start || b.end - a.end);
+    const fixes = [];
+    let cursor = 0;
+    for (const f of found) if (f.start >= cursor) { fixes.push(f); cursor = f.end; }
+    return fixes;
+  }
+
+  const textarea = $('#sentence');
+  const result = $('#result');
+  const errorEl = $('#sentence-error');
+
+  function render(animate) {
+    const text = textarea.value.trim().replace(/\s+/g, ' ');
+    if (!text) { errorEl.textContent = 'Hãy viết một câu tiếng Anh trước đã.'; result.hidden = true; textarea.focus(); return; }
+    if (!/[a-z]/i.test(text)) { errorEl.textContent = 'Bút đỏ chỉ đọc được chữ cái tiếng Anh. Thử một câu khác nhé.'; result.hidden = true; return; }
+    errorEl.textContent = '';
+    const fixes = grade(text);
+
+    let html = '', clean = '', pos = 0;
+    // Ghi chú trùng nhau chỉ hiện một lần
+    const notes = [];
+    fixes.forEach((f, i) => {
+      html += esc(text.slice(pos, f.start));
+      clean += text.slice(pos, f.start);
+      let n = notes.indexOf(f.note);
+      if (n === -1) { notes.push(f.note); n = notes.length - 1; }
+      html += `<span class="fix" style="--i:${i}"><del>${esc(f.orig)}</del>${f.repl ? `<ins>${esc(f.repl)}</ins>` : ''}<sup>${n + 1}</sup></span>`;
+      clean += f.repl;
+      pos = f.end;
+    });
+    html += esc(text.slice(pos));
+    clean = (clean + text.slice(pos)).replace(/\s{2,}/g, ' ');
+
+    if (!fixes.length) {
+      result.innerHTML = `<p class="graded">${esc(text)}<span class="ok" aria-hidden="true">✓</span></p>
+        <p class="corrected">Không thấy lỗi nào trong bộ quy tắc mẫu. Câu ổn rồi, thử viết dài hơn xem?</p>`;
+    } else {
+      const label = fixes.length === 1 ? 'Có 1 chỗ cần sửa.' : `Có ${fixes.length} chỗ cần sửa.`;
+      result.innerHTML = `<p class="sr-only">${label}</p>
+        <p class="graded" aria-hidden="true">${html}</p>
+        <ol class="notes">${notes.map(n => `<li style="--n:${fixes.findIndex(f => f.note === n)}">${esc(n)}</li>`).join('')}</ol>
+        <p class="corrected"><b>Câu đã sửa:</b> <span lang="en">${esc(clean)}</span></p>`;
+    }
+    result.classList.toggle('animate', animate && !reduceMotion);
+    result.hidden = false;
+  }
+
+  $('#grade').addEventListener('click', () => render(true));
+  textarea.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); render(true); } });
+  textarea.addEventListener('input', () => { errorEl.textContent = ''; $$('.samples .chip').forEach(c => c.setAttribute('aria-pressed', 'false')); });
+  $$('.samples .chip').forEach(chip => {
+    chip.setAttribute('aria-pressed', 'false');
+    chip.addEventListener('click', () => {
+      $$('.samples .chip').forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
+      textarea.value = chip.dataset.sample;
+      render(true);
+    });
+  });
+  render(true);
+
+  /* ---------- Bài viết: lọc và mở rộng ---------- */
+  const posts = [
+    { title: 'Mười lăm phút nói chuyện với AI mỗi tối mà không thấy ngượng', skill: 'Nói', level: 'Mới bắt đầu', mins: 7, isNew: true,
+      body: ['Nói với máy dễ hơn nói với người vì không ai nhìn bạn. Bài này hướng dẫn cách bật chế độ giọng nói, đặt AI nói chậm và chỉ sửa tối đa hai lỗi mỗi lượt.', 'Kèm lịch 14 ngày, mỗi ngày một chủ đề quen thuộc: gia đình, công việc, món ăn, chuyến đi gần nhất.'] },
+    { title: 'Năm câu lệnh để AI sửa bài IELTS Task 2 mà không viết hộ bạn', skill: 'Viết', level: 'Trung cấp', mins: 9, isNew: true,
+      body: ['Câu lệnh "sửa bài cho tôi" cho ra một bài văn hay nhưng bạn không học được gì. Năm câu lệnh trong bài buộc AI chỉ lỗi, giải thích quy tắc và để bạn tự sửa.', 'Có ví dụ thật: một đoạn văn band 5.5 qua ba vòng tự sửa lên 6.5.'] },
+    { title: 'Học từ vựng theo ngữ cảnh: bắt AI đặt câu về chính cuộc sống của bạn', skill: 'Từ vựng', level: 'Mới bắt đầu', mins: 6,
+      body: ['Câu ví dụ trong từ điển thường xa lạ. Khi AI đặt câu về công việc, thành phố và sở thích của bạn, từ mới gắn với trí nhớ có sẵn và nhớ lâu hơn hẳn.'] },
+    { title: 'Nghe chép chính tả với podcast và để AI chấm từng câu', skill: 'Nghe', level: 'Trung cấp', mins: 8,
+      body: ['Chọn một đoạn podcast 60 giây, chép lại từng câu, rồi dán bản chép cùng transcript vào AI. AI chỉ ra những âm bạn hay nghe nhầm, ví dụ đuôi -ed và các từ nối.'] },
+    { title: 'Khi nào không nên tin AI: những lỗi ngữ pháp nó sai mà rất tự tin', skill: 'Viết', level: 'Nâng cao', mins: 10,
+      body: ['AI đôi khi "sửa" một câu vốn đã đúng, nhất là với giới từ và mạo từ. Bài này liệt kê các trường hợp hay gặp và cách kiểm tra lại bằng từ điển ngữ liệu.'] },
+    { title: 'Phát âm đuôi -s và -ed: luyện cùng giọng đọc AI', skill: 'Nói', level: 'Mới bắt đầu', mins: 5,
+      body: ['Người Việt hay nuốt âm cuối. Dùng giọng đọc AI để nghe chậm từng cặp từ như "work, works, worked", ghi âm giọng mình rồi so sánh.'] },
+    { title: 'Đọc báo tiếng Anh: nhờ AI viết lại bài theo trình độ của bạn', skill: 'Đọc', level: 'Trung cấp', mins: 7,
+      body: ['Một bài báo B2 có thể được AI viết lại ở mức B1 mà giữ nguyên ý. Đọc bản dễ trước, bản gốc sau, rồi đánh dấu những cụm từ đã khác đi.'] },
+    { title: 'Viết email công việc tự nhiên hơn: so sánh ba mức trang trọng', skill: 'Viết', level: 'Nâng cao', mins: 8,
+      body: ['Nhờ AI viết lại email của bạn ở ba mức: thân mật, lịch sự, rất trang trọng. Đặt ba bản cạnh nhau là thấy ngay cách người bản xứ đổi từ và cấu trúc câu.'] },
+  ];
+
+  const list = $('#posts');
+  const state = { skill: 'all', level: 'all', q: '' };
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  const plus = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+  function renderPosts() {
+    const q = norm(state.q.trim());
+    const shown = posts.filter(p =>
+      (state.skill === 'all' || p.skill === state.skill) &&
+      (state.level === 'all' || p.level === state.level) &&
+      (!q || norm(p.title + ' ' + p.body.join(' ') + ' ' + p.skill).includes(q)));
+    list.innerHTML = shown.map(p => {
+      const id = 'post-' + posts.indexOf(p);
+      return `<li class="post${p.isNew ? ' is-new' : ''}">
+        <h3><button type="button" class="post-toggle" aria-expanded="false" aria-controls="${id}">
+          <span class="post-title">${esc(p.title)}</span>
+          <span class="post-meta"><span class="skill">${p.skill}</span><span>${p.level}</span><span>${p.mins} phút đọc</span></span>
+          <span class="post-sign">${plus}</span>
+        </button></h3>
+        <div class="post-body" id="${id}" hidden>${p.body.map(t => `<p>${esc(t)}</p>`).join('')}<p class="soon">Bài đầy đủ có trong thư sáng thứ Bảy.</p></div>
+      </li>`;
+    }).join('');
+    $('#post-count').textContent = shown.length ? `Đang hiện ${shown.length} trên ${posts.length} bài` : '';
+    $('#empty').hidden = shown.length > 0;
+  }
+
+  list.addEventListener('click', e => {
+    const btn = e.target.closest('.post-toggle');
+    if (!btn) return;
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    document.getElementById(btn.getAttribute('aria-controls')).hidden = open;
+  });
+  $$('#skill-filter .chip').forEach(chip => chip.addEventListener('click', () => {
+    state.skill = chip.dataset.skill;
+    $$('#skill-filter .chip').forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
+    renderPosts();
+  }));
+  $('#level-filter').addEventListener('change', e => { state.level = e.target.value; renderPosts(); });
+  $('#search').addEventListener('input', e => { state.q = e.target.value; renderPosts(); });
+  $('#clear-filters').addEventListener('click', () => {
+    Object.assign(state, { skill: 'all', level: 'all', q: '' });
+    $('#level-filter').value = 'all'; $('#search').value = '';
+    $$('#skill-filter .chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.skill === 'all')));
+    renderPosts();
+    $('#skill-filter .chip').focus();
+  });
+  renderPosts();
+
+  /* ---------- Tab câu lệnh ---------- */
+  const tabs = $$('[role="tab"]');
+  function selectTab(tab, focus) {
+    tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => selectTab(tab));
+    tab.addEventListener('keydown', e => {
+      const keys = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+      if (!(e.key in keys)) return;
+      e.preventDefault();
+      selectTab(tabs[(keys[e.key] + tabs.length) % tabs.length], true);
+    });
+  });
+
+  /* ---------- Sao chép câu lệnh ---------- */
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch {
+      // file:// có thể chặn Clipboard API: dùng cách cũ
+      const ta = Object.assign(document.createElement('textarea'), { value: text });
+      ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.append(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    }
+  }
+  $$('.copy').forEach(btn => btn.addEventListener('click', async () => {
+    const text = $('.prompt-text', btn.closest('.prompt')).textContent.trim();
+    const ok = await copyText(text);
+    if (!ok) { toast('Không sao chép được. Hãy bôi đen câu lệnh và nhấn Ctrl+C.'); return; }
+    btn.textContent = 'Đã sao chép';
+    toast('Đã sao chép câu lệnh. Dán vào trợ lý AI bạn hay dùng.');
+    setTimeout(() => { btn.textContent = 'Sao chép câu lệnh'; }, 2000);
+  }));
+
+  /* ---------- Thẻ từ vựng ---------- */
+  const words = [
+    { word: 'fluent', ipa: '/ˈfluː.ənt/', pos: 'tính từ', meaning: 'trôi chảy, lưu loát', example: 'After a year of daily practice, she became fluent in English.' },
+    { word: 'procrastinate', ipa: '/prəˈkræs.tɪ.neɪt/', pos: 'động từ', meaning: 'trì hoãn, chần chừ', example: 'I always procrastinate when a task feels too big.' },
+    { word: 'feedback', ipa: '/ˈfiːd.bæk/', pos: 'danh từ', meaning: 'nhận xét, góp ý', example: 'Ask the AI for feedback, not for a finished essay.' },
+    { word: 'confident', ipa: '/ˈkɒn.fɪ.dənt/', pos: 'tính từ', meaning: 'tự tin', example: 'Short daily conversations made me more confident.' },
+    { word: 'consistent', ipa: '/kənˈsɪs.tənt/', pos: 'tính từ', meaning: 'đều đặn, bền bỉ', example: 'Being consistent matters more than studying for hours.' },
+    { word: 'mistake', ipa: '/mɪˈsteɪk/', pos: 'danh từ', meaning: 'lỗi sai', example: 'Every mistake you notice is a rule you are learning.' },
+  ];
+  const card = $('#flashcard');
+  const dots = $('#dots');
+  let queue = [], known = new Set();
+  dots.innerHTML = words.map(() => '<li></li>').join('');
+
+  function showCard() {
+    const done = queue.length === 0;
+    $('#vocab-actions').hidden = done;
+    $('#vocab-done').hidden = !done;
+    card.disabled = done;
+    $$('li', dots).forEach((d, i) => d.classList.toggle('known', known.has(i)));
+    $('#progress-text').innerHTML = `Đã thuộc <b>${known.size}</b> trên ${words.length} từ`;
+    if (done) return;
+    const w = words[queue[0]];
+    card.classList.remove('is-flipped');
+    $('#card-word').textContent = w.word;
+    $('#card-ipa').textContent = w.ipa;
+    $('#card-pos').textContent = w.pos;
+    $('#card-meaning').textContent = w.meaning;
+    $('#card-example').textContent = w.example;
+    setFace(false);
+  }
+  function setFace(back) {
+    card.classList.toggle('is-flipped', back);
+    $('.face-front', card).setAttribute('aria-hidden', String(back));
+    $('.face-back', card).setAttribute('aria-hidden', String(!back));
+    card.setAttribute('aria-label', back
+      ? `Mặt sau: ${$('#card-meaning').textContent}. Ví dụ: ${$('#card-example').textContent}`
+      : `Mặt trước: ${$('#card-word').textContent}, ${$('#card-pos').textContent}. Nhấn để xem nghĩa`);
+  }
+  function restart() { queue = words.map((_, i) => i); known = new Set(); showCard(); }
+
+  card.addEventListener('click', () => setFace(!card.classList.contains('is-flipped')));
+  $('#known').addEventListener('click', () => { known.add(queue.shift()); showCard(); if (!queue.length) $('#restart').focus(); });
+  $('#again').addEventListener('click', () => { queue.push(queue.shift()); showCard(); });
+  $('#restart').addEventListener('click', () => { restart(); card.focus(); });
+
+  if ('speechSynthesis' in window) {
+    const speak = $('#speak');
+    speak.hidden = false;
+    speak.addEventListener('click', () => {
+      const u = new SpeechSynthesisUtterance(words[queue[0]].word);
+      u.lang = 'en-US'; u.rate = .85;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    });
+  }
+  restart();
+
+  /* ---------- Form đăng ký ---------- */
+  const form = $('#sub-form');
+  const email = $('#email');
+  const emailErr = $('#email-error');
+  const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  email.addEventListener('input', () => { if (email.getAttribute('aria-invalid') === 'true' && validEmail(email.value.trim())) { email.removeAttribute('aria-invalid'); emailErr.textContent = ''; } });
+
+  function nextSaturday() {
+    const d = new Date();
+    d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7));
+    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = email.value.trim();
+    if (!v) { emailErr.textContent = 'Hãy nhập email để nhận bài.'; }
+    else if (!validEmail(v)) { emailErr.textContent = 'Email này thiếu phần sau @ hoặc dấu chấm, ví dụ ban@email.com.'; }
+    else {
+      const level = form.level.value;
+      $('#success-text').textContent = `Thư đầu tiên sẽ đến ${v} vào sáng thứ Bảy, ${nextSaturday()}, với các bài dành cho trình độ ${level.toLowerCase()}.`;
+      form.hidden = true;
+      const s = $('#success'); s.hidden = false; s.focus();
+      return;
+    }
+    email.setAttribute('aria-invalid', 'true');
+    email.focus();
+  });
+})();
+</script>
+</body>
+</html>
