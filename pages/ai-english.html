@@ -223,7 +223,8 @@
     font-family: var(--font-hand); color: var(--red); font-size: 1.15em; display: inline-block;
   }
   .fix sup { font-family: var(--font-hand); color: var(--red); font-size: .7em; margin-left: .1rem; }
-  .graded .ok { font-family: var(--font-hand); color: var(--red); font-size: 1.6rem; margin-left: .3rem; }
+  /* Dấu hỏi nhạt: bản demo không khẳng định câu đúng hoàn toàn */
+  .graded .ok { font-family: var(--font-hand); color: var(--muted); font-size: 1.3rem; margin-left: .4rem; }
   .notes { margin: .5rem 0 0; padding-left: 1.4rem; font-family: var(--font-hand); color: var(--red); font-size: 1.05rem; line-height: var(--row); }
   .notes li::marker { font-size: .9em; }
   .corrected { margin-top: .75rem; font-style: italic; color: var(--violet); line-height: var(--row); }
@@ -773,8 +774,8 @@
     clean = (clean + text.slice(pos)).replace(/\s{2,}/g, ' ');
 
     if (!fixes.length) {
-      result.innerHTML = `<p class="graded">${esc(text)}<span class="ok" aria-hidden="true">✓</span></p>
-        <p class="corrected">Không thấy lỗi nào trong bộ quy tắc mẫu. Câu ổn rồi, thử viết dài hơn xem?</p>`;
+      result.innerHTML = `<p class="graded">${esc(text)}<span class="ok" aria-hidden="true">?</span></p>
+        <p class="corrected">Bút đỏ chưa thấy lỗi quen thuộc nào. Bản demo chỉ dò một số lỗi người Việt hay gặp, nên câu vẫn có thể còn lỗi khác.</p>`;
     } else {
       const label = fixes.length === 1 ? 'Có 1 chỗ cần sửa.' : `Có ${fixes.length} chỗ cần sửa.`;
       result.innerHTML = `<p class="sr-only">${label}</p>
