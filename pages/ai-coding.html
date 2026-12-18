@@ -110,7 +110,7 @@
   h2 em, h1 em { font-style: italic; color: var(--accent-ink); }
   .lede { color: var(--muted); font-size: 1.08rem; max-width: 56ch; }
   section { padding-block: var(--section); }
-  .section-head { display: grid; gap: .9rem; margin-bottom: clamp(2rem, 5vw, 3.5rem); max-width: 720px; }
+  .section-head { display: grid; gap: .9rem; margin-bottom: clamp(2rem, 5vw, 3.5rem); max-width: 860px; }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
@@ -504,7 +504,12 @@
   .form-msg { min-height: 1.4em; font-size: .88rem; margin: 0; }
   .form-msg.error { color: var(--coral); }
   .form-msg.success { color: var(--accent-ink); }
-  @media (max-width: 860px) { .cta-box { grid-template-columns: 1fr; } }
+  @media (max-width: 1099px) { .cta-box { grid-template-columns: 1fr; } }
+  /* Cột chữ rộng theo nội dung để tiêu đề và mô tả nằm gọn 1 dòng */
+  @media (min-width: 1100px) {
+    .cta-box { grid-template-columns: max-content minmax(0, 1fr); }
+    .cta-box h2 { font-size: 3rem; }
+  }
 
   footer { border-top: 1px solid var(--line); padding: 2.5rem 0; color: var(--muted); font-size: .88rem; }
   .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
