@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bút Đỏ: dùng AI để học tiếng Anh mà vẫn tự học</title>
-<meta name="description" content="Bút Đỏ là blog về cách dùng AI để luyện tiếng Anh: luyện nói, sửa bài viết mà vẫn tự viết, nhớ từ bằng câu của chính mình. Mỗi thứ Bảy một bài mới.">
+<title>How: dùng AI để học tiếng Anh mà vẫn tự học</title>
+<meta name="description" content="How là blog về cách dùng AI để luyện tiếng Anh: luyện nói, sửa bài viết mà vẫn tự viết, nhớ từ bằng câu của chính mình. Mỗi thứ Bảy một bài mới.">
 <meta name="theme-color" content="#f6f7fb">
 <script>
   // Áp giao diện trước khi vẽ trang để không bị nháy màu: lựa chọn đã lưu, nếu chưa có thì theo hệ điều hành
   (() => {
     let t = null;
-    try { t = localStorage.getItem("butdo-theme"); } catch {}
+    try { t = localStorage.getItem("how-theme"); } catch {}
     if (t !== "dark" && t !== "light") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     document.documentElement.dataset.theme = t;
   })();
@@ -383,14 +383,14 @@
 
 <header class="site-header">
   <div class="wrap header-row">
-    <a class="logo" href="#top" aria-label="Bút Đỏ, về đầu trang">
+    <a class="logo" href="#top" aria-label="How, về đầu trang">
       <svg viewBox="0 0 32 32" aria-hidden="true">
         <path d="M22.5 3.5l6 6L12 26l-7.5 1.5L6 20z" fill="#c8102e"/>
         <path d="M6 20l6 6" stroke="#fff" stroke-width="1.6"/>
         <path d="M4.5 27.5L6 20l6 6z" fill="currentColor"/>
         <path d="M19.5 6.5l6 6" stroke="#fff" stroke-width="1.6"/>
       </svg>
-      Bút Đỏ
+      How
     </a>
     <nav class="nav" aria-label="Điều hướng chính">
       <a href="#bai-viet">Bài viết</a>
@@ -423,7 +423,7 @@
     <div class="wrap spread">
       <div class="page page-left">
         <h1 id="hero-title"><span>Để AI chấm&nbsp;bài,</span> <span>đừng để AI làm&nbsp;bài.</span></h1>
-        <p class="hero-lede"><strong>Bút Đỏ</strong> là blog về cách dùng AI để luyện tiếng Anh: luyện nói không ngại sai, sửa bài viết mà vẫn tự viết, nhớ từ bằng câu chuyện của chính mình. Mỗi sáng thứ Bảy một bài, viết cho người Việt.</p>
+        <p class="hero-lede"><strong>How</strong> là blog về cách dùng AI để luyện tiếng Anh: luyện nói không ngại sai, sửa bài viết mà vẫn tự viết, nhớ từ bằng câu chuyện của chính mình. Mỗi sáng thứ Bảy một bài, viết cho người Việt.</p>
         <div class="hero-cta">
           <a class="btn btn-primary" href="#nhan-bai">Nhận bài mỗi thứ Bảy</a>
           <a class="btn btn-ghost" href="#bai-viet">Đọc bài mới</a>
@@ -605,7 +605,7 @@
         </div>
         <div class="author">
           <span class="avatar" aria-hidden="true">TT</span>
-          <p><b>Phan Thị Thanh Tâm</b> dạy tiếng Anh cấp ba mười năm trước khi viết Bút Đỏ. Cô vẫn chấm bài bằng bút đỏ, giờ thêm AI làm trợ giảng.</p>
+          <p><b>Phan Thị Thanh Tâm</b> dạy tiếng Anh cấp ba mười năm trước khi viết How. Cô vẫn chấm bài bằng bút đỏ, giờ thêm AI làm trợ giảng.</p>
         </div>
       </div>
 
@@ -635,7 +635,7 @@
 
 <footer class="site-footer">
   <div class="wrap footer-row">
-    <span>© 2026 Bút Đỏ.</span>
+    <span>© 2026 How.</span>
     <a href="../index.html">← Về trang mục lục</a>
   </div>
 </footer>
@@ -669,7 +669,7 @@
   themeBtn.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     applyTheme(next);
-    try { localStorage.setItem('butdo-theme', next); } catch { /* chế độ riêng tư: bỏ qua */ }
+    try { localStorage.setItem('how-theme', next); } catch { /* chế độ riêng tư: bỏ qua */ }
   });
 
   /* ---------- Đồng hồ và lịch trên header ---------- */
