@@ -705,6 +705,26 @@
   const subj = '(?:i|we|they|he|she|you|my \\w+)';
   const be = { i: 'am', he: 'is', she: 'is', we: 'are', they: 'are', you: 'are' };
 
+  // Lỗi chính tả hay gặp: chỉ gồm từ sai rõ ràng, không phụ thuộc ngữ cảnh
+  const typos = {
+    'he lo': 'hello', helo: 'hello', hellow: 'hello', heloo: 'hello',
+    becuase: 'because', beacause: 'because', becasue: 'because', bcause: 'because',
+    beautifull: 'beautiful', beatiful: 'beautiful', beautyful: 'beautiful',
+    recieve: 'receive', tommorow: 'tomorrow', tomorow: 'tomorrow', tommorrow: 'tomorrow',
+    wich: 'which', freind: 'friend', freinds: 'friends', frend: 'friend', frends: 'friends',
+    untill: 'until', realy: 'really', definately: 'definitely', definitly: 'definitely',
+    seperate: 'separate', goverment: 'government', enviroment: 'environment',
+    begining: 'beginning', wierd: 'weird', truely: 'truly', alot: 'a lot', thier: 'their',
+    wiht: 'with', teh: 'the', adn: 'and', ofcourse: 'of course', langauge: 'language', languge: 'language',
+    studing: 'studying', writting: 'writing', comming: 'coming', stoped: 'stopped',
+    shoping: 'shopping', swiming: 'swimming', runing: 'running', excercise: 'exercise',
+    familly: 'family', hapy: 'happy', becaus: 'because', pls: 'please', plz: 'please',
+  };
+  const typoRe = new RegExp(`\\b(?:${Object.keys(typos).sort((a, b) => b.length - a.length).join('|')})\\b`, 'gi');
+  const contractions = { dont: "don't", doesnt: "doesn't", didnt: "didn't", cant: "can't", isnt: "isn't",
+    arent: "aren't", wasnt: "wasn't", werent: "weren't", havent: "haven't", im: "I'm", ive: "I've" };
+  const contractionRe = new RegExp(`\\b(?:${Object.keys(contractions).join('|')})\\b`, 'gi');
+
   const rules = [
     { re: /\bvery like\b/gi, fix: m => keepCase(m, 'really like'), note: '"Very" không đi với động từ. Dùng "really like" hoặc "like ... very much".' },
     { re: /(?<=\b(?:like|love|enjoy|hate|finish|avoid) )(learn|study|read|watch|play|go|cook|travel|swim|sing|speak|write|listen|run|practise|practice)\b/gi, fix: m => ing(m), note: 'Sau "like, love, enjoy...", động từ thêm -ing: like learning.' },
@@ -728,6 +748,9 @@
     { re: /\bmake (?:my |the )?homework\b/gi, fix: m => keepCase(m, m.replace(/make/i, 'do')), note: 'Làm bài tập là "do homework", không phải "make".' },
     { re: /(?<=\b(?:can|could|must|should|will|may|might) )to (?=\w)/gi, fix: () => '', note: 'Sau can, must, should... dùng động từ nguyên mẫu, không có "to".' },
     { re: /\ba(?= (?:apple|egg|hour|idea|orange|umbrella|interesting|honest|old|exam|English)\b)/gi, fix: m => keepCase(m, 'an'), note: 'Trước âm nguyên âm dùng "an": an idea, an hour.' },
+    { re: typoRe, fix: m => keepCase(m, typos[m.toLowerCase()]), note: m => `Sai chính tả: viết đúng là "${typos[m.toLowerCase()]}".` },
+    { re: contractionRe, fix: m => keepCase(m, contractions[m.toLowerCase()]), note: 'Dạng viết tắt cần dấu nháy: don\'t, can\'t, I\'m.' },
+    { re: /\b(english|vietnamese|vietnam)\b/g, fix: m => ({ english: 'English', vietnamese: 'Vietnamese', vietnam: 'Viet Nam' })[m], note: 'Tên ngôn ngữ, quốc gia luôn viết hoa: English, Vietnamese.' },
     { re: /(?<![\w'])i(?=[\s'.,!?]|$)/g, fix: () => 'I', note: 'Đại từ "I" luôn viết hoa.' },
   ];
 
@@ -736,7 +759,7 @@
     for (const rule of rules) {
       rule.re.lastIndex = 0;
       for (const m of text.matchAll(rule.re)) {
-        found.push({ start: m.index, end: m.index + m[0].length, orig: m[0], repl: rule.fix(m[0], m.slice(1)), note: rule.note });
+        found.push({ start: m.index, end: m.index + m[0].length, orig: m[0], repl: rule.fix(m[0], m.slice(1)), note: typeof rule.note === 'function' ? rule.note(m[0]) : rule.note });
       }
     }
     // Giữ lỗi đến trước; nếu trùng vị trí thì giữ đoạn dài hơn
@@ -744,7 +767,22 @@
     const fixes = [];
     let cursor = 0;
     for (const f of found) if (f.start >= cursor) { fixes.push(f); cursor = f.end; }
-    return fixes;
+
+    // Kiểm tra cả câu: viết hoa chữ đầu, dấu câu cuối câu, độ dài
+    const tips = [];
+    if (/^[a-z]/.test(text)) {
+      const capNote = 'Chữ cái đầu câu luôn viết hoa.';
+      const first = fixes[0];
+      if (first && first.start === 0) { first.repl = first.repl.charAt(0).toUpperCase() + first.repl.slice(1); first.extra = capNote; }
+      else fixes.unshift({ start: 0, end: 1, orig: text[0], repl: text[0].toUpperCase(), note: capNote });
+    }
+    if (!/[.!?]["')]*$/.test(text)) {
+      const question = /^(?:what|where|why|how|who|when|which|do|does|did|is|are|am|was|were|can|could|would|will|should|have|has)\b/i.test(text);
+      fixes.push({ start: text.length, end: text.length, orig: '', repl: question ? '?' : '.',
+        note: question ? 'Câu hỏi kết thúc bằng dấu chấm hỏi.' : 'Cuối câu cần dấu chấm (hoặc chấm than, chấm hỏi).' });
+    }
+    if ((text.match(/[a-z']+/gi) || []).length < 3) tips.push('Câu còn quá ngắn. Viết thành một câu đầy đủ, có chủ ngữ và động từ nhé.');
+    return { fixes, tips };
   }
 
   const textarea = $('#sentence');
@@ -756,7 +794,7 @@
     if (!text) { errorEl.textContent = 'Hãy viết một câu tiếng Anh trước đã.'; result.hidden = true; textarea.focus(); return; }
     if (!/[a-z]/i.test(text)) { errorEl.textContent = 'Bút đỏ chỉ đọc được chữ cái tiếng Anh. Thử một câu khác nhé.'; result.hidden = true; return; }
     errorEl.textContent = '';
-    const fixes = grade(text);
+    const { fixes, tips } = grade(text);
 
     let html = '', clean = '', pos = 0;
     // Ghi chú trùng nhau chỉ hiện một lần
@@ -764,24 +802,28 @@
     fixes.forEach((f, i) => {
       html += esc(text.slice(pos, f.start));
       clean += text.slice(pos, f.start);
-      let n = notes.indexOf(f.note);
-      if (n === -1) { notes.push(f.note); n = notes.length - 1; }
-      html += `<span class="fix" style="--i:${i}"><del>${esc(f.orig)}</del>${f.repl ? `<ins>${esc(f.repl)}</ins>` : ''}<sup>${n + 1}</sup></span>`;
+      const nums = [f.note, f.extra].filter(Boolean).map(note => {
+        let n = notes.indexOf(note);
+        if (n === -1) { notes.push(note); n = notes.length - 1; }
+        return n + 1;
+      });
+      html += `<span class="fix" style="--i:${i}">${f.orig ? `<del>${esc(f.orig)}</del>` : ''}${f.repl ? `<ins>${esc(f.repl)}</ins>` : ''}<sup>${nums.join(',')}</sup></span>`;
       clean += f.repl;
       pos = f.end;
     });
     html += esc(text.slice(pos));
     clean = (clean + text.slice(pos)).replace(/\s{2,}/g, ' ');
 
-    if (!fixes.length) {
+    notes.push(...tips);
+    if (!fixes.length && !tips.length) {
       result.innerHTML = `<p class="graded">${esc(text)}<span class="ok" aria-hidden="true">?</span></p>
         <p class="corrected">Bút đỏ chưa thấy lỗi quen thuộc nào. Bản demo chỉ dò một số lỗi người Việt hay gặp, nên câu vẫn có thể còn lỗi khác.</p>`;
     } else {
-      const label = fixes.length === 1 ? 'Có 1 chỗ cần sửa.' : `Có ${fixes.length} chỗ cần sửa.`;
+      const label = fixes.length ? `Có ${fixes.length} chỗ cần sửa.` : 'Câu chưa đủ để chấm.';
       result.innerHTML = `<p class="sr-only">${label}</p>
         <p class="graded" aria-hidden="true">${html}</p>
-        <ol class="notes">${notes.map(n => `<li style="--n:${fixes.findIndex(f => f.note === n)}">${esc(n)}</li>`).join('')}</ol>
-        <p class="corrected"><b>Câu đã sửa:</b> <span lang="en">${esc(clean)}</span></p>`;
+        <ol class="notes">${notes.map((n, i) => `<li style="--n:${i}">${esc(n)}</li>`).join('')}</ol>
+        ${fixes.length ? `<p class="corrected"><b>Câu đã sửa:</b> <span lang="en">${esc(clean)}</span></p>` : ''}`;
     }
     result.classList.toggle('animate', animate && !reduceMotion);
     result.hidden = false;
