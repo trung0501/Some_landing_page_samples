@@ -133,7 +133,34 @@
   .theme-toggle .i-sun, [data-theme="dark"] .theme-toggle .i-moon { display: none; }
   [data-theme="dark"] .theme-toggle .i-sun { display: block; }
   .header-cta { flex: none; min-height: var(--ctl-h); padding: 0 1.1rem; font-size: .95rem; white-space: nowrap; }
+  /* Nút 3 gạch: nằm trước nav trong DOM (để Tab đi thẳng vào menu), nhưng hiển thị ở cuối hàng */
+  .menu-btn {
+    order: 10; flex: none; display: grid; place-items: center; width: var(--ctl-h); height: var(--ctl-h); padding: 0;
+    border: 1px solid var(--line); border-radius: 50%; background: var(--sheet); cursor: pointer; transition: border-color .2s;
+  }
+  .menu-btn:hover { border-color: var(--violet); }
+  .menu-btn span, .menu-btn span::before, .menu-btn span::after {
+    display: block; width: 16px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform .25s, background-color .25s;
+  }
+  .menu-btn span { position: relative; }
+  .menu-btn span::before, .menu-btn span::after { content: ""; position: absolute; left: 0; }
+  .menu-btn span::before { top: -5px; }
+  .menu-btn span::after { top: 5px; }
+  .menu-btn[aria-expanded="true"] span { background: transparent; }
+  .menu-btn[aria-expanded="true"] span::before { transform: translateY(5px) rotate(45deg); }
+  .menu-btn[aria-expanded="true"] span::after { transform: translateY(-5px) rotate(-45deg); }
+  @media (max-width: 859px) {
+    /* Menu xổ xuống ngay dưới header (header sticky là khối định vị) */
+    .nav.open {
+      display: flex; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; margin: 0;
+      padding: .25rem var(--gutter) .75rem; background: var(--paper); border-bottom: 1px solid var(--line);
+      box-shadow: 0 14px 24px rgba(var(--shadow), .08);
+    }
+    .nav.open a { padding: .85rem .25rem; font-size: 1.05rem; border-bottom: 1px solid var(--line); }
+    .nav.open a:last-child { border-bottom: 0; }
+  }
   @media (min-width: 860px) {
+    .menu-btn { display: none; }
     .nav { display: flex; }
     /* vạch ngăn giữa menu và cụm đồng hồ */
     .tools { margin-left: .5rem; padding-left: 1.25rem; border-left: 1px solid var(--line); }
@@ -411,7 +438,8 @@
       </svg>
       How
     </a>
-    <nav class="nav" aria-label="Điều hướng chính">
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Mở menu"><span aria-hidden="true"></span></button>
+    <nav class="nav" id="site-nav" aria-label="Điều hướng chính">
       <a href="#bai-viet">Bài viết</a>
       <a href="#cau-lenh">Câu lệnh mẫu</a>
       <a href="#tu-vung">Từ vựng</a>
@@ -690,6 +718,25 @@
     applyTheme(next);
     try { localStorage.setItem('how-theme', next); } catch { /* chế độ riêng tư: bỏ qua */ }
   });
+
+  /* ---------- Menu trên điện thoại ---------- */
+  const menuBtn = $('#menu-btn');
+  const siteNav = $('#site-nav');
+  const setMenu = open => {
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
+    siteNav.classList.toggle('open', open);
+  };
+  const menuOpen = () => menuBtn.getAttribute('aria-expanded') === 'true';
+  menuBtn.addEventListener('click', () => setMenu(!menuOpen()));
+  siteNav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && menuOpen()) { setMenu(false); menuBtn.focus(); }
+  });
+  document.addEventListener('click', e => {
+    if (menuOpen() && !e.target.closest('.site-header')) setMenu(false);
+  });
+  matchMedia('(min-width: 860px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
 
   /* ---------- Đồng hồ và lịch trên header ---------- */
   const timeEl = $('#clock-time');
