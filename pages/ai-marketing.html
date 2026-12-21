@@ -108,7 +108,7 @@
   .clock-chip {
     display: inline-flex; align-items: center; gap: .45rem; height: var(--ctl-h); padding: 0 .85rem;
     border: 1px solid var(--line); border-radius: 999px; background: var(--card);
-    font-size: .88rem; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums;
+    font-family: var(--font-mono); font-size: .82rem; white-space: nowrap; font-variant-numeric: tabular-nums;
   }
   .clock-chip svg { width: 16px; height: 16px; flex: none; color: var(--coral-ink); }
   .menu-btn {
@@ -146,7 +146,7 @@
   @media (max-width: 479px) {
     .header-cta { display: none; }
     .header-row { --ctl-h: 40px; gap: .6rem; }
-    .clock-chip { padding: 0 .7rem; gap: .35rem; font-size: .85rem; }
+    .clock-chip { padding: 0 .7rem; gap: .35rem; font-size: .8rem; }
   }
   @media (max-width: 299px) { .clock { display: none; } }
 
@@ -201,7 +201,23 @@
   @media (min-width: 900px) {
     .section-head { grid-template-columns: auto 1fr; column-gap: 1.6rem; align-items: start; }
     .section-head .num { grid-row: span 2; }
+    .section-head > :not(.num) { grid-column: 2; }
   }
+  /* Cách dùng: 3 bước ngay dưới phần giới thiệu */
+  .howto { list-style: none; counter-reset: step; margin: 1.2rem 0 0; padding: 0; display: grid; gap: .6rem; max-width: 980px; }
+  @media (min-width: 760px) { .howto { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .howto li {
+    counter-increment: step; position: relative; padding: .75rem .9rem .8rem 3rem; font-size: .9rem; line-height: 1.5;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  }
+  .howto li::before {
+    content: counter(step); position: absolute; left: .8rem; top: .75rem; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+    display: grid; place-items: center; background: var(--coral-btn); color: #fff; font-family: var(--font-mono); font-size: .8rem; font-weight: 500;
+  }
+  .howto-label { font-family: var(--font-mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 1.4rem 0 0; }
+  .howto-label + .howto { margin-top: .5rem; }
+  kbd { font-family: var(--font-mono); font-size: .8em; padding: .05em .4em; border: 1px solid #a89c87; border-bottom-width: 2px; border-radius: 4px; background: #fff; white-space: nowrap; }
+
   .tool { display: grid; gap: var(--gap); }
   @media (min-width: 900px) { .tool { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } }
   .panel { background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius); padding: clamp(1.1rem, 3vw, 1.6rem); box-shadow: var(--shadow); }
@@ -384,6 +400,37 @@
   .site-footer a { color: #f5efe3; display: inline-block; padding-block: .5rem; }
   .site-footer :focus-visible { outline-color: #f4a38c; }
 
+  /* Liên kết và bảng hướng dẫn */
+  .hero-help { margin: 1rem 0 0; font-size: .92rem; color: var(--muted); }
+  .link-btn { border: 0; background: none; padding: .3rem 0; color: var(--coral-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .guide {
+    width: min(100% - 2rem, 600px); max-height: min(88vh, 760px); padding: 0; border: 2px solid var(--ink); border-radius: var(--radius);
+    background: var(--paper); color: var(--ink); box-shadow: 0 30px 80px -30px rgba(31,27,22,.6);
+  }
+  .guide[open] { animation: guide-in .2s ease-out; }
+  @keyframes guide-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .guide::backdrop { background: rgba(31, 27, 22, .55); }
+  .guide-inner { padding: clamp(1.2rem, 4vw, 1.8rem); }
+  .guide-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+  .guide-head h2 { font-size: clamp(1.5rem, 5vw, 2rem); }
+  .guide-close {
+    flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--card);
+    font-size: 1.7rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0 0 .15rem;
+  }
+  .guide-intro { margin: .6rem 0 1.2rem; color: var(--muted); font-size: .95rem; }
+  .guide-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  .guide-list a {
+    display: grid; grid-template-columns: auto 1fr; gap: .1rem .8rem; padding: .8rem .9rem; border-radius: var(--radius-sm);
+    border: 1px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none; transition: border-color .2s;
+  }
+  .guide-list a:hover { border-color: var(--ink); }
+  .guide-list .g-num { grid-row: span 2; font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; line-height: 1; color: var(--coral); }
+  .guide-list b { font-size: .98rem; }
+  .guide-list span:last-child { font-size: .87rem; color: var(--muted); }
+  .guide h3 { font-family: var(--font-body); font-size: .95rem; font-weight: 600; margin: 1.3rem 0 .5rem; }
+  .keys { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; font-size: .88rem; }
+  .keys li { display: flex; flex-wrap: wrap; gap: .3rem .5rem; align-items: baseline; }
+
   /* Thông báo nhỏ khi sao chép */
   .toast {
     position: fixed; left: 50%; bottom: 1.2rem; z-index: 50; padding: .65rem 1.1rem; border-radius: 999px;
@@ -438,6 +485,7 @@
           <a class="btn btn-primary" href="#hook">Thử viết hook ngay</a>
           <a class="btn btn-ghost" href="#lich">Lên lịch tuần này</a>
         </div>
+        <p class="hero-help">Lần đầu ghé Eden? <button class="link-btn" type="button" data-open-guide aria-haspopup="dialog" aria-controls="guide">Xem hướng dẫn sử dụng</button></p>
         <ul class="hero-stats" aria-label="Số liệu minh hoạ">
           <li><b>3 phút</b><span>cho một bộ hook để chọn</span></li>
           <li><b>4 kênh</b><span>xem thử trước khi đăng</span></li>
@@ -467,6 +515,12 @@
           <h2 id="hook-title">Ba phương án mở đầu, theo đúng công thức bạn chọn</h2>
         </div>
         <p class="lede">Điền sản phẩm và người đọc, chọn một công thức copywriting quen thuộc. Eden nháp sẵn ba câu mở đầu để bạn sửa tiếp, không phải bắt đầu từ trang trắng.</p>
+        <p class="howto-label" id="howto-hook">Cách dùng</p>
+        <ol class="howto" aria-labelledby="howto-hook">
+          <li>Điền sản phẩm, người đọc, lợi ích và vấn đề. Các ô đã có sẵn ví dụ để bạn thử ngay.</li>
+          <li>Chọn một công thức. Ba bản nháp bên cạnh đổi theo ngay, hoặc bấm <b>Viết hook</b> sau khi sửa nội dung.</li>
+          <li>Bấm <b>Viết phương án khác</b> để có câu mới, <b>Sao chép</b> để lấy câu bạn ưng.</li>
+        </ol>
       </div>
 
       <div class="tool">
@@ -524,6 +578,12 @@
           <h2 id="preview-title">Biết caption bị cắt ở đâu trước khi bấm đăng</h2>
         </div>
         <p class="lede">Mỗi kiểu kênh chỉ hiện vài dòng đầu rồi ẩn phần còn lại sau nút “Xem thêm”. Gõ caption và xem ngay người đọc thấy gì ở lần lướt đầu tiên.</p>
+        <p class="howto-label" id="howto-preview">Cách dùng</p>
+        <ol class="howto" aria-labelledby="howto-preview">
+          <li>Chọn kiểu kênh bạn định đăng. Mỗi kiểu có giới hạn ký tự và chỗ cắt khác nhau.</li>
+          <li>Gõ hoặc dán caption. Khung điện thoại và thanh đếm cập nhật theo từng chữ.</li>
+          <li>Đọc các dòng kiểm tra bên dưới. Bấm <b>Xem thêm</b> trong khung để xem phần bị ẩn.</li>
+        </ol>
       </div>
 
       <div class="tool">
@@ -580,6 +640,12 @@ Bình giữ nhiệt Gió có lớp chân không kép và nắp khoá chống tr�
           <h2 id="prompt-title">Kéo thanh trượt, nhận câu lệnh đúng giọng thương hiệu</h2>
         </div>
         <p class="lede">Câu lệnh càng rõ thì bản nháp AI càng ít phải sửa. Chỉnh giọng văn, độ dài và mức bán hàng, Eden ghép thành một câu lệnh hoàn chỉnh để bạn dán vào bất kỳ công cụ AI nào.</p>
+        <p class="howto-label" id="howto-prompt">Cách dùng</p>
+        <ol class="howto" aria-labelledby="howto-prompt">
+          <li>Điền chủ đề, chọn đối tượng, kênh đăng và mục tiêu.</li>
+          <li>Kéo ba thanh trượt và bật tắt các ô tuỳ chọn. Dòng vừa đổi trong câu lệnh được tô màu.</li>
+          <li>Bấm <b>Sao chép câu lệnh</b> rồi dán vào công cụ AI bạn hay dùng.</li>
+        </ol>
       </div>
 
       <div class="tool">
@@ -659,7 +725,13 @@ Bình giữ nhiệt Gió có lớp chân không kép và nắp khoá chống tr�
           <p class="kicker">Lịch nội dung tuần</p>
           <h2 id="cal-title">Đừng để cả tuần chỉ toàn bài chào hàng</h2>
         </div>
-        <p class="lede">Chọn một loại bài rồi bấm vào ngày muốn đăng. Bấm lại ngày đó với cùng loại bài để xoá. Eden đếm tỉ lệ và nhắc khi tuần của bạn bị lệch. Lịch được lưu lại trên trình duyệt này.</p>
+        <p class="lede">Người theo dõi ở lại vì được học, được thấy con người thật sau thương hiệu. Xếp thử một tuần, Eden đếm tỉ lệ từng loại bài và nhắc khi tuần của bạn bị lệch.</p>
+        <p class="howto-label" id="howto-cal">Cách dùng</p>
+        <ol class="howto" aria-labelledby="howto-cal">
+          <li>Chọn một loại bài ở hàng <b>Loại bài đang chọn</b>.</li>
+          <li>Bấm vào ngày muốn đăng. Bấm lại ngày đó với cùng loại bài để xoá.</li>
+          <li>Xem tỉ lệ và lời khuyên bên dưới, hoặc bấm <b>Gợi ý một tuần cân bằng</b>. Lịch tự lưu trên trình duyệt này.</li>
+        </ol>
       </div>
 
       <div class="panel">
@@ -779,6 +851,29 @@ Bình giữ nhiệt Gió có lớp chân không kép và nắp khoá chống tr�
   </div>
 </footer>
 
+<dialog class="guide" id="guide" aria-labelledby="guide-title">
+  <div class="guide-inner">
+    <div class="guide-head">
+      <h2 id="guide-title">Hướng dẫn sử dụng</h2>
+      <button class="guide-close" type="button" id="guide-close" aria-label="Đóng hướng dẫn">×</button>
+    </div>
+    <p class="guide-intro">Trang có bốn công cụ, dùng độc lập với nhau. Mỗi phần đều có sẵn ví dụ và ba bước “Cách dùng” ngay dưới tiêu đề. Bấm vào một công cụ để tới thẳng phần đó.</p>
+    <ul class="guide-list">
+      <li><a href="#hook"><span class="g-num" aria-hidden="true">01</span><b>Xưởng viết hook</b><span>Điền sản phẩm, chọn công thức, nhận ba câu mở đầu để sao chép.</span></a></li>
+      <li><a href="#xem-thu"><span class="g-num" aria-hidden="true">02</span><b>Xem thử bài đăng</b><span>Dán caption để xem chỗ bị cắt, số ký tự và các lỗi hay gặp.</span></a></li>
+      <li><a href="#cau-lenh"><span class="g-num" aria-hidden="true">03</span><b>Bộ dựng câu lệnh</b><span>Kéo thanh trượt giọng văn, độ dài, mức bán hàng rồi sao chép câu lệnh.</span></a></li>
+      <li><a href="#lich"><span class="g-num" aria-hidden="true">04</span><b>Lịch nội dung tuần</b><span>Chọn loại bài, bấm vào ngày, xem tỉ lệ và lời khuyên.</span></a></li>
+    </ul>
+    <h3>Dùng bằng bàn phím</h3>
+    <ul class="keys">
+      <li><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd> di chuyển giữa các ô và nút.</li>
+      <li><kbd>Enter</kbd> hoặc <kbd>Space</kbd> bấm nút đang chọn.</li>
+      <li><kbd>←</kbd> <kbd>→</kbd> đổi công thức, loại bài, hoặc kéo thanh trượt.</li>
+      <li><kbd>Esc</kbd> đóng bảng này hoặc menu trên điện thoại.</li>
+    </ul>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -834,6 +929,35 @@ Bình giữ nhiệt Gió có lớp chân không kép và nắp khoá chống tr�
     if (menuOpen() && !e.target.closest('.site-header')) setMenu(false);
   });
   matchMedia('(min-width: 1024px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
+
+  /* ---------- Bảng hướng dẫn ---------- */
+  const guide = $('#guide');
+  let guideOpener = null;
+  const openGuide = e => {
+    guideOpener = e.currentTarget;
+    setMenu(false);
+    guide.showModal();
+  };
+  $$('[data-open-guide]').forEach(b => b.addEventListener('click', openGuide));
+  $('#guide-close').addEventListener('click', () => guide.close());
+  // Bấm ra vùng tối bên ngoài để đóng
+  guide.addEventListener('click', e => { if (e.target === guide) guide.close(); });
+  guide.addEventListener('close', () => {
+    if (guideOpener && !guide.dataset.jump) guideOpener.focus();
+    delete guide.dataset.jump;
+  });
+  // Bấm vào một công cụ: đóng bảng, cuộn tới phần đó và đưa tiêu đề vào tiêu điểm
+  guide.querySelectorAll('.guide-list a').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    guide.dataset.jump = '1';
+    guide.close();
+    const heading = target.querySelector('h2');
+    heading.tabIndex = -1;
+    target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    heading.focus({ preventScroll: true });
+    history.replaceState(null, '', a.getAttribute('href'));
+  }));
 
   /* ---------- Đồng hồ và lịch trên header ---------- */
   const timeEl = $('#clock-time');
