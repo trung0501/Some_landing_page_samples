@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chạm - Trợ lý AI cho marketer và người làm nội dung</title>
+<meta name="description" content="Chạm là trợ lý AI cho marketer, content creator và social media manager: viết hook theo công thức, xem trước caption trước khi đăng, dựng câu lệnh đúng giọng thương hiệu và lên lịch nội dung tuần cân bằng.">
+<meta name="theme-color" content="#f5efe3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f5efe3;
+    --paper-2: #ece3d2;
+    --card: #fffaf0;
+    --ink: #1f1b16;
+    --muted: #5f574b;
+    --line: #ddd2bf;
+    --coral: #e0532f;        /* mảng màu trang trí */
+    --coral-ink: #b23a1c;    /* chữ màu nhấn, đạt tương phản trên nền giấy */
+    --coral-btn: #c43e1e;    /* nền nút, chữ trắng */
+    --night: #1f1b16;
+    --success: #2f6b3a;
+    --danger: #a3261b;
+
+    /* Màu loại bài trong lịch nội dung */
+    --t-edu: #f2c14e;
+    --t-sell: #f4a38c;
+    --t-behind: #a9c5a0;
+    --t-talk: #c9b6e4;
+
+    --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+    --font-body: "Be Vietnam Pro", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+    --radius: 14px;
+    --radius-sm: 8px;
+    --gutter: clamp(1rem, 4vw, 2rem);
+    --gap: clamp(1rem, 2.5vw, 1.6rem);
+    --section: clamp(3.5rem, 9vw, 6.5rem);
+    --max: 1180px;
+    --shadow: 0 2px 0 var(--ink);
+    --shadow-soft: 0 18px 40px -24px rgba(31, 27, 22, .45);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--font-body); font-size: 1rem; line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  img, svg { display: block; max-width: 100%; }
+  a { color: var(--coral-ink); text-underline-offset: 3px; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--coral-ink); outline-offset: 3px; border-radius: 4px; }
+  .wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  /* ---------- Chữ ---------- */
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.08; letter-spacing: -.015em; margin: 0; }
+  h2 { font-size: clamp(1.9rem, 5vw, 3rem); }
+  h3 { font-size: 1.25rem; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: .5rem; margin: 0 0 .9rem;
+    font-family: var(--font-mono); font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; color: var(--coral-ink);
+  }
+  .kicker::before { content: ""; width: 22px; height: 2px; background: currentColor; }
+  .lede { color: var(--muted); max-width: 60ch; margin: 1rem 0 0; font-size: 1.05rem; }
+
+  /* ---------- Nút ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 46px; padding: 0 1.3rem; border-radius: 999px; border: 2px solid var(--ink);
+    font-weight: 600; text-decoration: none; cursor: pointer; transition: transform .15s, background-color .2s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--coral-btn); border-color: var(--coral-btn); color: #fff; }
+  .btn-primary:hover { background: #a93417; border-color: #a93417; }
+  .btn-ghost { background: transparent; color: var(--ink); }
+  .btn-ghost:hover { background: var(--card); }
+  .btn-sm { min-height: 38px; padding: 0 .9rem; font-size: .88rem; }
+
+  /* ---------- Thanh về mục lục + header ---------- */
+  .topbar {
+    display: block; padding: .55rem var(--gutter); text-align: center; font-size: .85rem;
+    background: var(--night); color: #f5efe3; text-decoration: none;
+  }
+  .topbar:hover { text-decoration: underline; }
+  .topbar:focus-visible { outline-color: #f4a38c; outline-offset: -4px; }
+  .site-header {
+    position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px);
+  }
+  .header-row { --ctl-h: 42px; display: flex; align-items: center; gap: .8rem; min-height: 4.25rem; }
+  .logo {
+    flex: none; display: inline-flex; align-items: baseline; text-decoration: none; color: var(--ink);
+    font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; letter-spacing: -.03em;
+  }
+  .logo i { color: var(--coral); font-style: normal; }
+  .nav { display: none; gap: 1.6rem; margin-left: auto; }
+  .nav a { color: var(--ink); text-decoration: none; font-size: .96rem; white-space: nowrap; }
+  .nav a:hover { color: var(--coral-ink); text-decoration: underline; }
+  .header-cta { margin-left: auto; min-height: var(--ctl-h); padding: 0 1rem; font-size: .92rem; white-space: nowrap; }
+  .menu-btn {
+    order: 10; flex: none; display: grid; place-items: center; width: var(--ctl-h); height: var(--ctl-h); padding: 0;
+    border: 1px solid var(--line); border-radius: 50%; background: var(--card); cursor: pointer;
+  }
+  .menu-btn span, .menu-btn span::before, .menu-btn span::after {
+    display: block; width: 16px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform .25s, background-color .25s;
+  }
+  .menu-btn span { position: relative; }
+  .menu-btn span::before, .menu-btn span::after { content: ""; position: absolute; left: 0; }
+  .menu-btn span::before { top: -5px; }
+  .menu-btn span::after { top: 5px; }
+  .menu-btn[aria-expanded="true"] span { background: transparent; }
+  .menu-btn[aria-expanded="true"] span::before { transform: translateY(5px) rotate(45deg); }
+  .menu-btn[aria-expanded="true"] span::after { transform: translateY(-5px) rotate(-45deg); }
+  @media (max-width: 879px) {
+    .nav.open {
+      display: flex; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0;
+      padding: .25rem var(--gutter) .75rem; background: var(--paper); border-bottom: 1px solid var(--line);
+      box-shadow: var(--shadow-soft);
+    }
+    .nav.open a { padding: .85rem .25rem; font-size: 1.05rem; border-bottom: 1px solid var(--line); }
+    .nav.open a:last-child { border-bottom: 0; }
+  }
+  @media (min-width: 880px) {
+    .menu-btn { display: none; }
+    .nav { display: flex; }
+    .header-cta { margin-left: 1rem; }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: clamp(2.5rem, 8vw, 5.5rem) 0 var(--section); border-bottom: 1px solid var(--line); }
+  .hero-grid { display: grid; gap: clamp(2.5rem, 6vw, 4rem); align-items: center; }
+  .hero h1 { font-size: clamp(2.5rem, 9vw, 5.2rem); font-weight: 800; }
+  .hero h1 em { font-style: italic; font-weight: 500; color: var(--coral-ink); }
+  .hero h1 .strike { position: relative; white-space: nowrap; }
+  .hero h1 .strike::after {
+    content: ""; position: absolute; left: -2%; right: -2%; top: 55%; height: .09em; background: var(--coral);
+    transform: rotate(-3deg); transform-origin: left; animation: strike .7s .4s both ease-out;
+  }
+  @keyframes strike { from { transform: rotate(-3deg) scaleX(0); } to { transform: rotate(-3deg) scaleX(1); } }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.8rem; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 1.5rem 2.2rem; margin: 2.2rem 0 0; padding: 0; list-style: none; }
+  .hero-stats b { display: block; font-family: var(--font-display); font-size: 1.9rem; line-height: 1; }
+  .hero-stats span { font-size: .86rem; color: var(--muted); }
+
+  /* Bảng ghim giấy note */
+  .board {
+    position: relative; min-height: 360px; border-radius: var(--radius); border: 2px solid var(--ink);
+    background: var(--paper-2) radial-gradient(rgba(31,27,22,.12) 1px, transparent 1.3px) 0 0 / 18px 18px;
+    padding: 1.2rem; display: grid; gap: .9rem; grid-template-columns: 1fr 1fr; align-content: center;
+  }
+  .note {
+    position: relative; padding: 1rem .95rem 1.05rem; border-radius: 4px; box-shadow: 0 10px 18px -10px rgba(31,27,22,.5);
+    font-size: .9rem; line-height: 1.45; color: var(--ink);
+  }
+  .note::before { /* đinh ghim */
+    content: ""; position: absolute; top: -7px; left: 50%; width: 14px; height: 14px; margin-left: -7px;
+    border-radius: 50%; background: var(--ink); box-shadow: inset -3px -3px 0 rgba(255,255,255,.25);
+  }
+  .note small { display: block; font-family: var(--font-mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; margin-bottom: .35rem; color: #4a4237; }
+  .note strong { font-family: var(--font-display); font-size: 1.15rem; line-height: 1.2; display: block; }
+  .note-1 { background: var(--t-edu); transform: rotate(-3deg); }
+  .note-2 { background: var(--card); transform: rotate(2deg); margin-top: 1.5rem; }
+  .note-3 { background: var(--t-behind); transform: rotate(1.5deg); }
+  .note-4 { background: var(--t-talk); transform: rotate(-2deg); margin-top: -.5rem; }
+  .note-wide { grid-column: 1 / -1; background: var(--t-sell); transform: rotate(-1deg); }
+  .note .bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin-top: .5rem; }
+  .note .bar i { display: block; }
+  @media (min-width: 900px) {
+    .hero-grid { grid-template-columns: 1.15fr 1fr; }
+    .board { min-height: 440px; padding: 2rem; }
+  }
+
+  /* ---------- Khung chung cho từng công cụ ---------- */
+  .section { padding: var(--section) 0; border-bottom: 1px solid var(--line); }
+  .section-head { display: grid; gap: .6rem; margin-bottom: clamp(1.8rem, 4vw, 2.6rem); }
+  .section-head .num { font-family: var(--font-display); font-size: clamp(3rem, 8vw, 4.5rem); font-weight: 800; line-height: .9; color: var(--coral); }
+  @media (min-width: 900px) {
+    .section-head { grid-template-columns: auto 1fr; column-gap: 1.6rem; align-items: start; }
+    .section-head .num { grid-row: span 2; }
+  }
+  .tool { display: grid; gap: var(--gap); }
+  @media (min-width: 900px) { .tool { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } }
+  .panel { background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius); padding: clamp(1.1rem, 3vw, 1.6rem); box-shadow: var(--shadow); }
+  .panel-dark { background: var(--night); color: #f5efe3; border-color: var(--night); }
+
+  .field { display: grid; gap: .35rem; margin-bottom: 1rem; }
+  .field:last-child { margin-bottom: 0; }
+  .field label, .field .label, legend { font-weight: 600; font-size: .9rem; }
+  .hint { font-size: .8rem; color: var(--muted); }
+  input[type="text"], input[type="email"], select, textarea {
+    width: 100%; min-height: 44px; padding: .55rem .75rem; border: 1.5px solid #a89c87; border-radius: var(--radius-sm);
+    background: #fff; transition: border-color .2s;
+  }
+  textarea { resize: vertical; min-height: 140px; line-height: 1.5; }
+  input:hover, select:hover, textarea:hover { border-color: var(--ink); }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 1px; border-color: var(--ink); }
+  fieldset { border: 0; padding: 0; margin: 0 0 1rem; min-width: 0; }
+  legend { padding: 0; margin-bottom: .45rem; }
+  .two { display: grid; gap: 0 1rem; }
+  @media (min-width: 560px) { .two { grid-template-columns: 1fr 1fr; } }
+
+  /* Chip chọn (radio ẩn, nhãn là chip) */
+  .chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span {
+    display: inline-flex; align-items: center; gap: .35rem; min-height: 38px; padding: 0 .85rem; border-radius: 999px;
+    border: 1.5px solid #a89c87; background: #fff; cursor: pointer; font-size: .88rem; transition: background-color .2s, border-color .2s;
+  }
+  .chip span:hover { border-color: var(--ink); }
+  .chip input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .chip input:focus-visible + span { outline: 3px solid var(--coral-ink); outline-offset: 2px; }
+  .chip .dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(31,27,22,.4); }
+
+  /* ---------- 01. Xưởng viết hook ---------- */
+  .formula-desc { margin: .6rem 0 0; font-size: .85rem; color: var(--muted); min-height: 2.6em; }
+  .hooks-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: 1rem; }
+  .hooks-head h3 { color: #f5efe3; }
+  .hook-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+  .hook {
+    background: #2b261f; border: 1px solid #4a4237; border-radius: var(--radius-sm); padding: .95rem 1rem;
+    display: grid; gap: .65rem; animation: rise .35s both ease-out;
+  }
+  .hook:nth-child(2) { animation-delay: .07s; }
+  .hook:nth-child(3) { animation-delay: .14s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .hook p { margin: 0; white-space: pre-line; font-size: .98rem; line-height: 1.55; }
+  .hook-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; font-family: var(--font-mono); font-size: .74rem; color: #c9bfae; }
+  .copy-btn {
+    min-height: 34px; padding: 0 .8rem; border-radius: 999px; border: 1px solid #8a7f6e; background: transparent; color: #f5efe3;
+    font-size: .8rem; cursor: pointer;
+  }
+  .copy-btn:hover { border-color: #f5efe3; }
+  .panel-dark :focus-visible { outline-color: #f4a38c; }
+  .panel-dark .btn-ghost { color: #f5efe3; border-color: #f5efe3; }
+  .panel-dark .btn-ghost:hover { background: #2b261f; }
+
+  /* ---------- 02. Xem thử bài đăng ---------- */
+  .meter { margin-top: .4rem; }
+  .meter-track { height: 8px; border-radius: 4px; background: var(--paper-2); overflow: hidden; }
+  .meter-fill { height: 100%; width: 0; background: var(--success); transform-origin: left; transition: width .2s, background-color .2s; }
+  .meter-fill.warn { background: #b7791f; }
+  .meter-fill.over { background: var(--danger); }
+  .meter-row { display: flex; justify-content: space-between; gap: .5rem; font-family: var(--font-mono); font-size: .76rem; color: var(--muted); margin-top: .3rem; }
+  .checks { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .45rem; font-size: .88rem; }
+  .checks li { display: flex; gap: .55rem; align-items: flex-start; }
+  .checks .ico { flex: none; width: 1.35rem; height: 1.35rem; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 700; color: #fff; margin-top: .1rem; }
+  .ico.ok { background: var(--success); }
+  .ico.warn { background: #8a5a12; }
+  .ico.bad { background: var(--danger); }
+
+  .phone {
+    width: min(100%, 380px); margin-inline: auto; border: 2px solid var(--ink); border-radius: 28px; padding: 14px 10px 18px;
+    background: var(--night); box-shadow: var(--shadow-soft);
+  }
+  .phone-screen { background: #fff; border-radius: 18px; overflow: hidden; color: #1f1b16; }
+  .post-head { display: flex; align-items: center; gap: .6rem; padding: .7rem .8rem; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 700; font-size: .8rem; color: #fff; background: var(--coral-btn); }
+  .post-head b { display: block; font-size: .88rem; line-height: 1.2; }
+  .post-head span { font-size: .74rem; color: #6b6255; }
+  .post-media {
+    aspect-ratio: 1; display: grid; place-items: center; text-align: center; padding: 1.5rem;
+    background: linear-gradient(135deg, #f4a38c, #f2c14e 60%, #a9c5a0); font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; line-height: 1.15;
+  }
+  .phone[data-channel="short"] .post-media { display: none; }
+  .phone[data-channel="video"] .post-media { aspect-ratio: 9 / 12; background: linear-gradient(160deg, #1f1b16, #6b3b2a 70%, #e0532f); color: #fff; }
+  .phone[data-channel="pro"] .post-media { aspect-ratio: 16 / 9; background: linear-gradient(135deg, #ece3d2, #c9b6e4); font-size: 1.25rem; }
+  .post-body { padding: .75rem .85rem 1rem; font-size: .88rem; line-height: 1.5; }
+  .post-caption { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+  .post-caption .tag { color: #2949a8; }
+  .more-btn { border: 0; background: none; padding: 0 .15rem; color: #6b6255; font-weight: 600; cursor: pointer; font-size: inherit; }
+  .more-btn:hover { text-decoration: underline; }
+  .post-actions { display: flex; gap: 1.1rem; padding: 0 .85rem .4rem; font-size: 1.1rem; }
+  .post-actions span { opacity: .75; }
+  .post-empty { color: #8a8073; font-style: italic; }
+
+  /* ---------- 03. Bộ dựng câu lệnh ---------- */
+  .slider { margin-bottom: 1.1rem; }
+  .slider-top { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+  .slider-top output { font-family: var(--font-mono); font-size: .78rem; color: var(--coral-ink); text-align: right; }
+  .slider-ends { display: flex; justify-content: space-between; font-size: .76rem; color: var(--muted); }
+  input[type="range"] { width: 100%; height: 28px; margin: .2rem 0 0; accent-color: var(--coral-btn); cursor: pointer; }
+  .checkbox { display: flex; align-items: flex-start; gap: .6rem; padding: .35rem 0; font-size: .92rem; cursor: pointer; }
+  .checkbox input { width: 20px; height: 20px; margin: .15rem 0 0; flex: none; accent-color: var(--coral-btn); }
+  .prompt-out {
+    margin: 0; padding: 1.1rem; border-radius: var(--radius-sm); background: #2b261f; border: 1px solid #4a4237;
+    font-family: var(--font-mono); font-size: .84rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 300px;
+  }
+  .prompt-out mark { background: rgba(244, 163, 140, .22); color: #ffd7cb; border-radius: 3px; padding: 0 .15em; }
+  .prompt-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-top: .9rem; font-size: .82rem; color: #c9bfae; }
+
+  /* ---------- 04. Lịch nội dung ---------- */
+  .brushes { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .week { display: grid; gap: .55rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.2rem; }
+  @media (min-width: 560px) { .week { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 900px) { .week { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+  .day {
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: .9rem; min-height: 112px;
+    padding: .7rem .75rem; text-align: left; cursor: pointer; border-radius: var(--radius-sm);
+    border: 2px dashed #a89c87; background: transparent; transition: background-color .2s, border-color .2s, transform .15s;
+  }
+  .day:hover { border-color: var(--ink); }
+  .day:active { transform: scale(.98); }
+  .day .d-name { font-family: var(--font-mono); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .day .d-type { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; line-height: 1.15; }
+  .day[data-type] { border-style: solid; border-color: var(--ink); }
+  .day[data-type] .d-name { color: #3e372e; }
+  .day:not([data-type]) .d-type { color: var(--muted); font-family: var(--font-body); font-weight: 400; font-size: .85rem; }
+  [data-type="edu"] { background: var(--t-edu); }
+  [data-type="sell"] { background: var(--t-sell); }
+  [data-type="behind"] { background: var(--t-behind); }
+  [data-type="talk"] { background: var(--t-talk); }
+  .cal-grid { display: grid; gap: var(--gap); margin-top: var(--gap); }
+  @media (min-width: 900px) { .cal-grid { grid-template-columns: 1.3fr 1fr; } }
+  .mix { display: flex; height: 22px; border-radius: 6px; overflow: hidden; border: 2px solid var(--ink); background: var(--paper-2); margin: .5rem 0 .9rem; }
+  .mix i { display: block; height: 100%; transition: width .3s ease-out; }
+  .legend { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; font-size: .88rem; }
+  .legend li { display: flex; align-items: center; gap: .5rem; }
+  .legend .sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--ink); flex: none; }
+  .legend b { margin-left: auto; font-family: var(--font-mono); font-weight: 500; font-size: .8rem; }
+  .advice { margin: 0; padding: 1rem 1.1rem; border-left: 4px solid var(--coral); background: var(--paper); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: .94rem; }
+  .advice strong { display: block; font-family: var(--font-display); font-size: 1.1rem; margin-bottom: .25rem; }
+  .cal-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+
+  /* ---------- Cảm nhận, hỏi đáp, đăng ký ---------- */
+  .quotes { display: grid; gap: var(--gap); }
+  @media (min-width: 760px) { .quotes { grid-template-columns: repeat(3, 1fr); } }
+  .quote { margin: 0; padding: 1.4rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); display: grid; gap: 1rem; align-content: space-between; }
+  .quote blockquote { margin: 0; font-family: var(--font-display); font-size: 1.15rem; line-height: 1.4; font-weight: 500; }
+  .quote figcaption { font-size: .86rem; color: var(--muted); }
+  .quote figcaption b { color: var(--ink); }
+
+  .faq { display: grid; gap: .6rem; max-width: 820px; }
+  .faq-item { border: 1.5px solid var(--ink); border-radius: var(--radius-sm); background: var(--card); }
+  .faq-item h3 { font-family: var(--font-body); font-size: 1rem; font-weight: 600; }
+  .faq-btn {
+    width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.1rem;
+    border: 0; background: none; text-align: left; cursor: pointer; font-weight: 600; border-radius: var(--radius-sm);
+  }
+  .faq-btn::after { content: "+"; font-family: var(--font-mono); font-size: 1.3rem; line-height: 1; transition: transform .2s; }
+  .faq-btn[aria-expanded="true"]::after { transform: rotate(45deg); }
+  .faq-panel { padding: 0 1.1rem 1.1rem; color: var(--muted); }
+  .faq-panel p { margin: 0; }
+
+  .signup { background: var(--night); color: #f5efe3; border-bottom: 0; }
+  .signup h2 { color: #fff; }
+  .signup .kicker { color: #f4a38c; }
+  .signup .lede { color: #d6ccbb; }
+  .signup-form { display: grid; gap: .8rem; margin-top: 1.8rem; max-width: 640px; }
+  @media (min-width: 640px) { .signup-form { grid-template-columns: 1fr 1fr auto; align-items: end; } }
+  .signup-form label { font-size: .86rem; font-weight: 600; display: block; margin-bottom: .3rem; }
+  .signup-form input { background: #2b261f; border-color: #6b6255; color: #fff; }
+  .signup-form input[aria-invalid="true"] { border-color: #ff8f7a; }
+  .signup :focus-visible { outline-color: #f4a38c; }
+  .form-msg { grid-column: 1 / -1; margin: 0; min-height: 1.5em; font-size: .92rem; }
+  .form-msg.err { color: #ffb4a6; }
+  .form-msg.ok { color: #b9e3b2; }
+
+  .site-footer { background: var(--night); color: #c9bfae; border-top: 1px solid #3a342b; padding: 2rem 0; font-size: .86rem; }
+  .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+  .site-footer a { color: #f5efe3; display: inline-block; padding-block: .5rem; }
+  .site-footer :focus-visible { outline-color: #f4a38c; }
+
+  /* Thông báo nhỏ khi sao chép */
+  .toast {
+    position: fixed; left: 50%; bottom: 1.2rem; z-index: 50; padding: .65rem 1.1rem; border-radius: 999px;
+    background: var(--ink); color: var(--paper); font-size: .9rem; box-shadow: var(--shadow-soft);
+    opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: opacity .2s, transform .2s;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<a class="topbar" href="../index.html">← Về trang mục lục</a>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="logo" href="#top" aria-label="Chạm, về đầu trang">Chạm<i aria-hidden="true">.</i></a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Mở menu"><span aria-hidden="true"></span></button>
+    <nav class="nav" id="site-nav" aria-label="Điều hướng chính">
+      <a href="#hook">Viết hook</a>
+      <a href="#xem-thu">Xem thử bài đăng</a>
+      <a href="#cau-lenh">Dựng câu lệnh</a>
+      <a href="#lich">Lịch nội dung</a>
+      <a href="#hoi-dap">Hỏi đáp</a>
+    </nav>
+    <a class="btn btn-primary header-cta" href="#dang-ky">Dùng thử</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ===== Hero ===== -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="kicker">Trợ lý AI cho người làm nội dung</p>
+        <h1 id="hero-title">Viết cho <em>người đọc</em>, không phải cho <span class="strike">thuật toán</span>.</h1>
+        <p class="lede">Chạm giúp marketer, content creator và social media manager đi nhanh hơn ở những phần lặp lại: nháp hook, soát caption, viết câu lệnh, cân lịch đăng. Ý tưởng và giọng thương hiệu vẫn là của bạn.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#hook">Thử viết hook ngay</a>
+          <a class="btn btn-ghost" href="#lich">Lên lịch tuần này</a>
+        </div>
+        <ul class="hero-stats" aria-label="Số liệu minh hoạ">
+          <li><b>3 phút</b><span>cho một bộ hook để chọn</span></li>
+          <li><b>4 kênh</b><span>xem thử trước khi đăng</span></li>
+          <li><b>12.400</b><span>người làm nội dung đang dùng</span></li>
+        </ul>
+      </div>
+
+      <div class="board" aria-hidden="true">
+        <div class="note note-1"><small>Hook · PAS</small><strong>Cà phê tan đá trước 10 giờ?</strong></div>
+        <div class="note note-2"><small>Caption</small><strong>138 / 125</strong>Bị cắt trước chữ “ưu đãi”. Đẩy ý chính lên đầu.</div>
+        <div class="note note-3"><small>Giọng văn</small><strong>Thân thiện 4/5</strong>Bán hàng: nhẹ nhàng</div>
+        <div class="note note-4"><small>Hậu trường</small><strong>Thứ Năm</strong>Một ngày ở xưởng</div>
+        <div class="note note-wide"><small>Lịch tuần</small><strong>Cân bằng</strong>
+          <span class="bar"><i style="width:43%;background:#b7891e"></i><i style="width:28%;background:#c43e1e"></i><i style="width:15%;background:#5f8a55"></i><i style="width:14%;background:#7a5fa8"></i></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 01. Xưởng viết hook ===== -->
+  <section class="section" id="hook" aria-labelledby="hook-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="num" aria-hidden="true">01</span>
+        <div>
+          <p class="kicker">Xưởng viết hook</p>
+          <h2 id="hook-title">Ba phương án mở đầu, theo đúng công thức bạn chọn</h2>
+        </div>
+        <p class="lede">Điền sản phẩm và người đọc, chọn một công thức copywriting quen thuộc. Chạm nháp sẵn ba câu mở đầu để bạn sửa tiếp, không phải bắt đầu từ trang trắng.</p>
+      </div>
+
+      <div class="tool">
+        <form class="panel" id="hook-form" novalidate>
+          <div class="field">
+            <label for="h-product">Sản phẩm hoặc dịch vụ</label>
+            <input type="text" id="h-product" value="bình giữ nhiệt Gió" maxlength="60" autocomplete="off">
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="h-audience">Viết cho ai?</label>
+              <input type="text" id="h-audience" value="dân văn phòng" maxlength="40" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="h-benefit">Lợi ích chính</label>
+              <input type="text" id="h-benefit" value="giữ đá suốt 24 giờ" maxlength="60" autocomplete="off">
+            </div>
+          </div>
+          <div class="field">
+            <label for="h-pain">Vấn đề người đọc đang gặp</label>
+            <input type="text" id="h-pain" value="cà phê tan hết đá trước giờ trưa" maxlength="70" autocomplete="off">
+          </div>
+          <fieldset>
+            <legend>Công thức</legend>
+            <div class="chips" id="formula-chips">
+              <label class="chip"><input type="radio" name="formula" value="pas" checked><span>PAS</span></label>
+              <label class="chip"><input type="radio" name="formula" value="aida"><span>AIDA</span></label>
+              <label class="chip"><input type="radio" name="formula" value="question"><span>Câu hỏi tò mò</span></label>
+              <label class="chip"><input type="radio" name="formula" value="number"><span>Con số cụ thể</span></label>
+              <label class="chip"><input type="radio" name="formula" value="before"><span>Trước – Sau</span></label>
+            </div>
+            <p class="formula-desc" id="formula-desc" aria-live="polite"></p>
+          </fieldset>
+          <button class="btn btn-primary" type="submit">Viết hook</button>
+        </form>
+
+        <div class="panel panel-dark">
+          <div class="hooks-head">
+            <h3>Bản nháp của bạn</h3>
+            <button class="btn btn-ghost btn-sm" type="button" id="hook-reroll">↻ Viết phương án khác</button>
+          </div>
+          <ol class="hook-list" id="hook-list" aria-live="polite"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 02. Xem thử bài đăng ===== -->
+  <section class="section" id="xem-thu" aria-labelledby="preview-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="num" aria-hidden="true">02</span>
+        <div>
+          <p class="kicker">Xem thử bài đăng</p>
+          <h2 id="preview-title">Biết caption bị cắt ở đâu trước khi bấm đăng</h2>
+        </div>
+        <p class="lede">Mỗi kiểu kênh chỉ hiện vài dòng đầu rồi ẩn phần còn lại sau nút “Xem thêm”. Gõ caption và xem ngay người đọc thấy gì ở lần lướt đầu tiên.</p>
+      </div>
+
+      <div class="tool">
+        <div class="panel">
+          <div class="field">
+            <label for="p-channel">Kiểu kênh</label>
+            <select id="p-channel">
+              <option value="square">Ảnh vuông (giới hạn 2.200 ký tự)</option>
+              <option value="short">Dòng tin ngắn (giới hạn 280 ký tự)</option>
+              <option value="pro">Mạng nghề nghiệp (giới hạn 3.000 ký tự)</option>
+              <option value="video">Video dọc (giới hạn 2.200 ký tự)</option>
+            </select>
+            <span class="hint">Giới hạn ở đây là số liệu mô phỏng để minh hoạ.</span>
+          </div>
+          <div class="field">
+            <label for="p-caption">Caption</label>
+            <textarea id="p-caption" aria-describedby="p-meter-text">Sáng nay mình đổ đầy đá lúc 7 giờ, 5 giờ chiều mở ra vẫn còn lạnh buốt 🧊
+
+Bình giữ nhiệt Gió có lớp chân không kép và nắp khoá chống tràn, bỏ túi xách cũng không lo đổ. Tuần này giảm 20% cho 200 đơn đầu tiên, mã GIO20.
+
+#binhgiunhiet #vanphong #GioDrinkware</textarea>
+          </div>
+          <div class="meter" aria-hidden="true">
+            <div class="meter-track"><div class="meter-fill" id="p-meter"></div></div>
+          </div>
+          <div class="meter-row"><span id="p-meter-text">0 / 2.200 ký tự</span><span id="p-fold-text"></span></div>
+          <ul class="checks" id="p-checks" aria-live="polite"></ul>
+        </div>
+
+        <div class="phone" id="phone" data-channel="square">
+          <div class="phone-screen">
+            <div class="post-head">
+              <span class="avatar" aria-hidden="true">G</span>
+              <span><b>Gió Drinkware</b><span id="p-sub">Được tài trợ</span></span>
+            </div>
+            <div class="post-media" aria-hidden="true">Đá vẫn còn<br>lúc 5 giờ chiều</div>
+            <div class="post-actions" aria-hidden="true"><span>♡</span><span>💬</span><span>↗</span></div>
+            <div class="post-body">
+              <p class="post-caption" id="p-render"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 03. Bộ dựng câu lệnh ===== -->
+  <section class="section" id="cau-lenh" aria-labelledby="prompt-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="num" aria-hidden="true">03</span>
+        <div>
+          <p class="kicker">Bộ dựng câu lệnh</p>
+          <h2 id="prompt-title">Kéo thanh trượt, nhận câu lệnh đúng giọng thương hiệu</h2>
+        </div>
+        <p class="lede">Câu lệnh càng rõ thì bản nháp AI càng ít phải sửa. Chỉnh giọng văn, độ dài và mức bán hàng, Chạm ghép thành một câu lệnh hoàn chỉnh để bạn dán vào bất kỳ công cụ AI nào.</p>
+      </div>
+
+      <div class="tool">
+        <form class="panel" id="prompt-form" novalidate>
+          <div class="field">
+            <label for="b-topic">Chủ đề bài viết</label>
+            <input type="text" id="b-topic" value="ra mắt dòng bánh mì nguyên cám" maxlength="80" autocomplete="off">
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="b-audience">Đối tượng</label>
+              <select id="b-audience">
+                <option value="sinh viên và Gen Z">Sinh viên, Gen Z</option>
+                <option value="dân văn phòng 25–35 tuổi" selected>Dân văn phòng</option>
+                <option value="các bố mẹ có con nhỏ">Bố mẹ có con nhỏ</option>
+                <option value="chủ shop kinh doanh nhỏ">Chủ shop nhỏ</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="b-channel">Kênh đăng</label>
+              <select id="b-channel">
+                <option value="bài đăng ảnh trên mạng xã hội">Bài đăng ảnh</option>
+                <option value="kịch bản video dọc dưới 60 giây">Kịch bản video dọc</option>
+                <option value="email gửi khách hàng thân thiết">Email</option>
+                <option value="bài viết trên mạng nghề nghiệp">Mạng nghề nghiệp</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="b-goal">Mục tiêu</label>
+            <select id="b-goal">
+              <option value="để nhiều người biết tới thương hiệu hơn">Tăng nhận biết</option>
+              <option value="khiến người đọc bình luận hoặc chia sẻ" selected>Tăng tương tác</option>
+              <option value="khiến người đọc đặt hàng hoặc đăng ký">Tăng chuyển đổi</option>
+            </select>
+          </div>
+
+          <div class="slider">
+            <div class="slider-top"><label for="b-tone">Giọng văn</label><output id="b-tone-out" for="b-tone"></output></div>
+            <input type="range" id="b-tone" min="1" max="5" value="4" step="1" aria-describedby="b-tone-ends">
+            <div class="slider-ends" id="b-tone-ends"><span>Trang trọng</span><span>Thân thiện</span></div>
+          </div>
+          <div class="slider">
+            <div class="slider-top"><label for="b-length">Độ dài</label><output id="b-length-out" for="b-length"></output></div>
+            <input type="range" id="b-length" min="1" max="5" value="2" step="1" aria-describedby="b-length-ends">
+            <div class="slider-ends" id="b-length-ends"><span>Ngắn gọn</span><span>Chi tiết</span></div>
+          </div>
+          <div class="slider">
+            <div class="slider-top"><label for="b-sell">Mức bán hàng</label><output id="b-sell-out" for="b-sell"></output></div>
+            <input type="range" id="b-sell" min="1" max="5" value="2" step="1" aria-describedby="b-sell-ends">
+            <div class="slider-ends" id="b-sell-ends"><span>Nhẹ nhàng</span><span>Thúc mạnh</span></div>
+          </div>
+
+          <label class="checkbox"><input type="checkbox" id="b-emoji" checked> Cho phép dùng emoji (tối đa 2)</label>
+          <label class="checkbox"><input type="checkbox" id="b-cta" checked> Kết bài bằng một lời kêu gọi hành động</label>
+          <label class="checkbox"><input type="checkbox" id="b-cliche" checked> Tránh các cụm từ sáo rỗng</label>
+        </form>
+
+        <div class="panel panel-dark">
+          <div class="hooks-head">
+            <h3>Câu lệnh của bạn</h3>
+            <button class="copy-btn" type="button" id="prompt-copy">Sao chép câu lệnh</button>
+          </div>
+          <pre class="prompt-out" id="prompt-out" tabindex="0" aria-label="Câu lệnh được tạo"></pre>
+          <div class="prompt-foot"><span id="prompt-count"></span><span>Phần tô màu là chỗ bạn vừa chỉnh</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 04. Lịch nội dung tuần ===== -->
+  <section class="section" id="lich" aria-labelledby="cal-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="num" aria-hidden="true">04</span>
+        <div>
+          <p class="kicker">Lịch nội dung tuần</p>
+          <h2 id="cal-title">Đừng để cả tuần chỉ toàn bài chào hàng</h2>
+        </div>
+        <p class="lede">Chọn một loại bài rồi bấm vào ngày muốn đăng. Bấm lại ngày đó với cùng loại bài để xoá. Chạm đếm tỉ lệ và nhắc khi tuần của bạn bị lệch. Lịch được lưu lại trên trình duyệt này.</p>
+      </div>
+
+      <div class="panel">
+        <fieldset>
+          <legend>Loại bài đang chọn</legend>
+          <div class="brushes" id="brushes">
+            <label class="chip"><input type="radio" name="brush" value="edu" checked><span><i class="dot" style="background:var(--t-edu)"></i>Chia sẻ kiến thức</span></label>
+            <label class="chip"><input type="radio" name="brush" value="sell"><span><i class="dot" style="background:var(--t-sell)"></i>Bán hàng</span></label>
+            <label class="chip"><input type="radio" name="brush" value="behind"><span><i class="dot" style="background:var(--t-behind)"></i>Hậu trường</span></label>
+            <label class="chip"><input type="radio" name="brush" value="talk"><span><i class="dot" style="background:var(--t-talk)"></i>Hỏi đáp, tương tác</span></label>
+          </div>
+        </fieldset>
+        <div class="week" id="week" role="group" aria-label="Các ngày trong tuần"></div>
+
+        <div class="cal-grid">
+          <div>
+            <h3>Tỉ lệ trong tuần</h3>
+            <div class="mix" id="mix" aria-hidden="true"></div>
+            <ul class="legend" id="legend"></ul>
+          </div>
+          <div>
+            <p class="advice" id="advice" aria-live="polite"></p>
+            <div class="cal-actions">
+              <button class="btn btn-ghost btn-sm" type="button" id="cal-sample">Gợi ý một tuần cân bằng</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="cal-clear">Xoá lịch</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Cảm nhận ===== -->
+  <section class="section" aria-labelledby="quotes-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="num" aria-hidden="true">“</span>
+        <div>
+          <p class="kicker">Người dùng nói gì</p>
+          <h2 id="quotes-title">Bớt việc lặp lại, giữ nguyên giọng riêng</h2>
+        </div>
+      </div>
+      <div class="quotes">
+        <figure class="quote">
+          <blockquote>“Trước mình mất cả buổi sáng nghĩ câu mở đầu. Giờ có ba bản nháp, mình chỉ việc chọn và sửa cho đúng giọng shop.”</blockquote>
+          <figcaption><b>Lư Bảo Ngọc</b>, chủ tiệm gốm nhỏ ở Bát Tràng</figcaption>
+        </figure>
+        <figure class="quote">
+          <blockquote>“Phần xem thử caption cứu mình mấy lần. Mã giảm giá suýt nữa nằm sau chữ ‘Xem thêm’.”</blockquote>
+          <figcaption><b>Đinh Quốc Hưng</b>, social media manager tại một chuỗi trà sữa</figcaption>
+        </figure>
+        <figure class="quote">
+          <blockquote>“Lịch tuần nhắc mình rằng khách theo dõi kênh để học, không phải để bị chào hàng mỗi ngày.”</blockquote>
+          <figcaption><b>Tạ Minh Thư</b>, content creator mảng tài chính cá nhân</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Hỏi đáp ===== -->
+  <section class="section" id="hoi-dap" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="num" aria-hidden="true">?</span>
+        <div>
+          <p class="kicker">Hỏi đáp</p>
+          <h2 id="faq-title">Vài điều hay được hỏi</h2>
+        </div>
+      </div>
+      <div class="faq" id="faq">
+        <div class="faq-item">
+          <h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-1" id="faq-1-btn">Chạm có viết thay toàn bộ bài cho tôi không?</button></h3>
+          <div class="faq-panel" id="faq-1" role="region" aria-labelledby="faq-1-btn" hidden><p>Không. Chạm nháp phần mở đầu, gợi ý câu lệnh và soát lỗi trình bày. Câu chuyện, trải nghiệm thật và giọng thương hiệu là phần bạn tự viết, vì đó là thứ người đọc nhớ.</p></div>
+        </div>
+        <div class="faq-item">
+          <h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-2" id="faq-2-btn">Giới hạn ký tự trong phần xem thử có chính xác không?</button></h3>
+          <div class="faq-panel" id="faq-2" role="region" aria-labelledby="faq-2-btn" hidden><p>Đây là số liệu mô phỏng để minh hoạ. Mỗi nền tảng thay đổi giới hạn theo thời gian, nên hãy kiểm tra lại trên kênh thật trước những chiến dịch quan trọng.</p></div>
+        </div>
+        <div class="faq-item">
+          <h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-3" id="faq-3-btn">Câu lệnh tạo ra dùng được với công cụ AI nào?</button></h3>
+          <div class="faq-panel" id="faq-3" role="region" aria-labelledby="faq-3-btn" hidden><p>Câu lệnh được viết bằng tiếng Việt thông thường, nên bạn có thể dán vào hầu hết các trợ lý AI dạng trò chuyện. Hãy thử vài lần và sửa câu lệnh theo kết quả nhận được.</p></div>
+        </div>
+        <div class="faq-item">
+          <h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-4" id="faq-4-btn">Lịch nội dung của tôi được lưu ở đâu?</button></h3>
+          <div class="faq-panel" id="faq-4" role="region" aria-labelledby="faq-4-btn" hidden><p>Ngay trong trình duyệt bạn đang dùng. Không có dữ liệu nào gửi đi đâu cả. Xoá dữ liệu trình duyệt hoặc bấm “Xoá lịch” là mất.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Đăng ký ===== -->
+  <section class="section signup" id="dang-ky" aria-labelledby="signup-title">
+    <div class="wrap">
+      <p class="kicker">Dùng thử 14 ngày</p>
+      <h2 id="signup-title">Bắt đầu với tuần nội dung tới</h2>
+      <p class="lede">Không cần thẻ thanh toán. Mỗi sáng thứ Hai, Chạm gửi bạn một bộ gợi ý chủ đề cho tuần mới.</p>
+      <form class="signup-form" id="signup-form" novalidate>
+        <div>
+          <label for="s-name">Tên của bạn</label>
+          <input type="text" id="s-name" autocomplete="name" aria-describedby="s-msg">
+        </div>
+        <div>
+          <label for="s-email">Email</label>
+          <input type="email" id="s-email" autocomplete="email" aria-describedby="s-msg">
+        </div>
+        <button class="btn btn-primary" type="submit">Đăng ký</button>
+        <p class="form-msg" id="s-msg" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <span>© 2026 Chạm. Thương hiệu, nhân vật và số liệu trên trang đều là hư cấu.</span>
+    <a href="../index.html">← Về trang mục lục</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+  const cap = s => s ? s.charAt(0).toLocaleUpperCase('vi') + s.slice(1) : s;
+  const fmt = n => n.toLocaleString('vi-VN');
+
+  /* ---------- Thông báo nhỏ + sao chép ---------- */
+  const toastEl = $('#toast');
+  let toastTimer;
+  const toast = msg => {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+  };
+  const copyText = async text => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // Dự phòng khi trình duyệt chặn Clipboard API (ví dụ mở file trực tiếp)
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.append(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      if (!ok) { toast('Không sao chép được, hãy chọn và sao chép thủ công'); return; }
+    }
+    toast('Đã sao chép');
+  };
+
+  /* ---------- Menu trên điện thoại ---------- */
+  const menuBtn = $('#menu-btn');
+  const siteNav = $('#site-nav');
+  const setMenu = open => {
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
+    siteNav.classList.toggle('open', open);
+  };
+  const menuOpen = () => menuBtn.getAttribute('aria-expanded') === 'true';
+  menuBtn.addEventListener('click', () => setMenu(!menuOpen()));
+  siteNav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && menuOpen()) { setMenu(false); menuBtn.focus(); }
+  });
+  document.addEventListener('click', e => {
+    if (menuOpen() && !e.target.closest('.site-header')) setMenu(false);
+  });
+  matchMedia('(min-width: 880px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
+
+  /* ---------- 01. Xưởng viết hook ---------- */
+  // {sp} sản phẩm, {dt} đối tượng, {lt} lợi ích, {vd} vấn đề
+  const FORMULAS = {
+    pas: {
+      desc: 'Problem – Agitate – Solve: gọi tên vấn đề, khoét sâu cảm giác khó chịu, rồi đưa giải pháp.',
+      t: [
+        '{vd}? Không phải tại bạn đâu.\nCả ngày bận rộn, ai còn sức để ý chuyện nhỏ đó. {sp} lo giúp bạn: {lt}.',
+        '{dt} nào cũng từng gặp cảnh {vd}.\nBực nhất là nó lặp lại mỗi ngày. {sp} ra đời để chấm dứt chuyện đó: {lt}.',
+        'Lại thêm một lần {vd}.\nBạn đã thử đủ cách mà vẫn vậy? Thử {sp}, {lt}, khỏi phải nghĩ lại.',
+        'Chuyện {vd} nghe thì nhỏ, nhưng nó lấy mất của bạn nhiều hơn bạn nghĩ.\n{sp}: {lt}. Vậy thôi.'
+      ]
+    },
+    aida: {
+      desc: 'Attention – Interest – Desire – Action: thu hút, gợi tò mò, khơi mong muốn, kêu gọi hành động.',
+      t: [
+        'Dừng lướt một giây, {dt} ơi.\n{sp} có thể {lt}. Tưởng tượng một ngày không còn {vd}. Đặt thử hôm nay.',
+        'Điều gì khiến {sp} được {dt} nhắc tới nhiều tuần này?\nĐơn giản: {lt}. Bạn xứng đáng với điều đó. Xem chi tiết ở link.',
+        'Một thay đổi nhỏ cho {dt}: {sp}.\nKhông còn {vd}, chỉ còn {lt}. Bấm “Đặt ngay” trước khi hết đợt này.',
+        '{dt}, đây là thứ bạn sẽ muốn có trên bàn làm việc.\n{sp}: {lt}. Nhắn shop để giữ một chiếc.'
+      ]
+    },
+    question: {
+      desc: 'Đặt một câu hỏi khiến người đọc muốn biết câu trả lời, buộc họ đọc dòng tiếp theo.',
+      t: [
+        'Vì sao có {dt} không bao giờ gặp cảnh {vd}?\nBí mật nằm ở {sp}.',
+        'Bạn có biết chỉ cần {sp} là đủ để {lt}?',
+        'Nếu ngày mai không còn {vd}, bạn sẽ làm gì với thời gian rảnh ra?\n{sp} sẵn sàng giúp bạn {lt}.',
+        'Hỏi thật: bao lâu rồi bạn chấp nhận chuyện {vd} như một điều hiển nhiên?'
+      ]
+    },
+    number: {
+      desc: 'Con số cụ thể tạo cảm giác tin cậy và dễ hình dung hơn những lời hứa chung chung.',
+      t: [
+        '3 lý do {dt} chọn {sp}, và lý do thứ nhất là {lt}.',
+        '7 ngày dùng {sp}: không còn một lần nào {vd}.',
+        '1 thay đổi nhỏ, 0 lần {vd}. Đó là {sp}.',
+        '5 phút đọc bài này sẽ giúp bạn hiểu vì sao {sp} có thể {lt}.'
+      ]
+    },
+    before: {
+      desc: 'Đặt hai trạng thái cạnh nhau: trước khi có sản phẩm và sau khi có sản phẩm.',
+      t: [
+        'Trước: {vd}.\nSau: {lt}.\nKhác biệt nằm ở {sp}.',
+        'Tuần trước mình vẫn còn {vd}. Tuần này thì khác: {sp}, {lt}.',
+        'Từ “{vd}” tới “{lt}”, {dt} chỉ cần thêm một thứ: {sp}.',
+        'Hôm qua: {vd}. Hôm nay: {lt}. Cảm ơn {sp}.'
+      ]
+    }
+  };
+  const FORMULA_NAMES = { pas: 'PAS', aida: 'AIDA', question: 'Câu hỏi tò mò', number: 'Con số cụ thể', before: 'Trước – Sau' };
+
+  const hookForm = $('#hook-form');
+  const hookList = $('#hook-list');
+  const formulaDesc = $('#formula-desc');
+  const currentFormula = () => $('input[name="formula"]:checked', hookForm).value;
+  let lastPicks = [];
+
+  const fill = (tpl, v) => tpl
+    .replace(/\{(sp|dt|lt|vd)\}/g, (_, k) => v[k])
+    // viết hoa chữ đầu câu và đầu dòng
+    .replace(/(^|[.?!:]\s+|\n)(\p{Ll})/gu, (_, pre, ch) => pre + ch.toLocaleUpperCase('vi'));
+
+  const shuffle = arr => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  const renderHooks = (reroll = false) => {
+    const val = id => $(id).value.trim();
+    const v = {
+      sp: val('#h-product') || 'sản phẩm của bạn',
+      dt: val('#h-audience') || 'bạn',
+      lt: val('#h-benefit') || 'giải quyết đúng vấn đề',
+      vd: val('#h-pain') || 'gặp đi gặp lại một rắc rối'
+    };
+    const key = currentFormula();
+    const pool = FORMULAS[key].t.map((_, i) => i);
+    // Viết lại: ưu tiên mẫu chưa xuất hiện ở lần trước
+    let order = shuffle(pool);
+    if (reroll) order = [...order.filter(i => !lastPicks.includes(i)), ...order.filter(i => lastPicks.includes(i))];
+    const picks = order.slice(0, 3);
+    lastPicks = picks;
+
+    hookList.replaceChildren(...picks.map((idx, n) => {
+      const text = fill(FORMULAS[key].t[idx], v);
+      const li = document.createElement('li');
+      li.className = 'hook';
+      const p = document.createElement('p');
+      p.textContent = text;
+      const meta = document.createElement('div');
+      meta.className = 'hook-meta';
+      const info = document.createElement('span');
+      info.textContent = `Phương án ${n + 1} · ${FORMULA_NAMES[key]} · ${text.length} ký tự`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-btn';
+      btn.textContent = 'Sao chép';
+      btn.setAttribute('aria-label', `Sao chép phương án ${n + 1}`);
+      btn.addEventListener('click', () => copyText(text));
+      meta.append(info, btn);
+      li.append(p, meta);
+      return li;
+    }));
+  };
+
+  const updateFormulaDesc = () => { formulaDesc.textContent = FORMULAS[currentFormula()].desc; };
+  hookForm.addEventListener('submit', e => { e.preventDefault(); renderHooks(); });
+  hookForm.addEventListener('change', e => {
+    if (e.target.name === 'formula') { updateFormulaDesc(); renderHooks(); }
+  });
+  $('#hook-reroll').addEventListener('click', () => renderHooks(true));
+  updateFormulaDesc();
+  renderHooks();
+
+  /* ---------- 02. Xem thử bài đăng ---------- */
+  // fold: số ký tự hiện trước "Xem thêm"; lines: số dòng tối đa hiện trước khi cắt
+  const CHANNELS = {
+    square: { limit: 2200, fold: 125, lines: 2, sub: 'Được tài trợ', tags: 30 },
+    short:  { limit: 280,  fold: 280, lines: 99, sub: '@giodrinkware · 2 phút', tags: 3 },
+    pro:    { limit: 3000, fold: 210, lines: 3, sub: 'Thương hiệu đồ uống · 1 giờ', tags: 5 },
+    video:  { limit: 2200, fold: 80,  lines: 1, sub: 'Âm thanh gốc', tags: 8 }
+  };
+  const channelSel = $('#p-channel');
+  const captionEl = $('#p-caption');
+  const renderEl = $('#p-render');
+  const phone = $('#phone');
+  const meter = $('#p-meter');
+  const meterText = $('#p-meter-text');
+  const foldText = $('#p-fold-text');
+  const checksEl = $('#p-checks');
+  let expanded = false;
+
+  // Đếm theo ký tự hiển thị (emoji tính là 1)
+  const chars = s => [...s];
+
+  // Tìm vị trí cắt: theo số ký tự hoặc số dòng, cái nào tới trước
+  const foldIndex = (arr, ch) => {
+    let lines = 1;
+    for (let i = 0; i < arr.length; i++) {
+      if (i >= ch.fold) return i;
+      if (arr[i] === '\n' && ++lines > ch.lines) return i;
+    }
+    return arr.length;
+  };
+
+  // Đưa chữ vào, tô màu hashtag mà không dùng innerHTML
+  const appendRich = (parent, text) => {
+    text.split(/(#[\p{L}\p{N}_]+)/u).forEach(part => {
+      if (!part) return;
+      if (part.startsWith('#')) {
+        const s = document.createElement('span');
+        s.className = 'tag';
+        s.textContent = part;
+        parent.append(s);
+      } else parent.append(part);
+    });
+  };
+
+  const renderPreview = () => {
+    const ch = CHANNELS[channelSel.value];
+    const text = captionEl.value;
+    const arr = chars(text);
+    const len = arr.length;
+    phone.dataset.channel = channelSel.value;
+    $('#p-sub').textContent = ch.sub;
+
+    // Thanh đếm
+    const ratio = len / ch.limit;
+    meter.style.width = `${Math.min(ratio, 1) * 100}%`;
+    meter.classList.toggle('warn', ratio > .9 && ratio <= 1);
+    meter.classList.toggle('over', ratio > 1);
+    meterText.textContent = `${fmt(len)} / ${fmt(ch.limit)} ký tự`;
+
+    // Nội dung hiển thị trong khung điện thoại
+    renderEl.replaceChildren();
+    if (!text.trim()) {
+      const em = document.createElement('span');
+      em.className = 'post-empty';
+      em.textContent = 'Caption của bạn sẽ hiện ở đây.';
+      renderEl.append(em);
+      foldText.textContent = '';
+    } else {
+      const visible = arr.slice(0, ch.limit);
+      const cut = foldIndex(visible, ch);
+      const truncated = cut < visible.length;
+      foldText.textContent = truncated ? `Hiện trước “Xem thêm”: ${fmt(cut)} ký tự` : 'Hiện trọn, không bị cắt';
+      if (truncated && !expanded) {
+        appendRich(renderEl, visible.slice(0, cut).join('').trimEnd());
+        renderEl.append('… ');
+        const more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'more-btn';
+        more.textContent = 'Xem thêm';
+        more.addEventListener('click', () => { expanded = true; renderPreview(); renderEl.focus(); });
+        renderEl.append(more);
+      } else {
+        appendRich(renderEl, visible.join(''));
+        if (truncated) {
+          renderEl.append(' ');
+          const less = document.createElement('button');
+          less.type = 'button';
+          less.className = 'more-btn';
+          less.textContent = 'Thu gọn';
+          less.addEventListener('click', () => { expanded = false; renderPreview(); });
+          renderEl.append(less);
+        }
+      }
+    }
+
+    // Kiểm tra nhanh
+    const checks = [];
+    const add = (level, msg) => checks.push({ level, msg });
+    if (!text.trim()) add('warn', 'Caption đang trống.');
+    else {
+      if (len > ch.limit) add('bad', `Dài hơn giới hạn ${fmt(len - ch.limit)} ký tự, phần thừa sẽ không được đăng.`);
+      else add('ok', 'Nằm trong giới hạn ký tự của kênh.');
+
+      const firstLine = text.trim().split('\n')[0];
+      const firstLen = chars(firstLine).length;
+      if (firstLen > ch.fold) add('warn', `Dòng đầu dài ${firstLen} ký tự, bị cắt giữa chừng. Thử rút câu mở đầu ngắn lại.`);
+      else add('ok', 'Dòng đầu hiện trọn trước khi bị cắt.');
+
+      const tags = text.match(/#[\p{L}\p{N}_]+/gu) || [];
+      if (tags.length > ch.tags) add('warn', `Có ${tags.length} hashtag, nhiều hơn mức gợi ý ${ch.tags} cho kiểu kênh này.`);
+      else if (tags.length) add('ok', `${tags.length} hashtag, vừa phải.`);
+
+      // Thông tin quan trọng (mã giảm giá, %, link) có bị giấu sau "Xem thêm"?
+      const cut = foldIndex(arr, ch);
+      const hidden = arr.slice(cut).join('');
+      const key = hidden.match(/\b[A-Z]{2,}\d+\b|\d+\s?%|https?:\/\/\S+/);
+      if (cut < arr.length && key) add('warn', `“${key[0]}” nằm sau nút “Xem thêm”, nhiều người sẽ không thấy. Cân nhắc đưa lên đầu.`);
+    }
+    const icons = { ok: '✓', warn: '!', bad: '×' };
+    const labels = { ok: 'Ổn', warn: 'Lưu ý', bad: 'Lỗi' };
+    checksEl.replaceChildren(...checks.map(c => {
+      const li = document.createElement('li');
+      const ico = document.createElement('span');
+      ico.className = `ico ${c.level}`;
+      ico.setAttribute('aria-hidden', 'true');
+      ico.textContent = icons[c.level];
+      const sr = document.createElement('span');
+      sr.className = 'sr-only';
+      sr.textContent = `${labels[c.level]}: `;
+      const msg = document.createElement('span');
+      msg.textContent = c.msg;
+      msg.prepend(sr);
+      li.append(ico, msg);
+      return li;
+    }));
+  };
+  renderEl.tabIndex = -1;
+  captionEl.addEventListener('input', () => { expanded = false; renderPreview(); });
+  channelSel.addEventListener('change', () => { expanded = false; renderPreview(); });
+  renderPreview();
+
+  /* ---------- 03. Bộ dựng câu lệnh ---------- */
+  const TONE = ['rất trang trọng, chuẩn mực như thông cáo báo chí', 'lịch sự, chuyên nghiệp', 'trung tính, rõ ràng', 'thân thiện, gần gũi như nói chuyện với bạn', 'rất thoải mái, hài hước, dùng từ ngữ đời thường'];
+  const TONE_SHORT = ['Rất trang trọng', 'Lịch sự', 'Trung tính', 'Thân thiện', 'Rất thoải mái'];
+  const LENGTH = ['dưới 50 chữ', 'khoảng 80 chữ', 'khoảng 150 chữ', 'khoảng 250 chữ', 'khoảng 400 chữ, chia đoạn rõ ràng'];
+  const LENGTH_SHORT = ['~50 chữ', '~80 chữ', '~150 chữ', '~250 chữ', '~400 chữ'];
+  const SELL = ['gần như không bán hàng, tập trung kể chuyện và tạo thiện cảm', 'nhắc sản phẩm nhẹ nhàng ở cuối bài', 'cân bằng giữa giá trị và giới thiệu sản phẩm', 'nhấn mạnh lợi ích và ưu đãi', 'thúc giục rõ ràng, tạo cảm giác khan hiếm nhưng không nói quá sự thật'];
+  const SELL_SHORT = ['Gần như không', 'Nhẹ nhàng', 'Cân bằng', 'Rõ ràng', 'Thúc mạnh'];
+
+  const promptForm = $('#prompt-form');
+  const promptOut = $('#prompt-out');
+  let lastPrompt = '';
+  let changedField = null;
+
+  // Mỗi dòng: [khoá trường, nội dung]. Khoá dùng để tô dòng vừa được chỉnh.
+  const buildPrompt = () => {
+    const g = id => $(id).value;
+    const tone = +g('#b-tone') - 1, len = +g('#b-length') - 1, sell = +g('#b-sell') - 1;
+    $('#b-tone-out').textContent = TONE_SHORT[tone];
+    $('#b-length-out').textContent = LENGTH_SHORT[len];
+    $('#b-sell-out').textContent = SELL_SHORT[sell];
+    const topic = g('#b-topic').trim() || 'sản phẩm mới của thương hiệu';
+
+    const lines = [
+      ['b-channel', `Bạn là một copywriter nhiều kinh nghiệm, chuyên viết ${g('#b-channel')}.`],
+      ['', ''],
+      ['b-topic', `Nhiệm vụ: viết nội dung về chủ đề “${topic}”.`],
+      ['b-audience', `Người đọc: ${g('#b-audience')}.`],
+      ['b-goal', `Mục tiêu: ${g('#b-goal')}.`],
+      ['', ''],
+      ['', 'Yêu cầu:'],
+      ['b-tone', `- Giọng văn ${TONE[tone]}.`],
+      ['b-length', `- Độ dài ${LENGTH[len]}.`],
+      ['b-sell', `- Mức bán hàng: ${SELL[sell]}.`],
+      ['b-emoji', $('#b-emoji').checked ? '- Có thể dùng tối đa 2 emoji, đặt đúng chỗ.' : '- Không dùng emoji.'],
+    ];
+    if ($('#b-cta').checked) lines.push(['b-cta', '- Kết thúc bằng đúng một lời kêu gọi hành động cụ thể.']);
+    if ($('#b-cliche').checked) lines.push(['b-cliche', '- Tránh các cụm sáo rỗng như “đột phá”, “hàng đầu”, “không thể bỏ lỡ”, “nâng tầm trải nghiệm”.']);
+    lines.push(['', '- Câu mở đầu phải khiến người đọc muốn đọc tiếp.'], ['', ''], ['', 'Đưa ra 2 phương án khác nhau để tôi chọn, mỗi phương án kèm một câu giải thích ngắn vì sao nó hợp với người đọc.']);
+
+    lastPrompt = lines.map(l => l[1]).join('\n');
+    promptOut.replaceChildren(...lines.flatMap(([key, text], i) => {
+      const node = key && key === changedField ? Object.assign(document.createElement('mark'), { textContent: text }) : document.createTextNode(text);
+      return i < lines.length - 1 ? [node, '\n'] : [node];
+    }));
+    const words = lastPrompt.split(/\s+/).filter(Boolean).length;
+    $('#prompt-count').textContent = `${fmt(words)} chữ · ${fmt(chars(lastPrompt).length)} ký tự`;
+  };
+  promptForm.addEventListener('input', e => { changedField = e.target.id; buildPrompt(); });
+  promptForm.addEventListener('submit', e => e.preventDefault());
+  $('#prompt-copy').addEventListener('click', () => copyText(lastPrompt));
+  buildPrompt();
+
+  /* ---------- 04. Lịch nội dung tuần ---------- */
+  const TYPES = {
+    edu:    { name: 'Chia sẻ kiến thức', color: 'var(--t-edu)' },
+    sell:   { name: 'Bán hàng', color: 'var(--t-sell)' },
+    behind: { name: 'Hậu trường', color: 'var(--t-behind)' },
+    talk:   { name: 'Hỏi đáp, tương tác', color: 'var(--t-talk)' }
+  };
+  const DAYS = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ Nhật'];
+  const SAMPLE = ['edu', 'talk', 'edu', 'behind', 'sell', 'edu', null];
+  const STORE = 'cham-week';
+  const weekEl = $('#week');
+  const brushForm = $('#brushes');
+
+  let week = Array(7).fill(null);
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE));
+    if (Array.isArray(saved) && saved.length === 7) week = saved.map(t => (t in TYPES ? t : null));
+  } catch { /* dữ liệu hỏng hoặc chế độ riêng tư: dùng lịch trống */ }
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(week)); } catch { /* bỏ qua */ } };
+
+  const dayBtns = DAYS.map((name, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'day';
+    b.innerHTML = '<span class="d-name"></span><span class="d-type"></span>';
+    b.querySelector('.d-name').textContent = name;
+    b.addEventListener('click', () => {
+      const brush = $('input[name="brush"]:checked', brushForm).value;
+      week[i] = week[i] === brush ? null : brush;
+      save();
+      renderWeek();
+    });
+    weekEl.append(b);
+    return b;
+  });
+
+  const renderWeek = () => {
+    week.forEach((t, i) => {
+      const b = dayBtns[i];
+      if (t) b.dataset.type = t; else delete b.dataset.type;
+      b.querySelector('.d-type').textContent = t ? TYPES[t].name : 'Chưa có bài';
+      b.setAttribute('aria-label', `${DAYS[i]}: ${t ? TYPES[t].name : 'chưa có bài'}`);
+    });
+
+    const total = week.filter(Boolean).length;
+    const count = Object.fromEntries(Object.keys(TYPES).map(k => [k, week.filter(t => t === k).length]));
+    $('#mix').replaceChildren(...Object.keys(TYPES).map(k => {
+      const i = document.createElement('i');
+      i.style.width = total ? `${(count[k] / total) * 100}%` : '0';
+      i.style.background = TYPES[k].color;
+      return i;
+    }));
+    $('#legend').replaceChildren(...Object.keys(TYPES).map(k => {
+      const li = document.createElement('li');
+      const sw = document.createElement('span');
+      sw.className = 'sw';
+      sw.style.background = TYPES[k].color;
+      const name = document.createElement('span');
+      name.textContent = TYPES[k].name;
+      const val = document.createElement('b');
+      val.textContent = `${count[k]} bài · ${total ? Math.round((count[k] / total) * 100) : 0}%`;
+      li.append(sw, name, val);
+      return li;
+    }));
+
+    // Lời khuyên, kiểm tra theo thứ tự ưu tiên
+    let title, body;
+    const share = k => count[k] / total;
+    if (!total) {
+      title = 'Tuần đang trống';
+      body = 'Chọn một loại bài ở trên rồi bấm vào ngày để bắt đầu, hoặc dùng tuần gợi ý.';
+    } else if (share('sell') > .4) {
+      title = 'Hơi nhiều bài chào hàng';
+      body = `Bán hàng chiếm ${Math.round(share('sell') * 100)}% tuần này. Người theo dõi dễ thấy mệt khi bị chào hàng liên tục. Thử đổi một bài sang chia sẻ kiến thức.`;
+    } else if (total >= 3 && !count.edu) {
+      title = 'Thiếu bài mang lại giá trị';
+      body = 'Chưa có bài chia sẻ kiến thức nào. Đây thường là loại bài được lưu lại và chia sẻ nhiều nhất.';
+    } else if (total >= 4 && !count.sell) {
+      title = 'Đừng ngại bán hàng';
+      body = 'Tuần này chưa có bài bán hàng nào. Một bài giới thiệu sản phẩm rõ ràng giúp người đọc biết bạn đang bán gì.';
+    } else if (total >= 5 && !count.talk && !count.behind) {
+      title = 'Thêm chút hơi người';
+      body = 'Chưa có bài hậu trường hay hỏi đáp. Những bài này giúp người đọc thấy con người đứng sau thương hiệu.';
+    } else if (total < 3) {
+      title = `Mới có ${total} bài`;
+      body = 'Đăng đều 3–5 bài mỗi tuần giúp người theo dõi nhớ tới bạn hơn. Thêm vài ngày nữa nhé.';
+    } else {
+      title = 'Tuần khá cân bằng';
+      body = `${total} bài, ${7 - total} ngày nghỉ. Kiến thức, bán hàng và tương tác đan xen hợp lý.`;
+    }
+    const adv = $('#advice');
+    adv.replaceChildren(Object.assign(document.createElement('strong'), { textContent: title }), body);
+  };
+
+  $('#cal-sample').addEventListener('click', () => { week = [...SAMPLE]; save(); renderWeek(); toast('Đã điền tuần gợi ý'); });
+  $('#cal-clear').addEventListener('click', () => { week = Array(7).fill(null); save(); renderWeek(); toast('Đã xoá lịch'); });
+  renderWeek();
+
+  /* ---------- Hỏi đáp (accordion) ---------- */
+  $$('.faq-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!open));
+      document.getElementById(btn.getAttribute('aria-controls')).hidden = open;
+    });
+  });
+
+  /* ---------- Đăng ký ---------- */
+  const form = $('#signup-form');
+  const msg = $('#s-msg');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#s-name');
+    const email = $('#s-email');
+    [name, email].forEach(el => el.removeAttribute('aria-invalid'));
+    msg.className = 'form-msg';
+    let bad = null;
+    if (!name.value.trim()) { bad = name; msg.textContent = 'Bạn cho Chạm biết tên nhé.'; }
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) { bad = email; msg.textContent = 'Email chưa đúng định dạng, ví dụ ten@mien.vn.'; }
+    if (bad) {
+      bad.setAttribute('aria-invalid', 'true');
+      msg.classList.add('err');
+      bad.focus();
+      return;
+    }
+    msg.classList.add('ok');
+    msg.textContent = `Cảm ơn ${name.value.trim()}! Thư chào mừng sẽ tới hộp thư của bạn trong vài phút (mô phỏng).`;
+    form.reset();
+  });
+})();
+</script>
+</body>
+</html>
