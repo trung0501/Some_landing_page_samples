@@ -99,10 +99,18 @@
     font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; letter-spacing: -.03em;
   }
   .logo i { color: var(--coral); font-style: normal; }
-  .nav { display: none; gap: 1.6rem; margin-left: auto; }
+  .nav { display: none; gap: 1.4rem; margin-left: auto; }
   .nav a { color: var(--ink); text-decoration: none; font-size: .96rem; white-space: nowrap; }
   .nav a:hover { color: var(--coral-ink); text-decoration: underline; }
-  .header-cta { margin-left: auto; min-height: var(--ctl-h); padding: 0 1rem; font-size: .92rem; white-space: nowrap; }
+  .header-cta { flex: none; min-height: var(--ctl-h); padding: 0 1rem; font-size: .92rem; white-space: nowrap; }
+  /* Đồng hồ và lịch */
+  .clock { display: flex; gap: .5rem; margin-left: auto; }
+  .clock-chip {
+    display: inline-flex; align-items: center; gap: .45rem; height: var(--ctl-h); padding: 0 .85rem;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--card);
+    font-size: .88rem; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums;
+  }
+  .clock-chip svg { width: 16px; height: 16px; flex: none; color: var(--coral-ink); }
   .menu-btn {
     order: 10; flex: none; display: grid; place-items: center; width: var(--ctl-h); height: var(--ctl-h); padding: 0;
     border: 1px solid var(--line); border-radius: 50%; background: var(--card); cursor: pointer;
@@ -117,7 +125,7 @@
   .menu-btn[aria-expanded="true"] span { background: transparent; }
   .menu-btn[aria-expanded="true"] span::before { transform: translateY(5px) rotate(45deg); }
   .menu-btn[aria-expanded="true"] span::after { transform: translateY(-5px) rotate(-45deg); }
-  @media (max-width: 879px) {
+  @media (max-width: 1023px) {
     .nav.open {
       display: flex; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0;
       padding: .25rem var(--gutter) .75rem; background: var(--paper); border-bottom: 1px solid var(--line);
@@ -126,11 +134,21 @@
     .nav.open a { padding: .85rem .25rem; font-size: 1.05rem; border-bottom: 1px solid var(--line); }
     .nav.open a:last-child { border-bottom: 0; }
   }
-  @media (min-width: 880px) {
+  @media (min-width: 1024px) {
     .menu-btn { display: none; }
     .nav { display: flex; }
-    .header-cta { margin-left: 1rem; }
+    /* vạch ngăn giữa menu và cụm đồng hồ */
+    .clock { margin-left: .4rem; padding-left: 1.2rem; border-left: 1px solid var(--line); }
   }
+  /* Chỉ hiện ngày khi đủ chỗ để header không xuống dòng */
+  @media (max-width: 679px), (min-width: 1024px) and (max-width: 1279px) { .clock-date { display: none; } }
+  /* Điện thoại: nút "Dùng thử" đã có trong hero, nhường chỗ cho đồng hồ */
+  @media (max-width: 479px) {
+    .header-cta { display: none; }
+    .header-row { --ctl-h: 40px; gap: .6rem; }
+    .clock-chip { padding: 0 .7rem; gap: .35rem; font-size: .85rem; }
+  }
+  @media (max-width: 299px) { .clock { display: none; } }
 
   /* ---------- Hero ---------- */
   .hero { padding: clamp(2.5rem, 8vw, 5.5rem) 0 var(--section); border-bottom: 1px solid var(--line); }
@@ -394,6 +412,16 @@
       <a href="#lich">Lịch nội dung</a>
       <a href="#hoi-dap">Hỏi đáp</a>
     </nav>
+    <div class="clock" role="group" aria-label="Giờ và ngày hiện tại">
+      <span class="clock-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <time id="clock-time">--:--:--</time>
+      </span>
+      <span class="clock-chip clock-date">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+        <time id="clock-date">--</time>
+      </span>
+    </div>
     <a class="btn btn-primary header-cta" href="#dang-ky">Dùng thử</a>
   </div>
 </header>
@@ -677,15 +705,15 @@ Bình giữ nhiệt Gió có lớp chân không kép và nắp khoá chống tr�
       <div class="quotes">
         <figure class="quote">
           <blockquote>“Trước mình mất cả buổi sáng nghĩ câu mở đầu. Giờ có ba bản nháp, mình chỉ việc chọn và sửa cho đúng giọng shop.”</blockquote>
-          <figcaption><b>Lư Bảo Ngọc</b>, chủ tiệm gốm nhỏ ở Bát Tràng</figcaption>
+          <figcaption><b>Nguyễn Duy Hưng</b>, chủ tiệm lego nhỏ ở Thanh Xuân</figcaption>
         </figure>
         <figure class="quote">
           <blockquote>“Phần xem thử caption cứu mình mấy lần. Mã giảm giá suýt nữa nằm sau chữ ‘Xem thêm’.”</blockquote>
-          <figcaption><b>Đinh Quốc Hưng</b>, social media manager tại một chuỗi trà sữa</figcaption>
+          <figcaption><b>Phan Thị Thanh Tâm</b>, social media manager tại một chuỗi trà sữa</figcaption>
         </figure>
         <figure class="quote">
           <blockquote>“Lịch tuần nhắc mình rằng khách theo dõi kênh để học, không phải để bị chào hàng mỗi ngày.”</blockquote>
-          <figcaption><b>Tạ Minh Thư</b>, content creator mảng tài chính cá nhân</figcaption>
+          <figcaption><b>Nguyễn Tiến Trung</b>, content creator mảng tài chính cá nhân</figcaption>
         </figure>
       </div>
     </div>
@@ -805,7 +833,24 @@ Bình giữ nhiệt Gió có lớp chân không kép và nắp khoá chống tr�
   document.addEventListener('click', e => {
     if (menuOpen() && !e.target.closest('.site-header')) setMenu(false);
   });
-  matchMedia('(min-width: 880px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
+  matchMedia('(min-width: 1024px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
+
+  /* ---------- Đồng hồ và lịch trên header ---------- */
+  const timeEl = $('#clock-time');
+  const dateEl = $('#clock-date');
+  const pad = n => String(n).padStart(2, '0');
+  const dayName = d => (d === 0 ? 'Chủ nhật' : `Thứ ${d + 1}`);
+  const tick = () => {
+    const now = new Date();
+    const hms = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    timeEl.textContent = hms;
+    timeEl.dateTime = hms;
+    dateEl.textContent = `${dayName(now.getDay())}, ${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
+    dateEl.dateTime = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    // Căn theo mốc giây tiếp theo để đồng hồ không trễ dần
+    setTimeout(tick, 1000 - now.getMilliseconds());
+  };
+  tick();
 
   /* ---------- 01. Xưởng viết hook ---------- */
   // {sp} sản phẩm, {dt} đối tượng, {lt} lợi ích, {vd} vấn đề
