@@ -385,7 +385,9 @@
   .studio .btn { background: var(--yellow); border-color: var(--yellow); color: var(--dark); }
   .studio .btn:hover { box-shadow: 4px 4px 0 #f3efe6; }
   .kbd-hint { font-size: .82rem; color: #bdb6a6; }
-  kbd { font-family: var(--font-mono); font-size: .75rem; border: 1px solid #bdb6a6; border-bottom-width: 3px; border-radius: 5px; padding: .05rem .4rem; color: #f3efe6; }
+  kbd { font-family: var(--font-mono); font-size: .75rem; border: 1px solid var(--muted); border-bottom-width: 3px; border-radius: 5px; padding: .05rem .4rem; color: var(--ink); white-space: nowrap; }
+  .key-pair { white-space: nowrap; }
+  .studio kbd { border-color: #bdb6a6; color: #f3efe6; }
   .swatches { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; border-radius: var(--radius); overflow: hidden; border: 2px solid #f3efe6; }
   .swatch { min-height: 92px; display: flex; align-items: flex-end; justify-content: space-between; gap: .5rem; padding: .8rem; transition: background-color .4s; }
   .swatch-copy, .swatch-lock {
@@ -557,6 +559,56 @@
   .footer-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
   .footer-row a { display: inline-block; padding-block: .6rem; }
 
+  /* ---------- Hướng dẫn sử dụng ---------- */
+  .section-head:has(+ .howto-box) { margin-bottom: 1.5rem; }
+  .howto-box { margin-bottom: clamp(1.8rem, 4vw, 2.6rem); }
+  .howto-label { font-family: var(--font-mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: .6rem; }
+  .howto { list-style: none; counter-reset: howto; margin: 0; padding: 0; display: grid; gap: .7rem; }
+  .howto li {
+    counter-increment: howto; position: relative; padding: .85rem 1rem .9rem 3.3rem; font-size: .92rem; line-height: 1.5; color: var(--muted);
+    background: var(--card); border: 1.5px dashed var(--accent-ink); border-radius: var(--radius-sm);
+  }
+  .howto li b { color: var(--ink); font-weight: 600; }
+  .howto li::before {
+    content: counter(howto); position: absolute; left: .9rem; top: .85rem; width: 1.6rem; height: 1.6rem;
+    display: grid; place-items: center; background: var(--blue); color: #fff; font-family: var(--font-mono); font-size: .82rem; font-weight: 500;
+  }
+  .studio .howto-label { color: #bdb6a6; }
+  .studio .howto li { background: #23201a; border-color: #8a8373; color: #bdb6a6; }
+  .studio .howto li b { color: #f3efe6; }
+  .studio .howto li::before { background: var(--yellow); color: var(--dark); }
+  @media (min-width: 760px) { .howto { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .hero-help { font-size: .95rem; color: var(--muted); }
+  .link-btn { border: 0; background: none; padding: .3rem 0; color: var(--accent-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .guide {
+    width: min(100% - 2rem, 620px); max-height: min(88vh, 780px); padding: 0;
+    border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); color: var(--ink);
+  }
+  .guide[open] { animation: guide-in .2s ease-out; }
+  @keyframes guide-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .guide::backdrop { background: rgba(10, 9, 8, .6); }
+  .guide-inner { padding: clamp(1.2rem, 4vw, 1.8rem); }
+  .guide-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+  .guide-head h2 { font-size: clamp(1.6rem, 5vw, 2.2rem); }
+  .guide-close {
+    flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ink); background: var(--card);
+    display: grid; place-items: center; padding: 0 0 .15rem; font-size: 1.6rem; line-height: 1; cursor: pointer;
+  }
+  .guide-close:hover { background: var(--paper-2); }
+  .guide-intro { margin: .6rem 0 1.2rem; color: var(--muted); font-size: .95rem; }
+  .guide-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  .guide-list a {
+    display: grid; grid-template-columns: 2.2rem 1fr; gap: .1rem .6rem; padding: .8rem .9rem; text-decoration: none;
+    border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: var(--card); transition: border-color .2s;
+  }
+  .guide-list a:hover { border-color: var(--accent-ink); }
+  .guide-list .g-num { grid-row: span 2; padding-top: .15rem; font-family: var(--font-mono); font-size: .85rem; color: var(--accent-ink); }
+  .guide-list b { font-weight: 600; }
+  .guide-list span:last-child { font-size: .88rem; color: var(--muted); }
+  .guide h3 { font-size: 1.1rem; margin: 1.4rem 0 .5rem; }
+  .keys { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; font-size: .9rem; color: var(--muted); }
+
   /* ---------- Toast ---------- */
   .toast {
     position: fixed; left: 50%; bottom: 1.5rem; z-index: 80; transform: translate(-50%, calc(100% + 2rem));
@@ -643,13 +695,14 @@
           <a class="btn btn-primary" href="#dang-ky">Dùng thử 14 ngày</a>
           <a class="btn" href="#bang-mau">Thử xưởng bảng màu</a>
         </div>
+        <p class="hero-help">Lần đầu ghé Zen? <button class="link-btn" type="button" data-open-guide aria-haspopup="dialog" aria-controls="guide">Xem hướng dẫn sử dụng</button></p>
         <ul class="proof">
           <li>Không huấn luyện trên file của bạn</li>
           <li>Xuất SVG, PNG, PDF, design tokens</li>
         </ul>
       </div>
 
-      <div class="stage">
+      <div class="stage" id="demo" role="region" aria-label="Thử dựng moodboard từ brief">
         <div class="cursor you" aria-hidden="true">
           <svg viewBox="0 0 20 20"><path d="M2 2 L17 9 L10 11 L7 18 Z" fill="#ff6a2b" stroke="#16140f" stroke-width="1.5" stroke-linejoin="round"/></svg>
           <span>Bạn</span>
@@ -718,6 +771,15 @@
         <span class="eyebrow">Theo vai trò</span>
         <h2 id="roles-title">Một trợ lý, ba cách làm việc</h2>
         <p>Zen hiểu ngôn ngữ của từng nghề: component và trạng thái với UI/UX, lưới và biến thể với graphic, brief và phản hồi với người dẫn dắt sáng tạo.</p>
+      </div>
+
+      <div class="howto-box">
+        <p class="howto-label" id="howto-roles">Cách dùng</p>
+        <ol class="howto" aria-labelledby="howto-roles">
+          <li>Bấm vào vai trò gần với công việc của bạn nhất.</li>
+          <li>Đọc ba việc Zen hỗ trợ cho vai trò đó, rồi xem hình minh hoạ đi kèm.</li>
+          <li>Đang đứng ở hàng vai trò, dùng <span class="key-pair"><kbd>←</kbd> <kbd>→</kbd></span> để chuyển nhanh.</li>
+        </ol>
       </div>
 
       <div class="tablist" role="tablist" aria-label="Chọn vai trò">
@@ -807,6 +869,15 @@
         <p>Chọn kiểu phối, khoá những màu muốn giữ rồi tạo lại. Bấm mã màu để sao chép. Mọi cặp màu đều được kiểm tra tương phản theo WCAG ngay lập tức.</p>
       </div>
 
+      <div class="howto-box">
+        <p class="howto-label" id="howto-studio">Cách dùng</p>
+        <ol class="howto" aria-labelledby="howto-studio">
+          <li>Chọn <b>Kiểu phối</b>, rồi bấm <b>Tạo bảng màu mới</b> tới khi có màu bạn ưng.</li>
+          <li>Bấm <b>ổ khoá</b> để giữ màu đó cho lần tạo sau. Bấm <b>mã màu</b> để sao chép.</li>
+          <li>Chọn <b>Màu nền</b> và <b>Màu chữ</b> bên dưới để xem cặp màu có đủ tương phản không.</li>
+        </ol>
+      </div>
+
       <div class="studio-tools">
         <label for="harmony">Kiểu phối</label>
         <select class="select" id="harmony">
@@ -854,6 +925,15 @@
         <span class="eyebrow">Phác → Wireframe</span>
         <h2 id="sketch-title">Chụp bản phác trên giấy, nhận wireframe chỉnh được</h2>
         <p>Zen nhận diện khối, chữ ghi chú và thứ bậc nội dung trong nét vẽ tay, rồi dựng lại thành layout có lưới, có component. Kéo thanh trượt để so sánh.</p>
+      </div>
+
+      <div class="howto-box">
+        <p class="howto-label" id="howto-sketch">Cách dùng</p>
+        <ol class="howto" aria-labelledby="howto-sketch">
+          <li>Kéo nút tròn màu vàng sang trái hoặc phải.</li>
+          <li>Kéo sang <b>phải</b> để xem bản phác tay, sang <b>trái</b> để xem wireframe.</li>
+          <li>Dùng bàn phím: nhấn <kbd>Tab</kbd> tới thanh kéo, rồi <span class="key-pair"><kbd>←</kbd> <kbd>→</kbd></span> để chỉnh từng chút.</li>
+        </ol>
       </div>
 
       <div class="compare" id="compare">
@@ -978,6 +1058,15 @@
         <span class="eyebrow">Bảng giá</span>
         <h2 id="pricing-title">Giá rõ ràng như một bản vẽ kỹ thuật</h2>
         <p>Bắt đầu miễn phí, nâng cấp khi dự án cần. Huỷ bất cứ lúc nào, file vẫn ở lại với bạn.</p>
+      </div>
+
+      <div class="howto-box">
+        <p class="howto-label" id="howto-pricing">Cách dùng</p>
+        <ol class="howto" aria-labelledby="howto-pricing">
+          <li>Chọn <b>Theo tháng</b> hoặc <b>Theo năm</b> để so sánh giá. Trả theo năm rẻ hơn khoảng 20%.</li>
+          <li>Với gói <b>Studio</b>, kéo thanh <b>Số thành viên</b> để xem tổng giá cho cả nhóm.</li>
+          <li>Bấm nút dưới mỗi gói để tới form đăng ký.</li>
+        </ol>
       </div>
 
       <div class="pricing-controls">
@@ -1122,6 +1211,31 @@
   </div>
 </footer>
 
+<dialog class="guide" id="guide" aria-labelledby="guide-title">
+  <div class="guide-inner">
+    <div class="guide-head">
+      <h2 id="guide-title">Hướng dẫn sử dụng</h2>
+      <button class="guide-close" type="button" id="guide-close" aria-label="Đóng hướng dẫn">×</button>
+    </div>
+    <p class="guide-intro">Trang có năm phần bạn có thể tự thử. Mọi kết quả đều là mô phỏng ngay trên trình duyệt, không gửi dữ liệu đi đâu. Bấm vào một phần để tới thẳng chỗ đó.</p>
+    <ul class="guide-list">
+      <li><a href="#demo"><span class="g-num" aria-hidden="true">01</span><b>Moodboard từ brief</b><span>Gõ vài từ về dự án hoặc chọn một brief mẫu, rồi xem bảng màu, cặp font và moodboard gợi ý.</span></a></li>
+      <li><a href="#vai-tro"><span class="g-num" aria-hidden="true">02</span><b>Theo vai trò</b><span>Chọn UI/UX, Graphic hoặc Creative lead để xem Zen giúp được gì.</span></a></li>
+      <li><a href="#bang-mau"><span class="g-num" aria-hidden="true">03</span><b>Xưởng bảng màu</b><span>Tạo bảng màu, khoá màu muốn giữ, sao chép mã và kiểm tra tương phản.</span></a></li>
+      <li><a href="#phac-thao"><span class="g-num" aria-hidden="true">04</span><b>Phác → Wireframe</b><span>Kéo thanh trượt để so sánh bản phác tay với wireframe.</span></a></li>
+      <li><a href="#bang-gia"><span class="g-num" aria-hidden="true">05</span><b>Bảng giá</b><span>Đổi chu kỳ thanh toán và số thành viên để xem giá.</span></a></li>
+    </ul>
+    <h3>Mẹo nhỏ</h3>
+    <ul class="keys">
+      <li>Nút mặt trăng / mặt trời trên thanh đầu trang đổi giao diện tối hoặc sáng.</li>
+      <li><kbd>Space</kbd> tạo bảng màu mới khi bạn đang xem Xưởng bảng màu.</li>
+      <li><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd> di chuyển giữa các nút và ô nhập.</li>
+      <li><span class="key-pair"><kbd>←</kbd> <kbd>→</kbd></span> đổi vai trò, chu kỳ thanh toán hoặc chỉnh thanh trượt.</li>
+      <li><kbd>Esc</kbd> đóng bảng này hoặc menu trên điện thoại.</li>
+    </ul>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1211,6 +1325,33 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && menuBtn.getAttribute("aria-expanded") === "true") { setMenu(false); menuBtn.focus(); }
   });
+
+  /* ---------- Bảng hướng dẫn sử dụng ---------- */
+  const guide = $("#guide");
+  let guideOpener = null;
+  $$("[data-open-guide]").forEach((b) => b.addEventListener("click", () => {
+    guideOpener = b;
+    guide.showModal();
+  }));
+  $("#guide-close").addEventListener("click", () => guide.close());
+  // Bấm ra vùng tối bên ngoài để đóng
+  guide.addEventListener("click", (e) => { if (e.target === guide) guide.close(); });
+  guide.addEventListener("close", () => {
+    if (guideOpener && !guide.dataset.jump) guideOpener.focus();
+    delete guide.dataset.jump;
+  });
+  // Bấm vào một phần: đóng bảng, cuộn tới đó và đưa tiêu điểm vào tiêu đề (hoặc khung demo)
+  $$(".guide-list a", guide).forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    const target = $(a.getAttribute("href"));
+    guide.dataset.jump = "1";
+    guide.close();
+    const focusEl = $("h2", target) || target;
+    focusEl.tabIndex = -1;
+    target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    focusEl.focus({ preventScroll: true });
+    history.replaceState(null, "", a.getAttribute("href"));
+  }));
 
   /* ---------- Hero: brief → moodboard ---------- */
   const normalize = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
@@ -1414,14 +1555,15 @@
   harmony.addEventListener("change", regenerate);
   $("#regen").addEventListener("click", regenerate);
 
-  // Space tạo bảng màu mới khi khu xưởng đang trong tầm nhìn và không có ô nào được focus
+  // Space tạo bảng màu mới khi khu xưởng đang trong tầm nhìn và không có ô điều khiển nào được focus
   const studio = $("#bang-mau");
   let studioVisible = false;
   new IntersectionObserver(([entry]) => { studioVisible = entry.isIntersecting; }, { threshold: 0.4 }).observe(studio);
   document.addEventListener("keydown", (e) => {
-    if (e.code !== "Space" || !studioVisible) return;
+    if (e.code !== "Space" || !studioVisible || guide.open) return;
     const el = document.activeElement;
-    if (el && el !== document.body) return;
+    // Tiêu đề được focus khi tới từ bảng hướng dẫn, không phải ô điều khiển
+    if (el && el !== document.body && el.id !== "studio-title") return;
     e.preventDefault();
     regenerate();
     showToast("Đã tạo bảng màu mới");
