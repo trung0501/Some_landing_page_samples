@@ -515,6 +515,50 @@
   .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
 
   /* ---------- Reveal on scroll ---------- */
+  /* ---------- Hướng dẫn sử dụng ---------- */
+  .howto-label { font-family: var(--font-mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: .6rem 0 0; }
+  .howto { list-style: none; counter-reset: howto; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  @media (min-width: 760px) { .howto { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .howto li {
+    counter-increment: howto; position: relative; padding: .75rem .9rem .8rem 3rem; font-size: .9rem; line-height: 1.5; color: var(--muted);
+    background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px;
+  }
+  .howto li b { color: var(--ink); font-weight: 600; }
+  .howto li::before {
+    content: counter(howto); position: absolute; left: .8rem; top: .75rem; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+    display: grid; place-items: center; background: var(--accent-ink); color: var(--bg); font-family: var(--font-mono); font-size: .8rem; font-weight: 700;
+  }
+  kbd { font-family: var(--font-mono); font-size: .8em; padding: .05em .4em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: var(--bg-2); color: var(--ink); white-space: nowrap; }
+  .hero-help { margin: .8rem 0 0; font-size: .9rem; color: var(--muted); }
+  .link-btn { border: 0; background: none; padding: .3rem 0; color: var(--accent-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .guide {
+    width: min(100% - 2rem, 600px); max-height: min(88vh, 760px); padding: 0; border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--bg); color: var(--ink); box-shadow: var(--shadow);
+  }
+  .guide[open] { animation: guide-in .2s ease-out; }
+  @keyframes guide-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .guide::backdrop { background: rgba(5, 6, 4, .65); }
+  .guide-inner { padding: clamp(1.2rem, 4vw, 1.8rem); }
+  .guide-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+  .guide-head h2 { font-size: clamp(1.6rem, 5vw, 2.2rem); }
+  .guide-close {
+    flex: none; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-2); color: var(--ink);
+    display: grid; place-items: center; padding: 0 0 .15rem; font-size: 1.6rem; line-height: 1; cursor: pointer;
+  }
+  .guide-close:hover { border-color: var(--ink); }
+  .guide-intro { margin: .6rem 0 1.2rem; color: var(--muted); font-size: .95rem; }
+  .guide-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  .guide-list a {
+    display: grid; grid-template-columns: 2.2rem 1fr; gap: .1rem .6rem; padding: .8rem .9rem; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--bg-2); color: var(--ink); text-decoration: none; transition: border-color .2s;
+  }
+  .guide-list a:hover { border-color: var(--accent-ink); }
+  .guide-list .g-num { grid-row: span 2; font-family: var(--font-mono); font-size: .85rem; color: var(--accent-ink); padding-top: .15rem; }
+  .guide-list b { font-size: .98rem; font-weight: 600; }
+  .guide-list span:last-child { font-size: .87rem; color: var(--muted); }
+  .guide h3 { font-family: var(--font-body); font-size: .95rem; font-weight: 600; margin: 1.3rem 0 .5rem; }
+  .keys { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; font-size: .88rem; color: var(--muted); }
+
   .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
   .reveal.in { opacity: 1; transform: none; }
 
@@ -522,6 +566,7 @@
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
     .reveal { opacity: 1; transform: none; }
+    .guide[open] { animation: none; }
   }
 </style>
 </head>
@@ -578,9 +623,10 @@
           <a class="btn" href="#tinh-nang">Xem tính năng</a>
         </div>
         <p class="hero-note">Hỗ trợ VS Code, JetBrains và Neovim</p>
+        <p class="hero-help">Lần đầu ghé Tâm Tí Nị? <button class="link-btn" type="button" data-open-guide aria-haspopup="dialog" aria-controls="guide">Xem hướng dẫn sử dụng</button></p>
       </div>
 
-      <div class="editor reveal" role="region" aria-label="Bản demo tương tác của Tâm Tí Nị">
+      <div class="editor reveal" id="demo" role="region" aria-label="Bản demo tương tác của Tâm Tí Nị">
         <div class="editor-bar">
           <span class="dot"></span><span class="dot"></span><span class="dot"></span>
           <span class="file" id="demoFile">email.js</span>
@@ -620,6 +666,12 @@
         <p class="eyebrow">Tính năng</p>
         <h2>Bốn việc Tâm Tí Nị làm <em>tốt nhất</em></h2>
         <p class="lede">Chọn từng tính năng để xem Tâm Tí Nị biến code của bạn thành gì.</p>
+        <p class="howto-label" id="howto-features">Cách dùng</p>
+        <ol class="howto" aria-labelledby="howto-features">
+          <li>Bấm một tính năng trong danh sách. Khi đang đứng ở danh sách, dùng phím mũi tên để chuyển nhanh.</li>
+          <li>So sánh hai khung: bên trái là code của bạn, bên phải (đánh dấu <b>✦ AI</b>) là kết quả Tâm Tí Nị đề xuất.</li>
+          <li>Đọc dòng chú thích bên dưới để biết Tâm Tí Nị đã thay đổi gì và vì sao.</li>
+        </ol>
       </div>
 
       <div class="tabs reveal">
@@ -668,6 +720,12 @@
         <p class="eyebrow">Ước tính tiết kiệm</p>
         <h2>Nhóm của bạn lấy lại <em>bao nhiêu giờ</em>?</h2>
         <p class="lede">Kéo các thanh trượt để ước tính thời gian và chi phí tiết kiệm mỗi tháng.</p>
+        <p class="howto-label" id="howto-roi">Cách dùng</p>
+        <ol class="howto" aria-labelledby="howto-roi">
+          <li>Nhập quy mô nhóm: số lập trình viên và số giờ viết code mỗi tuần.</li>
+          <li>Chỉnh chi phí mỗi giờ và mức tăng hiệu suất bạn cho là hợp lý. Dùng phím mũi tên để chỉnh từng nấc.</li>
+          <li>Xem <b>Lợi ích ròng mỗi tháng</b> ở khung kết quả. Con số đã trừ chi phí gói Nhóm.</li>
+        </ol>
       </div>
       <div class="roi reveal">
         <form class="roi-form" id="roiForm" onsubmit="return false">
@@ -710,6 +768,12 @@
       <div class="section-head reveal">
         <p class="eyebrow">Bảng giá</p>
         <h2>Bắt đầu miễn phí, <em>nâng cấp</em> khi cần</h2>
+        <p class="howto-label" id="howto-pricing">Cách dùng</p>
+        <ol class="howto" aria-labelledby="howto-pricing">
+          <li>Bật công tắc <b>Theo năm</b> để xem giá khi thanh toán cả năm, rẻ hơn 20%.</li>
+          <li>So sánh ba gói. Gói <b>Pro</b> được làm nổi bật vì phù hợp với đa số người dùng cá nhân.</li>
+          <li>Bấm nút dưới mỗi gói để tới form đăng ký dùng thử.</li>
+        </ol>
       </div>
       <div class="billing reveal">
         <span id="lblMonthly">Theo tháng</span>
@@ -831,6 +895,29 @@
     <a href="../index.html">← Về trang mục lục</a>
   </div>
 </footer>
+
+<dialog class="guide" id="guide" aria-labelledby="guide-title">
+  <div class="guide-inner">
+    <div class="guide-head">
+      <h2 id="guide-title">Hướng dẫn sử dụng</h2>
+      <button class="guide-close" type="button" id="guide-close" aria-label="Đóng hướng dẫn">×</button>
+    </div>
+    <p class="guide-intro">Trang có bốn phần bạn có thể tự thử. Mọi thứ đều là mô phỏng, không gọi AI thật và không gửi dữ liệu đi đâu. Bấm vào một phần để tới thẳng chỗ đó.</p>
+    <ul class="guide-list">
+      <li><a href="#demo"><span class="g-num" aria-hidden="true">01</span><b>Bản demo trình soạn thảo</b><span>Chọn một yêu cầu mẫu để xem Tâm Tí Nị viết code và chạy thử. Bấm “Chạy lại” để xem lần nữa.</span></a></li>
+      <li><a href="#tinh-nang"><span class="g-num" aria-hidden="true">02</span><b>Bốn tính năng</b><span>Chuyển qua từng tab để so sánh code trước và sau khi AI xử lý.</span></a></li>
+      <li><a href="#tiet-kiem"><span class="g-num" aria-hidden="true">03</span><b>Ước tính tiết kiệm</b><span>Kéo thanh trượt theo nhóm của bạn để xem số giờ và chi phí tiết kiệm mỗi tháng.</span></a></li>
+      <li><a href="#bang-gia"><span class="g-num" aria-hidden="true">04</span><b>Bảng giá</b><span>Bật tắt thanh toán theo tháng hoặc theo năm để so sánh giá ba gói.</span></a></li>
+    </ul>
+    <h3>Mẹo nhỏ</h3>
+    <ul class="keys">
+      <li>Nút mặt trời / mặt trăng trên thanh đầu trang đổi giao diện sáng hoặc tối.</li>
+      <li><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd> di chuyển giữa các nút và ô nhập.</li>
+      <li><kbd>←</kbd> <kbd>→</kbd> chuyển tab tính năng hoặc chỉnh thanh trượt.</li>
+      <li><kbd>Esc</kbd> đóng bảng này hoặc menu trên điện thoại.</li>
+    </ul>
+  </div>
+</dialog>
 
 <script>
 (() => {
@@ -1131,7 +1218,7 @@ function UserList({ users }) {
       <div class="panel-grid">${pane(f.left, false)}${pane(f.right, true)}</div>
       <p class="panel-caption">${f.caption}</p>
     </div>`).join("");
-
+    
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   function selectTab(i, focus) {
     tabs.forEach((t, j) => {
@@ -1256,6 +1343,35 @@ function UserList({ users }) {
     });
   }, { threshold: 0.15 });
   document.querySelectorAll(".reveal, [data-count]").forEach((el) => io.observe(el));
+
+  /* ---------- Bảng hướng dẫn sử dụng ---------- */
+  const guide = $("guide");
+  let guideOpener = null;
+  document.querySelectorAll("[data-open-guide]").forEach((b) => b.addEventListener("click", (e) => {
+    guideOpener = e.currentTarget;
+    guide.showModal();
+  }));
+  $("guide-close").addEventListener("click", () => guide.close());
+  // Bấm ra vùng tối bên ngoài để đóng
+  guide.addEventListener("click", (e) => { if (e.target === guide) guide.close(); });
+  guide.addEventListener("close", () => {
+    if (guideOpener && !guide.dataset.jump) guideOpener.focus();
+    delete guide.dataset.jump;
+  });
+  // Bấm vào một phần: đóng bảng, cuộn tới đó và đưa tiêu điểm vào tiêu đề (hoặc khung demo)
+  guide.querySelectorAll(".guide-list a").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute("href"));
+    guide.dataset.jump = "1";
+    guide.close();
+    const focusEl = target.querySelector("h2") || target;
+    if (!focusEl.hasAttribute("tabindex")) focusEl.tabIndex = -1;
+    target.classList.add("in"); // hiện ngay phần đang ẩn chờ hiệu ứng cuộn
+    target.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
+    target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    focusEl.focus({ preventScroll: true });
+    history.replaceState(null, "", a.getAttribute("href"));
+  }));
 })();
 </script>
 </body>
