@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pandora - Trợ lý AI cho người đi và kể chuyện Việt Nam</title>
-<meta name="description" content="Pandora là trợ lý AI du lịch cho travel blogger, người mê xê dịch và hướng dẫn viên: chọn điểm đến theo tháng, xếp lịch trình, viết bài từ ghi chú và soạn lời thuyết minh.">
+<title>Jin - Trợ lý AI cho người đi và kể chuyện Việt Nam</title>
+<meta name="description" content="Jin là trợ lý AI du lịch cho travel blogger, người mê xê dịch và hướng dẫn viên: chọn điểm đến theo tháng, xếp lịch trình, viết bài từ ghi chú và soạn lời thuyết minh.">
 <meta name="theme-color" content="#e3eef3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
   // Áp dụng giao diện đã lưu trước khi vẽ trang để không bị nháy màu
   (() => {
     let t = null;
-    try { t = localStorage.getItem('pandora-theme'); } catch {}
+    try { t = localStorage.getItem('jin-theme'); } catch {}
     document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
   })();
 </script>
@@ -374,7 +374,7 @@
 
 <header class="site-header">
   <div class="wrap header-row">
-    <a class="logo" href="#main" aria-label="Pandora, về đầu trang">Pandora</a>
+    <a class="logo" href="#main" aria-label="Jin, về đầu trang">Jin</a>
     <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Mở menu"><span aria-hidden="true"></span></button>
     <nav class="nav" id="site-nav" aria-label="Điều hướng chính">
       <a href="#ban-do">Bản đồ</a>
@@ -406,12 +406,12 @@
       <div class="hero-grid">
         <div>
           <h1 id="hero-title">Đi một chuyến, kể được nhiều chuyện</h1>
-          <p class="hero-lede">Pandora là trợ lý AI cho travel blogger, người mê xê dịch và hướng dẫn viên. Chọn nơi hợp tháng đi, xếp lịch trình, rồi biến ghi chú dọc đường thành bài viết hay lời thuyết minh.</p>
+          <p class="hero-lede">Jin là trợ lý AI cho travel blogger, người mê xê dịch và hướng dẫn viên. Chọn nơi hợp tháng đi, xếp lịch trình, rồi biến ghi chú dọc đường thành bài viết hay lời thuyết minh.</p>
           <div class="hero-actions">
             <a class="btn" href="#ban-do">Chọn điểm đến</a>
             <a class="btn btn-line" href="#lich-trinh">Xếp lịch trình</a>
           </div>
-          <p class="hero-help">Lần đầu ghé Pandora? <button class="link-btn" type="button" data-open-guide aria-haspopup="dialog" aria-controls="guide">Xem hướng dẫn sử dụng</button></p>
+          <p class="hero-help">Lần đầu ghé Jin? <button class="link-btn" type="button" data-open-guide aria-haspopup="dialog" aria-controls="guide">Xem hướng dẫn sử dụng</button></p>
         </div>
         <div>
           <div class="postcard" id="postcard">
@@ -422,7 +422,7 @@
                 <path d="M108 32q8-7 16 0t16 0 16 0M108 47q8-7 16 0t16 0 16 0M108 62q8-7 16 0t16 0 16 0M108 77q8-7 16 0t16 0 16 0"/>
                 <path id="pm-arc" d="M16 55a39 39 0 0 1 78 0" stroke="none"/>
                 <g fill="currentColor" stroke="none" font-family="Alegreya Sans, sans-serif" font-weight="800" text-anchor="middle">
-                  <text font-size="13"><textPath href="#pm-arc" startOffset="50%">PANDORA</textPath></text>
+                  <text font-size="13"><textPath href="#pm-arc" startOffset="50%">JIN</textPath></text>
                   <text x="55" y="53" font-size="17" id="pm-day">--/--</text><text x="55" y="70" font-size="14" id="pm-year">----</text>
                 </g>
               </svg>
@@ -440,7 +440,7 @@
     <div class="wrap">
       <div class="section-head">
         <h2 id="map-title">Tháng này nên đi đâu?</h2>
-        <p>Mỗi vùng đẹp vào một mùa khác nhau. Cho Pandora biết tháng bạn rảnh và điều bạn thích, bản đồ sẽ chỉ ra những nơi hợp nhất.</p>
+        <p>Mỗi vùng đẹp vào một mùa khác nhau. Cho Jin biết tháng bạn rảnh và điều bạn thích, bản đồ sẽ chỉ ra những nơi hợp nhất.</p>
       </div>
       <ol class="howto" aria-label="Cách dùng bản đồ">
         <li>Chọn <b>tháng đi</b> và <b>sở thích</b>. Nơi phù hợp hiện chấm đỏ, còn lại hiện vòng tròn rỗng.</li>
@@ -463,11 +463,11 @@
     <div class="wrap">
       <div class="section-head">
         <h2 id="trip-title">Xếp chuyến đi thành từng ngày</h2>
-        <p>Ghép tối đa năm điểm dừng, Pandora trải ra lịch sáng, chiều, tối kèm quãng đường và chi phí ước tính.</p>
+        <p>Ghép tối đa năm điểm dừng, Jin trải ra lịch sáng, chiều, tối kèm quãng đường và chi phí ước tính.</p>
       </div>
       <ol class="howto" aria-label="Cách xếp lịch trình">
         <li>Thêm <b>điểm dừng</b>, rồi bấm − và + để chọn số ngày ở mỗi nơi.</li>
-        <li>Đổi thứ tự bằng <b>Lên</b> và <b>Xuống</b>, hoặc để Pandora xếp từ Bắc vào Nam.</li>
+        <li>Đổi thứ tự bằng <b>Lên</b> và <b>Xuống</b>, hoặc để Jin xếp từ Bắc vào Nam.</li>
         <li>Chọn nhịp đi, mức chi và số người. Ưng rồi thì bấm <b>Sao chép lịch trình</b>.</li>
       </ol>
       <div class="two-col">
@@ -507,7 +507,7 @@
     <div class="wrap">
       <div class="section-head">
         <h2 id="write-title">Từ ghi chú vội tới bản nháp đầu tiên</h2>
-        <p>Dành cho travel blogger. Pandora chỉ dùng những gì bạn ghi lại, không bịa thêm trải nghiệm, và nhắc bạn chỗ còn thiếu.</p>
+        <p>Dành cho travel blogger. Jin chỉ dùng những gì bạn ghi lại, không bịa thêm trải nghiệm, và nhắc bạn chỗ còn thiếu.</p>
       </div>
       <ol class="howto" aria-label="Cách viết bài từ ghi chú">
         <li>Chọn nơi bạn viết về và ghi vài dòng, <b>mỗi dòng một chi tiết</b>.</li>
@@ -600,7 +600,7 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
       <div class="section-head"><h2 id="faq-title">Hỏi trước khi lên đường</h2></div>
       <div class="faq">
         <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-1">Chi phí trong lịch trình có chính xác không?</button></h3><div class="faq-panel" id="faq-1" hidden><p>Đó là mức ước tính minh hoạ, gồm ăn ở, đi lại tại chỗ và chặng giữa các điểm dừng. Giá thật thay đổi theo mùa và thời điểm đặt, nên hãy xem lại trước khi chốt.</p></div></div>
-        <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-2">Pandora có tự thêm chi tiết vào bài viết của tôi không?</button></h3><div class="faq-panel" id="faq-2" hidden><p>Không. Bản nháp chỉ sắp xếp và nối những ghi chú bạn đưa. Chỗ nào thiếu giờ, giá hay địa chỉ, Pandora nhắc bạn tự điền thay vì đoán.</p></div></div>
+        <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-2">Jin có tự thêm chi tiết vào bài viết của tôi không?</button></h3><div class="faq-panel" id="faq-2" hidden><p>Không. Bản nháp chỉ sắp xếp và nối những ghi chú bạn đưa. Chỗ nào thiếu giờ, giá hay địa chỉ, Jin nhắc bạn tự điền thay vì đoán.</p></div></div>
         <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-3">Mùa đẹp trên bản đồ dựa vào đâu?</button></h3><div class="faq-panel" id="faq-3" hidden><p>Dựa trên đặc điểm khí hậu chung của từng vùng. Thời tiết từng năm có thể khác, vì vậy hãy xem dự báo gần ngày đi, nhất là mùa mưa bão ở miền Trung.</p></div></div>
         <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-4">Bản demo này có gửi ghi chú của tôi đi đâu không?</button></h3><div class="faq-panel" id="faq-4" hidden><p>Không. Mọi thứ trên trang là mô phỏng và chạy ngay trong trình duyệt của bạn.</p></div></div>
       </div>
@@ -610,7 +610,7 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
   <section class="section signup" id="dang-ky" aria-labelledby="signup-title">
     <div class="wrap two-col">
       <div class="section-head">
-        <h2 id="signup-title">Chuyến tới, mang Pandora theo</h2>
+        <h2 id="signup-title">Chuyến tới, mang Jin theo</h2>
         <p>Dùng thử 14 ngày, không cần thẻ thanh toán. Cho chúng tôi biết bạn đi với vai trò nào để chuẩn bị đúng công cụ.</p>
       </div>
       <div>
@@ -631,7 +631,7 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
 </main>
 
 <footer class="site-footer"><div class="wrap footer-row">
-  <span>© 2026 Pandora. Thương hiệu hư cấu trong bộ sưu tập trang mẫu.</span>
+  <span>© 2026 Jin. Thương hiệu hư cấu trong bộ sưu tập trang mẫu.</span>
   <a href="../index.html">← Về trang mục lục</a>
 </div></footer>
 
@@ -674,7 +674,7 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
     { id: 'ha-giang', name: 'Hà Giang', lon: 104.98, lat: 22.82, side: 'r', scene: 'mountain', c: ['#f3c98b', '#e2553d', '#8a9bb0', '#4d6b82', '#2f4a45'], tags: ['nui', 'disan'], months: [3, 4, 9, 10, 11],
       note: 'Cao nguyên đá, đèo dốc và mùa hoa tam giác mạch.', food: 'thắng dền, thịt trâu gác bếp', see: 'đèo Mã Pí Lèng, sông Nho Quế',
       days: ['Cổng trời Quản Bạ và Núi Đôi|Phố Cáo, Sủng Là với những nếp nhà trình tường|Dạo phố cổ Đồng Văn', 'Cột cờ Lũng Cú|Đèo Mã Pí Lèng nhìn xuống sông Nho Quế|Ăn thắng dền nóng', 'Đi thuyền trên sông Nho Quế|Dinh thự họ Vương ở Sà Phìn|Nghỉ sớm sau đường đèo'],
-      facts: ['Cao nguyên đá Đồng Văn được UNESCO công nhận là công viên địa chất toàn cầu vào năm 2010.', 'Đèo Mã Pí Lèng nối Đồng Văn với Mèo Vạc, một bên là vách đá, một bên là vực sâu nhìn xuống dòng Nho Quế.', 'Người dân nơi đây gùi từng nắm đất đổ vào hốc đá để trồng ngô, cách làm gọi là thổ canh hốc đá.', 'Khoảng tháng mười, tháng mười một, hoa tam giác mạch nở hồng trên các triền đá.'] },
+      facts: ['Cao nguyên đá Đồng Văn được UNESCO công nhận là công viên địa chất toàn cầu vào năm 2010.', 'Đèo Mã Pí Lèng nối Đồng Văn với Mèo Vạc, một bên là vách đá, một bên là vực sâu nhìn xuống dòng Nho Quế.', 'Người dân nơi đây gùi từng nắm đất đổ vào hốc đá để trồng ngô, cách làm gọi là thổ canh hốc đá.', 'Từ khoảng tháng mười đến tháng mười hai, hoa tam giác mạch nở hồng trên các triền đá.'] },
     { id: 'sa-pa', name: 'Sa Pa', lon: 103.84, lat: 22.34, side: 'l', scene: 'terrace', c: ['#cfe3e6', '#f6b92b', '#7ea3ad', '#6f9a4f', '#d9b13b'], tags: ['nui', 'amthuc'], months: [3, 4, 5, 9, 10, 11],
       note: 'Ruộng bậc thang, sương sớm và đỉnh Fansipan.', food: 'lẩu cá hồi, đồ nướng', see: 'thung lũng Mường Hoa, Fansipan',
       days: ['Đi bộ qua bản Lao Chải, Tả Van|Ngắm ruộng bậc thang thung lũng Mường Hoa|Ăn đồ nướng quanh thị trấn', 'Lên Fansipan bằng cáp treo|Ghé bản Cát Cát|Dạo quanh nhà thờ đá', 'Đèo Ô Quy Hồ|Thác Bạc|Lẩu cá hồi cho ấm bụng'],
@@ -690,19 +690,19 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
     { id: 'ninh-binh', name: 'Ninh Bình', lon: 105.97, lat: 20.25, side: 'l', scene: 'karst', c: ['#f4e3b0', '#e2553d', '#9db9a6', '#4e8063', '#cfae3c'], tags: ['nui', 'disan'], months: [1, 2, 3, 5, 6, 9, 10],
       note: 'Thuyền chèo giữa núi đá vôi và đồng lúa.', food: 'thịt dê, cơm cháy', see: 'Tràng An, Hang Múa',
       days: ['Đi thuyền Tràng An|Leo Hang Múa ngắm Tam Cốc|Ăn dê núi, cơm cháy', 'Cố đô Hoa Lư|Đạp xe qua Tam Cốc, Bích Động|Nghỉ ở nhà dân giữa đồng', 'Rừng Cúc Phương|Đầm Vân Long|Dạo phố cổ Hoa Lư'],
-      facts: ['Quần thể Tràng An được UNESCO công nhận năm 2014 là di sản hỗn hợp, vừa văn hoá vừa thiên nhiên.', 'Hoa Lư là kinh đô của nước Đại Cồ Việt từ thời vua Đinh Tiên Hoàng, trước khi triều đình dời về Thăng Long.', 'Người chèo thuyền ở Tam Cốc nổi tiếng với cách chèo bằng chân.', 'Cuối tháng năm, lúa chín vàng hai bên dòng sông Ngô Đồng.'] },
+      facts: ['Quần thể Tràng An được UNESCO công nhận năm 2014 là di sản hỗn hợp, vừa văn hoá vừa thiên nhiên.', 'Hoa Lư là kinh đô của nước Đại Cồ Việt từ thời vua Đinh Tiên Hoàng, trước khi triều đình dời về Thăng Long.', 'Người chèo thuyền ở Tam Cốc nổi tiếng với cách chèo bằng chân.', 'Khoảng cuối tháng năm, đầu tháng sáu, lúa chín vàng hai bên dòng sông Ngô Đồng.'] },
     { id: 'phong-nha', name: 'Phong Nha', lon: 106.28, lat: 17.59, side: 'r', scene: 'cave', c: ['#9fd3d6', '#f6e6a8', '#5a7f78', '#33544f', '#1c8c97'], tags: ['nui', 'disan'], months: [3, 4, 5, 6, 7, 8],
       note: 'Vương quốc hang động trong rừng đá vôi.', food: 'cháo canh, bánh lọc', see: 'động Phong Nha, động Thiên Đường',
       days: ['Đi thuyền vào động Phong Nha|Động Thiên Đường|Ăn cháo canh', 'Suối Nước Moọc|Đạp xe quanh làng ven sông Son|Ngắm hoàng hôn trên sông', 'Hang Tối|Đồng cỏ và núi đá vôi Bồng Lai|Nghỉ ở homestay'],
-      facts: ['Vườn quốc gia Phong Nha - Kẻ Bàng được UNESCO ghi danh là di sản thiên nhiên thế giới năm 2003.', 'Hang Sơn Đoòng ở đây được biết đến là hang động tự nhiên lớn nhất thế giới.', 'Vùng núi đá vôi này thuộc loại cổ nhất châu Á, hình thành từ khoảng bốn trăm triệu năm trước.', 'Dòng sông Son chảy từ trong lòng núi ra, đưa thuyền vào tận cửa động.'] },
-    { id: 'hue', name: 'Huế', lon: 107.59, lat: 16.46, side: 'r', scene: 'citadel', c: ['#e8cfe0', '#e2553d', '#a893b8', '#a5402f', '#5d7f52'], tags: ['amthuc', 'disan'], months: [1, 2, 3, 4],
+      facts: ['Vườn quốc gia Phong Nha - Kẻ Bàng được UNESCO ghi danh là di sản thiên nhiên thế giới năm 2003.', 'Hang Sơn Đoòng ở đây thường được giới thiệu là hang động lớn nhất thế giới.', 'Vùng núi đá vôi này thuộc loại cổ nhất châu Á, hình thành từ khoảng bốn trăm triệu năm trước.', 'Dòng sông Son chảy từ trong lòng núi ra, đưa thuyền vào tận cửa động.'] },
+    { id: 'hue', name: 'Huế', lon: 107.59, lat: 16.46, side: 'r', scene: 'citadel', c: ['#e8cfe0', '#e2553d', '#a893b8', '#a5402f', '#5d7f52'], tags: ['amthuc', 'disan'], months: [2, 3, 4, 5],
       note: 'Kinh thành, lăng tẩm và dòng Hương chậm rãi.', food: 'bún bò, cơm hến, bánh bèo', see: 'Đại Nội, lăng Tự Đức',
       days: ['Đại Nội và Ngọ Môn|Chùa Thiên Mụ|Nghe ca Huế trên sông Hương', 'Lăng Tự Đức|Lăng Khải Định|Ăn bún bò, bánh bèo', 'Chợ Đông Ba|Phá Tam Giang|Dạo cầu Trường Tiền'],
-      facts: ['Huế là kinh đô của triều Nguyễn từ năm 1802 đến năm 1945.', 'Quần thể di tích Cố đô Huế là di sản đầu tiên của Việt Nam được UNESCO ghi danh, vào năm 1993.', 'Ngọ Môn là cổng chính của Hoàng thành, lối giữa chỉ dành cho vua.', 'Nhã nhạc cung đình Huế cũng được UNESCO vinh danh là di sản phi vật thể.'] },
+      facts: ['Huế là kinh đô của triều Nguyễn từ năm 1802 đến năm 1945.', 'Quần thể di tích Cố đô Huế là di sản đầu tiên của Việt Nam được UNESCO ghi danh, vào năm 1993.', 'Ngọ Môn là cổng chính ở phía nam của Hoàng thành.', 'Nhã nhạc cung đình Huế cũng được UNESCO vinh danh là di sản phi vật thể.'] },
     { id: 'hoi-an', name: 'Hội An', lon: 108.33, lat: 15.88, side: 'r', scene: 'lantern', c: ['#28506b', '#f6d27a', '#1b3b50', '#efb53a', '#b83a2a'], tags: ['amthuc', 'disan', 'bien'], months: [2, 3, 4, 5, 6, 7],
       note: 'Phố cổ tường vàng, đèn lồng soi xuống sông Hoài.', food: 'cao lầu, mì Quảng, bánh mì', see: 'Chùa Cầu, nhà cổ Tấn Ký',
       days: ['Phố cổ và Chùa Cầu|Nhà cổ Tấn Ký|Thả đèn hoa đăng trên sông Hoài', 'Đạp xe ra làng rau Trà Quế|Tắm biển An Bàng|Ăn cao lầu, mì Quảng', 'Rừng dừa Bảy Mẫu|Làng gốm Thanh Hà|Đi chợ đêm Nguyễn Hoàng'],
-      facts: ['Phố cổ Hội An được UNESCO ghi danh là di sản văn hoá thế giới năm 1999.', 'Từ thế kỷ mười sáu, mười bảy, đây là thương cảng tấp nập, nơi tàu buôn Nhật Bản, Trung Hoa và phương Tây ghé lại.', 'Chùa Cầu do các thương nhân người Nhật góp tiền xây dựng, vừa là cầu vừa có gian thờ.', 'Vào đêm rằm, nhiều nhà trong phố cổ tắt bớt đèn điện để nhường chỗ cho ánh đèn lồng.'] },
+      facts: ['Phố cổ Hội An được UNESCO ghi danh là di sản văn hoá thế giới năm 1999.', 'Từ thế kỷ mười sáu, mười bảy, đây là thương cảng tấp nập, nơi tàu buôn Nhật Bản, Trung Hoa và phương Tây ghé lại.', 'Chùa Cầu do các thương nhân người Nhật góp tiền xây dựng, vừa là cầu vừa có gian thờ.', 'Sau đợt trùng tu lớn, Chùa Cầu mở cửa trở lại vào tháng tám năm 2024.'] },
     { id: 'da-lat', name: 'Đà Lạt', lon: 108.44, lat: 11.94, side: 'r', scene: 'pine', c: ['#f5d5c8', '#f6b92b', '#9aa9c0', '#4f7d6b', '#2f5a4a'], tags: ['nui', 'amthuc'], months: [1, 2, 3, 4, 11, 12],
       note: 'Đồi thông, sương mù và những ngôi biệt thự cũ.', food: 'bánh tráng nướng, lẩu gà lá é', see: 'hồ Tuyền Lâm, ga Đà Lạt',
       days: ['Săn mây ở đồi chè Cầu Đất|Hồ Tuyền Lâm|Dạo chợ đêm, ăn bánh tráng nướng', 'Ga Đà Lạt và chuyến tàu cũ|Dinh Bảo Đại|Lẩu gà lá é', 'Leo núi Langbiang|Vườn hoa và nhà kính|Cà phê nghe nhạc sống'],
@@ -711,14 +711,14 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
       note: 'Thành phố không ngủ, cà phê sữa đá và hẻm nhỏ.', food: 'cơm tấm, hủ tiếu, bánh mì', see: 'Dinh Độc Lập, chợ Bến Thành',
       days: ['Dinh Độc Lập|Bưu điện thành phố và đường sách|Ăn cơm tấm, dạo phố Nguyễn Huệ', 'Địa đạo Củ Chi|Bảo tàng Chứng tích Chiến tranh|Ngắm thành phố từ sông Sài Gòn', 'Khu Chợ Lớn và chùa Bà Thiên Hậu|Cà phê trong chung cư cũ|Ăn khuya ở hẻm nhỏ'],
       facts: ['Chợ Bến Thành ở vị trí hiện nay khánh thành năm 1914, tháp đồng hồ đã thành biểu tượng của thành phố.', 'Bưu điện trung tâm được xây vào cuối thế kỷ mười chín và đến nay vẫn nhận gửi thư, bưu thiếp.', 'Dinh Độc Lập do kiến trúc sư Ngô Viết Thụ thiết kế, khánh thành năm 1966.', 'Khu Chợ Lớn là nơi cộng đồng người Hoa sinh sống lâu đời, còn giữ nhiều hội quán cổ.'] },
-    { id: 'can-tho', name: 'Cần Thơ', lon: 105.78, lat: 10.03, side: 'r', scene: 'river', c: ['#fbd9a0', '#e2553d', '#8db38a', '#4f8a5b', '#b98a4a'], tags: ['amthuc'], months: [1, 2, 3, 4, 6, 7, 8, 12],
+    { id: 'can-tho', name: 'Cần Thơ', lon: 105.78, lat: 10.03, side: 'r', scene: 'river', c: ['#fbd9a0', '#e2553d', '#8db38a', '#4f8a5b', '#b98a4a'], tags: ['amthuc'], months: [1, 2, 3, 4, 5, 6, 7, 8, 12],
       note: 'Chợ nổi buổi sớm và vườn trái cây miệt vườn.', food: 'lẩu mắm, bánh cống, trái cây', see: 'chợ nổi Cái Răng, nhà cổ Bình Thuỷ',
       days: ['Chợ nổi Cái Răng lúc tinh mơ|Vườn trái cây Phong Điền|Dạo bến Ninh Kiều', 'Nhà cổ Bình Thuỷ|Chèo xuồng trong rạch nhỏ|Ăn lẩu mắm', 'Lò hủ tiếu truyền thống|Đạp xe quanh cồn Sơn|Nghe đờn ca tài tử'],
-      facts: ['Cần Thơ nằm bên bờ sông Hậu và là đô thị lớn nhất đồng bằng sông Cửu Long.', 'Ở chợ nổi Cái Răng, người bán treo món hàng lên một cây sào gọi là cây bẹo để khách ở xa nhìn thấy.', 'Chợ đông nhất lúc sáng sớm, khi ghe từ các miệt vườn mang trái cây tới.', 'Đờn ca tài tử Nam Bộ được UNESCO ghi danh là di sản văn hoá phi vật thể năm 2013.'] },
+      facts: ['Cần Thơ nằm bên bờ sông Hậu và là đô thị trung tâm của đồng bằng sông Cửu Long.', 'Ở chợ nổi Cái Răng, người bán treo món hàng lên một cây sào gọi là cây bẹo để khách ở xa nhìn thấy.', 'Chợ đông nhất lúc sáng sớm, khi ghe từ các miệt vườn mang trái cây tới.', 'Đờn ca tài tử Nam Bộ được UNESCO ghi danh là di sản văn hoá phi vật thể năm 2013.'] },
     { id: 'phu-quoc', name: 'Phú Quốc', lon: 103.98, lat: 10.22, side: 'b', scene: 'beach', c: ['#ffd9a8', '#e2553d', '#7cc4cc', '#1f93a5', '#f3dfae'], tags: ['bien', 'amthuc'], months: [1, 2, 3, 4, 11, 12],
       note: 'Biển ấm, hoàng hôn phía tây và làng nước mắm.', food: 'gỏi cá trích, bún quậy', see: 'Bãi Sao, làng chài Hàm Ninh',
-      days: ['Tắm biển Bãi Sao|Nhà thùng nước mắm|Ngắm hoàng hôn ở Dinh Cậu', 'Lặn ngắm san hô ở quần đảo An Thới|Làng chài Hàm Ninh|Ăn gỏi cá trích', 'Vườn tiêu|Suối Tranh|Dạo chợ đêm Dương Đông'],
-      facts: ['Phú Quốc là hòn đảo lớn nhất Việt Nam, nằm trong vịnh Thái Lan.', 'Nước mắm Phú Quốc được ủ từ cá cơm và muối trong những thùng gỗ lớn suốt nhiều tháng.', 'Vì nhìn về hướng tây, đảo là một trong số ít nơi ở nước ta ngắm được mặt trời lặn xuống biển.', 'Phần lớn diện tích phía bắc đảo là rừng thuộc vườn quốc gia Phú Quốc.'] },
+      days: ['Tắm biển Bãi Sao|Nhà thùng nước mắm|Ngắm hoàng hôn ở Dinh Cậu', 'Lặn ngắm san hô ở quần đảo An Thới|Làng chài Hàm Ninh|Ăn gỏi cá trích', 'Vườn tiêu|Đường rừng vườn quốc gia Phú Quốc|Dạo chợ đêm Dương Đông'],
+      facts: ['Phú Quốc là hòn đảo lớn nhất Việt Nam, nằm trong vịnh Thái Lan.', 'Nước mắm Phú Quốc được ủ từ cá cơm và muối trong những thùng gỗ lớn, thường khoảng một năm.', 'Bờ tây của đảo, như Bãi Trường hay Dinh Cậu, là nơi ngắm mặt trời lặn xuống biển.', 'Vườn quốc gia Phú Quốc trải rộng hơn ba mươi nghìn héc-ta ở phía bắc và đông bắc đảo.'] },
   ];
   const byId = Object.fromEntries(PLACES.map(p => [p.id, p]));
   const TAGS = { bien: 'Biển đảo', nui: 'Núi rừng', amthuc: 'Ẩm thực', disan: 'Di sản' };
@@ -785,7 +785,7 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
   themeBtn.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     applyTheme(next);
-    try { localStorage.setItem('pandora-theme', next); } catch { /* chế độ riêng tư: bỏ qua */ }
+    try { localStorage.setItem('jin-theme', next); } catch { /* chế độ riêng tư: bỏ qua */ }
   });
 
   /* ---------- Đồng hồ, dấu bưu điện ---------- */
