@@ -408,6 +408,61 @@
   .success[hidden] { display: none; }
   .success p:first-child { font-family: var(--font-hand); color: var(--red); font-size: 1.7rem; line-height: 1.25; }
 
+  /* ---------- Cách dùng: ba bước dưới tiêu đề mỗi phần ---------- */
+  .section-head:has(+ .howto-box) { margin-bottom: 1.6rem; }
+  .howto-box { margin-bottom: clamp(2rem, 5vw, 3rem); }
+  .howto-label { font-family: var(--font-hand); color: var(--red); font-size: 1.25rem; line-height: 1.3; margin-bottom: .6rem; }
+  .howto { list-style: none; counter-reset: howto; margin: 0; padding: 0; display: grid; gap: .9rem 2rem; }
+  /* số viết bút đỏ, bên trái lề đỏ của vở */
+  .howto li {
+    counter-increment: howto; position: relative; padding: .1rem 0 .1rem 3rem; font-size: .98rem; line-height: 1.6; color: var(--muted);
+    background: linear-gradient(var(--red), var(--red)) 2.1rem 0 / 2px 100% no-repeat;
+  }
+  .howto li b { color: var(--ink); font-weight: 600; }
+  .howto li::before {
+    content: counter(howto) "."; position: absolute; left: 0; top: 0; width: 1.7rem; text-align: center;
+    font-family: var(--font-hand); font-size: 1.5rem; line-height: 1.2; color: var(--red);
+  }
+  @media (min-width: 760px) { .howto { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .vocab-side .howto { grid-template-columns: minmax(0, 1fr); }
+  .vocab-side .howto-box { margin-bottom: 0; }
+
+  /* ---------- Bảng hướng dẫn sử dụng ---------- */
+  .hero-help { margin-top: 1rem; line-height: var(--row); color: var(--muted); }
+  .link-btn { border: 0; background: none; padding: 0; min-height: 32px; color: var(--violet); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .link-btn:hover { color: var(--violet-deep); }
+  kbd { font-family: var(--font-body); font-size: .85em; padding: .05em .45em; border: 1px solid var(--muted); border-bottom-width: 2px; border-radius: 4px; background: var(--sheet); color: var(--ink); white-space: nowrap; }
+  .key-pair { white-space: nowrap; }
+  .guide {
+    width: min(100% - 2rem, 620px); max-height: min(88vh, 780px); padding: 0;
+    border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); color: var(--ink);
+  }
+  .guide[open] { animation: guide-in .2s ease-out; }
+  @keyframes guide-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .guide::backdrop { background: rgba(11, 10, 28, .6); }
+  .guide-inner { padding: clamp(1.2rem, 4vw, 1.8rem); }
+  .guide-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+  .guide-head h2 { font-size: clamp(1.6rem, 5vw, 2.1rem); }
+  .guide-close {
+    flex: none; width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--line); background: var(--sheet);
+    display: grid; place-items: center; padding: 0 0 .15rem; font-size: 1.6rem; line-height: 1; cursor: pointer; transition: border-color .2s;
+  }
+  .guide-close:hover { border-color: var(--violet); }
+  .guide-intro { margin: .6rem 0 1.2rem; color: var(--muted); font-size: 1rem; }
+  .guide-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--sheet); }
+  .guide-list li + li { border-top: 1px solid var(--line); }
+  .guide-list a {
+    display: grid; grid-template-columns: 2rem 1fr; gap: 0 1.2rem; padding: .8rem .9rem; color: var(--ink); text-decoration: none;
+    background: linear-gradient(var(--red), var(--red)) 3.2rem 0 / 2px 100% no-repeat;
+  }
+  .guide-list a:hover b { color: var(--violet); text-decoration: underline; text-underline-offset: 4px; }
+  .guide-list a:focus-visible { outline-offset: -3px; }
+  .guide-list .g-num { grid-row: span 2; text-align: center; font-family: var(--font-hand); font-size: 1.6rem; line-height: 1.2; color: var(--red); }
+  .guide-list b { font-weight: 600; }
+  .guide-list span:last-child { font-size: .93rem; line-height: 1.55; color: var(--muted); }
+  .guide h3 { font-size: 1.1rem; margin: 1.4rem 0 .5rem; }
+  .keys { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; font-size: .95rem; line-height: 1.6; color: var(--muted); }
+
   /* ---------- Footer, toast ---------- */
   .site-footer { border-top: 1px solid var(--line); padding: 2rem 0; font-size: .9rem; color: var(--muted); }
   .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
@@ -475,10 +530,11 @@
           <a class="btn btn-primary" href="#nhan-bai">Nhận bài mỗi thứ Bảy</a>
           <a class="btn btn-ghost" href="#bai-viet">Đọc bài mới</a>
         </div>
+        <p class="hero-help">Lần đầu ghé How? <button class="link-btn" type="button" data-open-guide aria-haspopup="dialog" aria-controls="guide">Xem hướng dẫn sử dụng</button></p>
         <p class="hero-sign">Thử viết một câu <span class="below">bên dưới</span><span class="side">bên cạnh</span>, cô chấm cho.</p>
       </div>
 
-      <div class="page page-right exercise">
+      <div class="page page-right exercise" id="bai-tap">
         <h2 id="ex-title">Bài tập: viết một câu tiếng Anh</h2>
         <p class="exercise-hint">Viết sai cũng được. Bút đỏ sẽ chỉ chỗ sai và lý do.</p>
         <label class="sr-only" for="sentence">Câu tiếng Anh của bạn</label>
@@ -510,6 +566,15 @@
       <div class="section-head">
         <h2 id="posts-title">Bài viết</h2>
         <p>Mỗi bài là một cách dùng AI đã thử thật, kèm câu lệnh và lỗi hay gặp. Lọc theo kỹ năng bạn đang cần.</p>
+      </div>
+
+      <div class="howto-box">
+        <p class="howto-label" id="howto-posts">Cách dùng</p>
+        <ol class="howto" aria-labelledby="howto-posts">
+          <li>Chọn <b>Kỹ năng</b> và <b>Trình độ</b> bạn đang cần. Danh sách đổi theo ngay.</li>
+          <li>Hoặc gõ từ khoá vào ô <b>Tìm bài</b>, gõ không dấu cũng được.</li>
+          <li>Bấm vào tên bài để đọc tóm tắt, bấm lần nữa để thu gọn.</li>
+        </ol>
       </div>
 
       <div class="filters">
@@ -553,6 +618,15 @@
         <h2 id="prompts-title">Câu lệnh mẫu để dán vào AI</h2>
         <p>Viết bằng tiếng Anh để AI trả lời bằng tiếng Anh. Phần chữ đỏ là chỗ bạn thay bằng nội dung của mình.</p>
       </div>
+      <div class="howto-box">
+        <p class="howto-label" id="howto-prompts">Cách dùng</p>
+        <ol class="howto" aria-labelledby="howto-prompts">
+          <li>Chọn việc bạn muốn luyện: nói, sửa bài viết hay học từ vựng.</li>
+          <li>Bấm <b>Sao chép câu lệnh</b>, rồi dán vào trợ lý AI bạn hay dùng.</li>
+          <li>Thay phần <b>chữ đỏ</b> bằng nội dung của bạn trước khi gửi.</li>
+        </ol>
+      </div>
+
       <div class="tablist" role="tablist" aria-label="Mục tiêu luyện tập">
         <button type="button" class="tab" role="tab" id="tab-speak" aria-controls="panel-speak" aria-selected="true">Luyện nói</button>
         <button type="button" class="tab" role="tab" id="tab-write" aria-controls="panel-write" aria-selected="false" tabindex="-1">Sửa bài viết</button>
@@ -627,6 +701,14 @@
           <h2 id="vocab-title">Sáu từ của tuần</h2>
           <p>Toàn là từ hay xuất hiện khi bạn học cùng AI. Lật thẻ để xem nghĩa, rồi tự đánh giá: thuộc rồi hay cần ôn lại.</p>
         </div>
+        <div class="howto-box">
+          <p class="howto-label" id="howto-vocab">Cách dùng</p>
+          <ol class="howto" aria-labelledby="howto-vocab">
+            <li>Đọc từ và tự đoán nghĩa, rồi bấm vào thẻ để lật xem đáp án.</li>
+            <li>Nhớ rồi thì bấm <b>Đã thuộc</b>. Chưa chắc thì bấm <b>Ôn lại sau</b>, từ đó sẽ quay lại ở cuối lượt.</li>
+            <li>Học tới khi thuộc đủ sáu từ.</li>
+          </ol>
+        </div>
         <p class="progress-text" id="progress-text" aria-live="polite"></p>
         <ul class="dots" id="dots" aria-hidden="true"></ul>
         <div class="vocab-actions" id="vocab-actions">
@@ -687,6 +769,31 @@
   </div>
 </footer>
 
+<dialog class="guide" id="guide" aria-labelledby="guide-title">
+  <div class="guide-inner">
+    <div class="guide-head">
+      <h2 id="guide-title">Hướng dẫn sử dụng</h2>
+      <button class="guide-close" type="button" id="guide-close" aria-label="Đóng hướng dẫn">×</button>
+    </div>
+    <p class="guide-intro">Trang có bốn phần bạn có thể tự thử. Mọi thứ chạy ngay trên trình duyệt, câu bạn viết không được gửi đi đâu. Bấm vào một phần để tới thẳng chỗ đó.</p>
+    <ul class="guide-list">
+      <li><a href="#bai-tap"><span class="g-num" aria-hidden="true">1.</span><b>Chấm câu tiếng Anh</b><span>Viết một câu hoặc chọn câu có sẵn, rồi bấm “Chấm bài” để xem chỗ sai và lý do.</span></a></li>
+      <li><a href="#bai-viet"><span class="g-num" aria-hidden="true">2.</span><b>Bài viết</b><span>Lọc theo kỹ năng, trình độ hoặc từ khoá, rồi bấm vào tên bài để đọc tóm tắt.</span></a></li>
+      <li><a href="#cau-lenh"><span class="g-num" aria-hidden="true">3.</span><b>Câu lệnh mẫu</b><span>Chọn mục tiêu, sao chép câu lệnh và dán vào trợ lý AI của bạn.</span></a></li>
+      <li><a href="#tu-vung"><span class="g-num" aria-hidden="true">4.</span><b>Thẻ từ vựng</b><span>Lật thẻ để xem nghĩa, rồi đánh dấu từ đã thuộc hoặc cần ôn lại.</span></a></li>
+    </ul>
+    <h3>Mẹo nhỏ</h3>
+    <ul class="keys">
+      <li>Nút mặt trăng / mặt trời trên thanh đầu trang đổi giao diện tối hoặc sáng.</li>
+      <li><kbd>Enter</kbd> chấm bài ngay khi đang viết câu.</li>
+      <li><kbd>Enter</kbd> hoặc <kbd>Space</kbd> lật thẻ từ vựng đang chọn.</li>
+      <li><span class="key-pair"><kbd>←</kbd> <kbd>→</kbd></span> chuyển mục câu lệnh mẫu.</li>
+      <li><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd> di chuyển giữa các nút và ô nhập.</li>
+      <li><kbd>Esc</kbd> đóng bảng này hoặc menu trên điện thoại.</li>
+    </ul>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -737,6 +844,33 @@
     if (menuOpen() && !e.target.closest('.site-header')) setMenu(false);
   });
   matchMedia('(min-width: 860px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
+
+  /* ---------- Bảng hướng dẫn sử dụng ---------- */
+  const guide = $('#guide');
+  let guideOpener = null;
+  $$('[data-open-guide]').forEach(b => b.addEventListener('click', () => {
+    guideOpener = b;
+    guide.showModal();
+  }));
+  $('#guide-close').addEventListener('click', () => guide.close());
+  // Bấm ra vùng tối bên ngoài để đóng
+  guide.addEventListener('click', e => { if (e.target === guide) guide.close(); });
+  guide.addEventListener('close', () => {
+    if (guideOpener && !guide.dataset.jump) guideOpener.focus();
+    delete guide.dataset.jump;
+  });
+  // Bấm vào một phần: đóng bảng, cuộn tới đó và đưa tiêu điểm vào tiêu đề
+  $$('.guide-list a', guide).forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = $(a.getAttribute('href'));
+    guide.dataset.jump = '1';
+    guide.close();
+    const heading = $('h2', target);
+    heading.tabIndex = -1;
+    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+    heading.focus({ preventScroll: true });
+    history.replaceState(null, '', a.getAttribute('href'));
+  }));
 
   /* ---------- Đồng hồ và lịch trên header ---------- */
   const timeEl = $('#clock-time');
