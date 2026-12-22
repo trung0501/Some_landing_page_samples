@@ -9,8 +9,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  // Áp dụng giao diện đã lưu trước khi vẽ trang để không bị nháy màu
+  (() => {
+    let t = null;
+    try { t = localStorage.getItem('eden-theme'); } catch {}
+    document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+  })();
+</script>
 <style>
   :root {
+    color-scheme: light;
     --paper: #f5efe3;
     --paper-2: #ece3d2;
     --card: #fffaf0;
@@ -23,6 +32,11 @@
     --night: #1f1b16;
     --success: #2f6b3a;
     --danger: #a3261b;
+    --edge: var(--ink);      /* viền đậm quanh khung */
+    --field: #fff;           /* nền ô nhập, chip */
+    --field-line: #a89c87;
+    --dots: rgba(31, 27, 22, .12);
+    --note-ink: #1f1b16;     /* chữ trên giấy note và ô lịch có màu, giữ nguyên ở cả hai giao diện */
 
     /* Màu loại bài trong lịch nội dung */
     --t-edu: #f2c14e;
@@ -40,8 +54,27 @@
     --gap: clamp(1rem, 2.5vw, 1.6rem);
     --section: clamp(3.5rem, 9vw, 6.5rem);
     --max: 1180px;
-    --shadow: 0 2px 0 var(--ink);
+    --shadow: 0 2px 0 var(--edge);
     --shadow-soft: 0 18px 40px -24px rgba(31, 27, 22, .45);
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #17130e;
+    --paper-2: #30281f;
+    --card: #211c15;
+    --ink: #f3ebdc;
+    --muted: #b8ac98;
+    --line: #3a3328;
+    --coral: #ec6a47;
+    --coral-ink: #f4a38c;
+    --night: #0e0b08;
+    --success: #3a7d48;
+    --danger: #c4392b;
+    --edge: #5c5140;
+    --field: #2a241b;
+    --field-line: #837764;
+    --dots: rgba(243, 235, 220, .1);
+    --shadow-soft: 0 18px 40px -24px rgba(0, 0, 0, .8);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -111,6 +144,15 @@
     font-family: var(--font-mono); font-size: .82rem; white-space: nowrap; font-variant-numeric: tabular-nums;
   }
   .clock-chip svg { width: 16px; height: 16px; flex: none; color: var(--coral-ink); }
+  .theme-toggle {
+    flex: none; display: grid; place-items: center; width: var(--ctl-h); height: var(--ctl-h); padding: 0;
+    border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--ink); cursor: pointer; transition: border-color .2s;
+  }
+  .theme-toggle:hover { border-color: var(--ink); }
+  .theme-toggle svg { width: 18px; height: 18px; transition: transform .4s ease; }
+  .theme-toggle:active svg { transform: rotate(-30deg); }
+  .theme-toggle .i-sun, [data-theme="dark"] .theme-toggle .i-moon { display: none; }
+  [data-theme="dark"] .theme-toggle .i-sun { display: block; }
   .menu-btn {
     order: 10; flex: none; display: grid; place-items: center; width: var(--ctl-h); height: var(--ctl-h); padding: 0;
     border: 1px solid var(--line); border-radius: 50%; background: var(--card); cursor: pointer;
@@ -140,15 +182,18 @@
     /* vạch ngăn giữa menu và cụm đồng hồ */
     .clock { margin-left: .4rem; padding-left: 1.2rem; border-left: 1px solid var(--line); }
   }
+  /* Vừa đủ chỗ cho menu đầy đủ: thu khoảng cách để header không tràn lề */
+  @media (min-width: 1024px) and (max-width: 1099px) { .nav { gap: 1.05rem; } .clock { margin-left: 0; padding-left: .8rem; } }
   /* Chỉ hiện ngày khi đủ chỗ để header không xuống dòng */
-  @media (max-width: 679px), (min-width: 1024px) and (max-width: 1279px) { .clock-date { display: none; } }
+  @media (max-width: 719px), (min-width: 1024px) and (max-width: 1279px) { .clock-date { display: none; } }
   /* Điện thoại: nút "Dùng thử" đã có trong hero, nhường chỗ cho đồng hồ */
   @media (max-width: 479px) {
     .header-cta { display: none; }
     .header-row { --ctl-h: 40px; gap: .6rem; }
     .clock-chip { padding: 0 .7rem; gap: .35rem; font-size: .8rem; }
   }
-  @media (max-width: 299px) { .clock { display: none; } }
+  @media (max-width: 339px) { .clock-chip svg { display: none; } }
+  @media (max-width: 299px) { .clock { display: none; } .theme-toggle { margin-left: auto; } }
 
   /* ---------- Hero ---------- */
   .hero { padding: clamp(2.5rem, 8vw, 5.5rem) 0 var(--section); border-bottom: 1px solid var(--line); }
@@ -168,22 +213,22 @@
 
   /* Bảng ghim giấy note */
   .board {
-    position: relative; min-height: 360px; border-radius: var(--radius); border: 2px solid var(--ink);
-    background: var(--paper-2) radial-gradient(rgba(31,27,22,.12) 1px, transparent 1.3px) 0 0 / 18px 18px;
+    position: relative; min-height: 360px; border-radius: var(--radius); border: 2px solid var(--edge);
+    background: var(--paper-2) radial-gradient(var(--dots) 1px, transparent 1.3px) 0 0 / 18px 18px;
     padding: 1.2rem; display: grid; gap: .9rem; grid-template-columns: 1fr 1fr; align-content: center;
   }
   .note {
     position: relative; padding: 1rem .95rem 1.05rem; border-radius: 4px; box-shadow: 0 10px 18px -10px rgba(31,27,22,.5);
-    font-size: .9rem; line-height: 1.45; color: var(--ink);
+    font-size: .9rem; line-height: 1.45; color: var(--note-ink);
   }
   .note::before { /* đinh ghim */
     content: ""; position: absolute; top: -7px; left: 50%; width: 14px; height: 14px; margin-left: -7px;
-    border-radius: 50%; background: var(--ink); box-shadow: inset -3px -3px 0 rgba(255,255,255,.25);
+    border-radius: 50%; background: var(--note-ink); box-shadow: inset -3px -3px 0 rgba(255,255,255,.25);
   }
   .note small { display: block; font-family: var(--font-mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; margin-bottom: .35rem; color: #4a4237; }
   .note strong { font-family: var(--font-display); font-size: 1.15rem; line-height: 1.2; display: block; }
   .note-1 { background: var(--t-edu); transform: rotate(-3deg); }
-  .note-2 { background: var(--card); transform: rotate(2deg); margin-top: 1.5rem; }
+  .note-2 { background: #fffaf0; transform: rotate(2deg); margin-top: 1.5rem; }
   .note-3 { background: var(--t-behind); transform: rotate(1.5deg); }
   .note-4 { background: var(--t-talk); transform: rotate(-2deg); margin-top: -.5rem; }
   .note-wide { grid-column: 1 / -1; background: var(--t-sell); transform: rotate(-1deg); }
@@ -216,20 +261,21 @@
   }
   .howto-label { font-family: var(--font-mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 1.4rem 0 0; }
   .howto-label + .howto { margin-top: .5rem; }
-  kbd { font-family: var(--font-mono); font-size: .8em; padding: .05em .4em; border: 1px solid #a89c87; border-bottom-width: 2px; border-radius: 4px; background: #fff; white-space: nowrap; }
+  kbd { font-family: var(--font-mono); font-size: .8em; padding: .05em .4em; border: 1px solid var(--field-line); border-bottom-width: 2px; border-radius: 4px; background: var(--field); white-space: nowrap; }
 
   .tool { display: grid; gap: var(--gap); }
   @media (min-width: 900px) { .tool { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } }
-  .panel { background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius); padding: clamp(1.1rem, 3vw, 1.6rem); box-shadow: var(--shadow); }
+  .panel { background: var(--card); border: 2px solid var(--edge); border-radius: var(--radius); padding: clamp(1.1rem, 3vw, 1.6rem); box-shadow: var(--shadow); }
   .panel-dark { background: var(--night); color: #f5efe3; border-color: var(--night); }
+  [data-theme="dark"] .panel-dark { border-color: var(--edge); }
 
   .field { display: grid; gap: .35rem; margin-bottom: 1rem; }
   .field:last-child { margin-bottom: 0; }
   .field label, .field .label, legend { font-weight: 600; font-size: .9rem; }
   .hint { font-size: .8rem; color: var(--muted); }
   input[type="text"], input[type="email"], select, textarea {
-    width: 100%; min-height: 44px; padding: .55rem .75rem; border: 1.5px solid #a89c87; border-radius: var(--radius-sm);
-    background: #fff; transition: border-color .2s;
+    width: 100%; min-height: 44px; padding: .55rem .75rem; border: 1.5px solid var(--field-line); border-radius: var(--radius-sm);
+    background: var(--field); transition: border-color .2s;
   }
   textarea { resize: vertical; min-height: 140px; line-height: 1.5; }
   input:hover, select:hover, textarea:hover { border-color: var(--ink); }
@@ -244,7 +290,7 @@
   .chip input { position: absolute; opacity: 0; pointer-events: none; }
   .chip span {
     display: inline-flex; align-items: center; gap: .35rem; min-height: 38px; padding: 0 .85rem; border-radius: 999px;
-    border: 1.5px solid #a89c87; background: #fff; cursor: pointer; font-size: .88rem; transition: background-color .2s, border-color .2s;
+    border: 1.5px solid var(--field-line); background: var(--field); cursor: pointer; font-size: .88rem; transition: background-color .2s, border-color .2s;
   }
   .chip span:hover { border-color: var(--ink); }
   .chip input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
@@ -289,7 +335,7 @@
   .ico.bad { background: var(--danger); }
 
   .phone {
-    width: min(100%, 380px); margin-inline: auto; border: 2px solid var(--ink); border-radius: 28px; padding: 14px 10px 18px;
+    width: min(100%, 380px); margin-inline: auto; border: 2px solid var(--edge); border-radius: 28px; padding: 14px 10px 18px;
     background: var(--night); box-shadow: var(--shadow-soft);
   }
   .phone-screen { background: #fff; border-radius: 18px; overflow: hidden; color: #1f1b16; }
@@ -336,13 +382,13 @@
   .day {
     display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: .9rem; min-height: 112px;
     padding: .7rem .75rem; text-align: left; cursor: pointer; border-radius: var(--radius-sm);
-    border: 2px dashed #a89c87; background: transparent; transition: background-color .2s, border-color .2s, transform .15s;
+    border: 2px dashed var(--field-line); background: transparent; transition: background-color .2s, border-color .2s, transform .15s;
   }
   .day:hover { border-color: var(--ink); }
   .day:active { transform: scale(.98); }
   .day .d-name { font-family: var(--font-mono); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .day .d-type { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; line-height: 1.15; }
-  .day[data-type] { border-style: solid; border-color: var(--ink); }
+  .day[data-type] { border-style: solid; border-color: var(--ink); color: var(--note-ink); }
   .day[data-type] .d-name { color: #3e372e; }
   .day:not([data-type]) .d-type { color: var(--muted); font-family: var(--font-body); font-weight: 400; font-size: .85rem; }
   [data-type="edu"] { background: var(--t-edu); }
@@ -351,7 +397,7 @@
   [data-type="talk"] { background: var(--t-talk); }
   .cal-grid { display: grid; gap: var(--gap); margin-top: var(--gap); }
   @media (min-width: 900px) { .cal-grid { grid-template-columns: 1.3fr 1fr; } }
-  .mix { display: flex; height: 22px; border-radius: 6px; overflow: hidden; border: 2px solid var(--ink); background: var(--paper-2); margin: .5rem 0 .9rem; }
+  .mix { display: flex; height: 22px; border-radius: 6px; overflow: hidden; border: 2px solid var(--edge); background: var(--paper-2); margin: .5rem 0 .9rem; }
   .mix i { display: block; height: 100%; transition: width .3s ease-out; }
   .legend { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; font-size: .88rem; }
   .legend li { display: flex; align-items: center; gap: .5rem; }
@@ -370,7 +416,7 @@
   .quote figcaption b { color: var(--ink); }
 
   .faq { display: grid; gap: .6rem; max-width: 820px; }
-  .faq-item { border: 1.5px solid var(--ink); border-radius: var(--radius-sm); background: var(--card); }
+  .faq-item { border: 1.5px solid var(--edge); border-radius: var(--radius-sm); background: var(--card); }
   .faq-item h3 { font-family: var(--font-body); font-size: 1rem; font-weight: 600; }
   .faq-btn {
     width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.1rem;
@@ -404,7 +450,7 @@
   .hero-help { margin: 1rem 0 0; font-size: .92rem; color: var(--muted); }
   .link-btn { border: 0; background: none; padding: .3rem 0; color: var(--coral-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .guide {
-    width: min(100% - 2rem, 600px); max-height: min(88vh, 760px); padding: 0; border: 2px solid var(--ink); border-radius: var(--radius);
+    width: min(100% - 2rem, 600px); max-height: min(88vh, 760px); padding: 0; border: 2px solid var(--edge); border-radius: var(--radius);
     background: var(--paper); color: var(--ink); box-shadow: 0 30px 80px -30px rgba(31,27,22,.6);
   }
   .guide[open] { animation: guide-in .2s ease-out; }
@@ -469,6 +515,10 @@
         <time id="clock-date">--</time>
       </span>
     </div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Chuyển sang giao diện tối" title="Chuyển sang giao diện tối">
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
     <a class="btn btn-primary header-cta" href="#dang-ky">Dùng thử</a>
   </div>
 </header>
@@ -864,8 +914,9 @@ Bình giữ nhiệt Gió có lớp chân không kép và nắp khoá chống tr�
       <li><a href="#cau-lenh"><span class="g-num" aria-hidden="true">03</span><b>Bộ dựng câu lệnh</b><span>Kéo thanh trượt giọng văn, độ dài, mức bán hàng rồi sao chép câu lệnh.</span></a></li>
       <li><a href="#lich"><span class="g-num" aria-hidden="true">04</span><b>Lịch nội dung tuần</b><span>Chọn loại bài, bấm vào ngày, xem tỉ lệ và lời khuyên.</span></a></li>
     </ul>
-    <h3>Dùng bằng bàn phím</h3>
+    <h3>Mẹo nhỏ</h3>
     <ul class="keys">
+      <li>Nút mặt trăng / mặt trời trên thanh đầu trang đổi giao diện tối hoặc sáng.</li>
       <li><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd> di chuyển giữa các ô và nút.</li>
       <li><kbd>Enter</kbd> hoặc <kbd>Space</kbd> bấm nút đang chọn.</li>
       <li><kbd>←</kbd> <kbd>→</kbd> đổi công thức, loại bài, hoặc kéo thanh trượt.</li>
@@ -910,6 +961,24 @@ Bình giữ nhiệt Gió có lớp chân không kép và nắp khoá chống tr�
     }
     toast('Đã sao chép');
   };
+
+  /* ---------- Giao diện sáng / tối ---------- */
+  const root = document.documentElement;
+  const themeBtn = $('#theme-toggle');
+  const themeMeta = $('meta[name="theme-color"]');
+  const applyTheme = theme => {
+    root.dataset.theme = theme;
+    const label = theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
+    themeBtn.setAttribute('aria-label', label);
+    themeBtn.title = label;
+    themeMeta?.setAttribute('content', theme === 'dark' ? '#17130e' : '#f5efe3');
+  };
+  applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
+  themeBtn.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('eden-theme', next); } catch { /* chế độ riêng tư: bỏ qua */ }
+  });
 
   /* ---------- Menu trên điện thoại ---------- */
   const menuBtn = $('#menu-btn');
