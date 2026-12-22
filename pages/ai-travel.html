@@ -257,18 +257,28 @@
 
   /* ---------- Lịch trình ---------- */
   .stops { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-  .stop { display: grid; grid-template-columns: 1fr auto; gap: .5rem .8rem; align-items: center; padding: .7rem .8rem; background: var(--paper); border-left: 5px solid var(--brick); }
-  .stop b { font-size: 1.15rem; }
+  .stop { display: grid; gap: .6rem; padding: .8rem; background: var(--paper); border-left: 5px solid var(--brick); }
+  .stop.blank { border-left-color: var(--field-line); }
+  .stop-row { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; justify-content: space-between; }
   .stepper { display: inline-flex; align-items: center; gap: .3rem; }
   .stepper output { min-width: 4.6em; text-align: center; font-variant-numeric: tabular-nums; }
   .mini { display: inline-grid; place-items: center; min-width: 38px; height: 38px; padding: 0 .5rem; border: 1.5px solid var(--field-line); border-radius: 6px; background: var(--card); font-weight: 700; line-height: 1; cursor: pointer; }
   .mini:hover:not(:disabled) { border-color: var(--ink); }
   .mini:disabled { opacity: .4; cursor: not-allowed; }
-  .stop-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .35rem; }
+  .stop-tools { display: flex; flex-wrap: wrap; gap: .35rem; }
   .stop-tools .mini { font-size: 1rem; font-weight: 500; }
-  .add-row { display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: end; }
+  .add-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .add-row .btn:disabled { opacity: .45; cursor: not-allowed; pointer-events: none; }
   .empty { padding: 1.2rem; border: 2px dashed var(--field-line); color: var(--muted); }
   .itinerary { background: var(--paper); border: 2px solid var(--ink); }
+  .check { display: flex; align-items: center; gap: .6rem; min-height: 42px; cursor: pointer; }
+  .check input { width: 22px; height: 22px; margin: 0; accent-color: var(--sea); }
+  .path { padding: 1rem clamp(.9rem, 3vw, 1.4rem); border-bottom: 2px dashed var(--ink); }
+  .path b { display: block; font-size: 1.25rem; line-height: 1.4; }
+  .costs { margin: 0; padding: 1rem clamp(.9rem, 3vw, 1.4rem); display: grid; gap: .5rem; border-bottom: 2px dashed var(--ink); }
+  .costs div { display: flex; justify-content: space-between; gap: 1rem; }
+  .costs dt span { display: block; color: var(--muted); font-size: 1rem; }
+  .costs dd { margin: 0; font-weight: 700; white-space: nowrap; }
   .totals { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border-bottom: 2px dashed var(--ink); }
   .totals div { padding: .9rem clamp(.9rem, 3vw, 1.4rem); }
   .totals dt { color: var(--muted); font-size: 1rem; }
@@ -463,24 +473,25 @@
     <div class="wrap">
       <div class="section-head">
         <h2 id="trip-title">Xếp chuyến đi thành từng ngày</h2>
-        <p>Ghép tối đa năm điểm dừng, Jin trải ra lịch sáng, chiều, tối kèm quãng đường và chi phí ước tính.</p>
+        <p>Chọn nơi xuất phát và tối đa năm nơi đến, Jin trải ra lịch sáng, chiều, tối kèm quãng đường và chi phí ước tính.</p>
       </div>
       <ol class="howto" aria-label="Cách xếp lịch trình">
-        <li>Thêm <b>điểm dừng</b>, rồi bấm − và + để chọn số ngày ở mỗi nơi.</li>
-        <li>Đổi thứ tự bằng <b>Lên</b> và <b>Xuống</b>, hoặc để Jin xếp từ Bắc vào Nam.</li>
+        <li>Chọn <b>nơi xuất phát</b>, thường là nơi bạn ở, và cho biết chuyến đi có quay về đó không.</li>
+        <li>Chọn từng <b>nơi đến</b>, bấm − và + để đổi số ngày, <b>Lên</b> và <b>Xuống</b> để đổi thứ tự.</li>
         <li>Chọn nhịp đi, mức chi và số người. Ưng rồi thì bấm <b>Sao chép lịch trình</b>.</li>
       </ol>
       <div class="two-col">
         <div class="form">
           <div>
-            <ul class="stops" id="stops" aria-label="Các điểm dừng"></ul>
-            <p class="empty" id="stops-empty" hidden>Chưa có điểm dừng nào. Chọn một nơi bên dưới để bắt đầu.</p>
+            <div class="field"><label for="origin">Bạn xuất phát từ đâu?</label><select id="origin"></select></div>
+            <label class="check"><input type="checkbox" id="round" checked><span>Quay về nơi xuất phát</span></label>
           </div>
+          <ol class="stops" id="stops" aria-label="Các nơi đến"></ol>
           <div class="add-row">
-            <div class="field"><label for="add-place">Thêm điểm dừng</label><select id="add-place"></select></div>
-            <button class="btn" type="button" id="add-stop">Thêm</button>
+            <button class="btn" type="button" id="add-stop">Thêm nơi đến</button>
+            <button class="btn btn-line" type="button" id="sort-stops">Xếp từ Bắc vào Nam</button>
           </div>
-          <button class="btn btn-line btn-sm" type="button" id="sort-stops" style="justify-self:start">Xếp từ Bắc vào Nam</button>
+          <p class="hint" id="stops-hint"></p>
           <fieldset><legend>Nhịp đi</legend><div class="chips">
             <label class="chip"><input type="radio" name="pace" value="slow"><span>Thong thả</span></label>
             <label class="chip"><input type="radio" name="pace" value="full" checked><span>Đủ đầy</span></label>
@@ -599,7 +610,7 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
     <div class="wrap">
       <div class="section-head"><h2 id="faq-title">Hỏi trước khi lên đường</h2></div>
       <div class="faq">
-        <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-1">Chi phí trong lịch trình có chính xác không?</button></h3><div class="faq-panel" id="faq-1" hidden><p>Đó là mức ước tính minh hoạ, gồm ăn ở, đi lại tại chỗ và chặng giữa các điểm dừng. Giá thật thay đổi theo mùa và thời điểm đặt, nên hãy xem lại trước khi chốt.</p></div></div>
+        <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-1">Chi phí trong lịch trình có chính xác không?</button></h3><div class="faq-panel" id="faq-1" hidden><p>Đó là mức ước tính minh hoạ, gồm ăn ở, đi lại tại chỗ và các chặng di chuyển, kể cả chặng đi và về nếu bạn đã chọn nơi xuất phát. Giá thật thay đổi theo mùa và thời điểm đặt, nên hãy xem lại trước khi chốt.</p></div></div>
         <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-2">Jin có tự thêm chi tiết vào bài viết của tôi không?</button></h3><div class="faq-panel" id="faq-2" hidden><p>Không. Bản nháp chỉ sắp xếp và nối những ghi chú bạn đưa. Chỗ nào thiếu giờ, giá hay địa chỉ, Jin nhắc bạn tự điền thay vì đoán.</p></div></div>
         <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-3">Mùa đẹp trên bản đồ dựa vào đâu?</button></h3><div class="faq-panel" id="faq-3" hidden><p>Dựa trên đặc điểm khí hậu chung của từng vùng. Thời tiết từng năm có thể khác, vì vậy hãy xem dự báo gần ngày đi, nhất là mùa mưa bão ở miền Trung.</p></div></div>
         <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-4">Bản demo này có gửi ghi chú của tôi đi đâu không?</button></h3><div class="faq-panel" id="faq-4" hidden><p>Không. Mọi thứ trên trang là mô phỏng và chạy ngay trong trình duyệt của bạn.</p></div></div>
@@ -643,7 +654,7 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
   <p class="guide-intro">Trang có bốn công cụ bạn có thể tự thử. Mọi kết quả là mô phỏng ngay trên trình duyệt. Bấm vào một phần để tới thẳng chỗ đó.</p>
   <ul class="guide-list">
     <li><a href="#ban-do"><b>Bản đồ điểm đến</b><span>Lọc theo tháng và sở thích, bấm vào điểm để xem chi tiết.</span></a></li>
-    <li><a href="#lich-trinh"><b>Lịch trình</b><span>Ghép điểm dừng, chọn số ngày, xem lịch từng ngày và chi phí ước tính.</span></a></li>
+    <li><a href="#lich-trinh"><b>Lịch trình</b><span>Chọn nơi xuất phát, từng nơi đến và số ngày, xem lịch từng ngày và chi phí ước tính.</span></a></li>
     <li><a href="#viet-bai"><b>Viết bài từ ghi chú</b><span>Biến vài dòng ghi chú thành mở bài blog, caption hoặc bưu thiếp.</span></a></li>
     <li><a href="#thuyet-minh"><b>Lời thuyết minh</b><span>Soạn bài nói theo đoàn khách và tập nói với máy nhắc chữ.</span></a></li>
   </ul>
@@ -851,7 +862,7 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
       showCard(stampBtns[(i + step + stampBtns.length) % stampBtns.length].dataset.id, true);
     });
   });
-  showCard('hoi-an');
+  showCard('ha-long');
 
   /* ---------- Bản đồ ---------- */
   const W = 540, H = 622;
@@ -910,9 +921,14 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
   filterMap();
 
   /* ---------- Lịch trình ---------- */
-  const MAX_STOPS = 5, MAX_DAYS = 3;
-  let stops = [{ id: 'hue', days: 2 }, { id: 'hoi-an', days: 2 }], people = 2;
-  const stopsEl = $('#stops'), addSel = $('#add-place');
+  const MIN_SLOTS = 2, MAX_STOPS = 5, MAX_DAYS = 3;
+  const originSel = $('#origin'), roundBox = $('#round');
+  originSel.innerHTML = '<option value="">Chọn nơi xuất phát</option>' + PLACES.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  // Mỗi ô là một nơi đến; id rỗng nghĩa là chưa chọn
+  let slotKey = 0, people = 2;
+  const newSlot = (id = '', days = 1) => ({ key: ++slotKey, id, days });
+  let slots = [newSlot(), newSlot()];
+  const stopsEl = $('#stops');
   const km = (a, b) => {
     const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
     const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
@@ -922,35 +938,47 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
   const legCost = d => d < 250 ? 300000 : d < 450 ? 550000 : 1700000;
   let itinText = '';
   function renderTrip(focusKey) {
-    stopsEl.innerHTML = stops.map((s, i) => { const n = byId[s.id].name; return `<li class="stop"><b>${n}</b>
-      <div class="stepper" role="group" aria-label="Số ngày ở ${n}"><button class="mini" type="button" data-do="less" data-id="${s.id}" aria-label="Bớt một ngày ở ${n}" ${s.days <= 1 ? 'disabled' : ''}>−</button><output>${s.days} ngày</output><button class="mini" type="button" data-do="more" data-id="${s.id}" aria-label="Thêm một ngày ở ${n}" ${s.days >= MAX_DAYS ? 'disabled' : ''}>+</button></div>
-      <div class="stop-tools"><button class="mini" type="button" data-do="up" data-id="${s.id}" aria-label="Chuyển ${n} lên trước" ${i ? '' : 'disabled'}>Lên</button><button class="mini" type="button" data-do="down" data-id="${s.id}" aria-label="Chuyển ${n} xuống sau" ${i < stops.length - 1 ? '' : 'disabled'}>Xuống</button><button class="mini" type="button" data-do="remove" data-id="${s.id}" aria-label="Bỏ ${n} khỏi lịch trình">Bỏ</button></div></li>`; }).join('');
-    $('#stops-empty').hidden = stops.length > 0;
-    const left = PLACES.filter(p => !stops.some(s => s.id === p.id));
-    const keep = addSel.value;
-    addSel.innerHTML = left.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-    if (left.some(p => p.id === keep)) addSel.value = keep;
-    const full = stops.length >= MAX_STOPS;
-    addSel.disabled = $('#add-stop').disabled = full;
+    const stops = slots.filter(s => s.id);
+    stopsEl.innerHTML = slots.map((s, i) => {
+      const label = `Nơi đến ${i + 1}`, n = s.id ? byId[s.id].name : label;
+      const tool = (act, text, aria, on = true) => `<button class="mini" type="button" data-do="${act}" data-key="${s.key}" aria-label="${aria}" ${on ? '' : 'disabled'}>${text}</button>`;
+      const options = PLACES.map(p => {
+        const used = p.id !== s.id && stops.some(o => o.id === p.id);
+        return `<option value="${p.id}" ${p.id === s.id ? 'selected' : ''} ${used ? 'disabled' : ''}>${p.name}${used ? ' (đã chọn)' : ''}</option>`;
+      }).join('');
+      const days = s.id ? `<div class="stepper" role="group" aria-label="Số ngày ở ${n}">${tool('less', '−', `Bớt một ngày ở ${n}`, s.days > 1)}<output>${s.days} ngày</output>${tool('more', '+', `Thêm một ngày ở ${n}`, s.days < MAX_DAYS)}</div>` : '';
+      const move = s.id ? tool('up', 'Lên', `Chuyển ${n} lên trước`, i > 0) + tool('down', 'Xuống', `Chuyển ${n} xuống sau`, i < slots.length - 1) : '';
+      const row = s.id || slots.length > MIN_SLOTS ? `<div class="stop-row">${days}<div class="stop-tools">${move}${tool('remove', 'Bỏ', `Bỏ ${n} khỏi lịch trình`)}</div></div>` : '';
+      return `<li class="stop${s.id ? '' : ' blank'}"><div class="field"><label for="stop-${s.key}">${label}</label><select id="stop-${s.key}" data-key="${s.key}"><option value="" ${s.id ? 'disabled' : 'selected'}>Chọn nơi đến</option>${options}</select></div>${row}</li>`;
+    }).join('');
+    const full = slots.length >= MAX_STOPS;
+    $('#add-stop').disabled = full;
+    $('#stops-hint').textContent = `Đã chọn ${stops.length} nơi, tối đa ${MAX_STOPS} nơi đến.`;
     $('#sort-stops').disabled = stops.length < 2;
     $('#people').textContent = `${people} người`;
     $('#people-down').disabled = people <= 1; $('#people-up').disabled = people >= 10;
-    $('#route').setAttribute('points', stops.map(s => `${X(byId[s.id].lon).toFixed(1)},${Y(byId[s.id].lat).toFixed(1)}`).join(' '));
+    const origin = byId[originSel.value], back = origin && roundBox.checked;
+    const route = stops.length ? [...(origin ? [origin] : []), ...stops.map(s => byId[s.id]), ...(back ? [origin] : [])] : [];
+    $('#route').setAttribute('points', route.map(p => `${X(p.lon).toFixed(1)},${Y(p.lat).toFixed(1)}`).join(' '));
 
     const box = $('#itinerary');
-    if (!stops.length) { itinText = ''; box.innerHTML = '<p class="empty" style="border:0">Thêm ít nhất một điểm dừng để xem lịch trình.</p>'; }
+    if (!stops.length) { itinText = ''; box.innerHTML = '<div class="empty" style="border:0"><p>Chọn nơi xuất phát và Nơi đến 1 để xem lịch trình từng ngày.</p><button class="btn btn-line btn-sm" type="button" id="sample-trip">Xem thử chuyến từ Hà Nội đi Huế, Hội An</button></div>'; }
     else {
       const slow = radio('pace') === 'slow', perDay = +radio('budget');
       let day = 0, dist = 0, travel = 0, html = '';
-      const lines = [];
+      const lines = [], legs = [];
+      const move = (from, to, verb) => {
+        if (from === to) return; // xuất phát hoặc kết thúc ngay tại nơi chơi
+        const d = km(from, to), c = legCost(d);
+        dist += d; travel += c;
+        legs.push([`${from.name} → ${to.name}`, `khoảng ${fmt(d)} km, ${fmt(c)}đ × ${people} người`, c * people]);
+        html += `<li class="leg">${verb} ${from.name} tới ${to.name}, khoảng ${fmt(d)} km đường chim bay</li>`;
+        lines.push(`${verb} ${from.name} tới ${to.name} (khoảng ${fmt(d)} km đường chim bay)`);
+      };
+      if (origin) move(origin, byId[stops[0].id], 'Xuất phát từ');
       stops.forEach((s, i) => {
         const p = byId[s.id];
-        if (i) {
-          const prev = byId[stops[i - 1].id], d = km(prev, p);
-          dist += d; travel += legCost(d);
-          html += `<li class="leg">Di chuyển ${prev.name} tới ${p.name}, khoảng ${fmt(d)} km đường chim bay</li>`;
-          lines.push(`Di chuyển: ${prev.name} tới ${p.name} (khoảng ${fmt(d)} km đường chim bay)`);
-        }
+        if (i) move(byId[stops[i - 1].id], p, 'Di chuyển từ');
         for (let k = 0; k < s.days; k++) {
           day++;
           const [a, b, c] = p.days[k].split('|');
@@ -959,43 +987,75 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
           lines.push(`Ngày ${day} - ${p.name}`, ...parts.map(([t, v]) => `  ${t}: ${v}`));
         }
       });
+      if (back) move(byId[stops.at(-1).id], origin, 'Quay về, từ');
       const cost = (perDay * day + travel) * people;
-      box.innerHTML = `<dl class="totals"><div><dt>Thời gian</dt><dd>${day} ngày</dd></div><div><dt>Điểm dừng</dt><dd>${stops.length} nơi</dd></div><div><dt>Quãng đường chim bay</dt><dd>${dist ? `${fmt(dist)} km` : 'Một nơi'}</dd></div><div><dt>Ước tính cho ${people} người</dt><dd>${fmt(cost)}đ</dd></div></dl>
-        <ol class="days">${html}</ol><div class="itin-foot"><p class="hint">Chi phí là số minh hoạ, gồm ăn ở, đi lại tại chỗ và chặng giữa các điểm dừng. Chưa tính đường từ nhà bạn.</p><button class="btn btn-sm" type="button" id="copy-trip">Sao chép lịch trình</button></div>`;
-      itinText = [`Lịch trình ${day} ngày: ${stops.map(s => byId[s.id].name).join(', ')}`, `Ước tính cho ${people} người: ${fmt(cost)}đ (minh hoạ)`, '', ...lines].join('\n');
+      const pathText = [
+        ...(origin && origin.id !== stops[0].id ? [origin.name] : []),
+        ...stops.map(s => `${byId[s.id].name} (${s.days} ngày)`),
+        ...(back && origin.id !== stops.at(-1).id ? [origin.name] : []),
+      ].join(' → ');
+      const costs = [['Ăn ở, đi lại tại chỗ', `${day} ngày × ${fmt(perDay)}đ × ${people} người`, perDay * day * people], ...legs];
+      const missing = origin ? '' : 'Chưa có nơi xuất phát, nên chưa tính chặng đi và chặng về.';
+      box.innerHTML = `<div class="path"><b>${pathText}</b>${missing ? `<p>${missing}</p>` : ''}</div>
+        <dl class="totals"><div><dt>Thời gian chơi</dt><dd>${day} ngày</dd></div><div><dt>Nơi đến</dt><dd>${stops.length} nơi</dd></div><div><dt>Quãng đường chim bay</dt><dd>${fmt(dist)} km</dd></div><div><dt>Ước tính cho ${people} người</dt><dd>${fmt(cost)}đ</dd></div></dl>
+        <dl class="costs" aria-label="Chi phí gồm những gì">${costs.map(([name, how, sum]) => `<div><dt>${name}<span>${how}</span></dt><dd>${fmt(sum)}đ</dd></div>`).join('')}</dl>
+        <ol class="days">${html}</ol><div class="itin-foot"><p class="hint">Chi phí là số minh hoạ. Lịch chưa trừ thời gian đi đường, chặng xa thì nên chừa thêm nửa ngày tới một ngày.</p><button class="btn btn-sm" type="button" id="copy-trip">Sao chép lịch trình</button></div>`;
+      itinText = [`Hành trình: ${pathText}`, `Thời gian chơi: ${day} ngày`, `Ước tính cho ${people} người: ${fmt(cost)}đ (minh hoạ)`, ...costs.map(([name, how, sum]) => `  ${name}: ${fmt(sum)}đ (${how})`), ...(missing ? [missing] : []), '', ...lines].join('\n');
     }
-    // Vẽ lại danh sách làm mất focus: trả về đúng nút, hoặc nút còn dùng được của điểm dừng đó
+    // Vẽ lại danh sách làm mất focus: trả về đúng nút, hoặc nút còn dùng được của nơi đến đó
     if (focusKey) {
-      const [act, id] = focusKey.split(':');
-      const btn = $(`[data-do="${act}"][data-id="${id}"]:not(:disabled)`) || $(`[data-id="${id}"]:not(:disabled)`, stopsEl) || (addSel.disabled ? null : addSel);
-      btn?.focus();
+      const [act, key] = focusKey.split(':');
+      ($(`[data-do="${act}"][data-key="${key}"]:not(:disabled)`) || $(`button[data-key="${key}"]:not(:disabled)`) || $(`#stop-${key}`) || $('select', stopsEl)).focus();
     }
   }
+  const focusSlot = s => { renderTrip(); $(`#stop-${s.key}`).focus(); };
   function addStop(id) {
     const name = byId[id].name;
-    if (stops.some(s => s.id === id)) return toast(`${name} đã có trong lịch trình`);
-    if (stops.length >= MAX_STOPS) return toast(`Lịch trình đã đủ ${MAX_STOPS} điểm dừng. Bỏ bớt một nơi trước nhé.`);
-    stops.push({ id, days: 1 });
+    if (slots.some(s => s.id === id)) return toast(`${name} đã có trong lịch trình`);
+    const blank = slots.find(s => !s.id);
+    if (blank) blank.id = id;
+    else if (slots.length < MAX_STOPS) slots.push(newSlot(id));
+    else return toast(`Lịch trình đã đủ ${MAX_STOPS} nơi đến. Bỏ bớt hoặc đổi một nơi nhé.`);
     renderTrip();
     toast(`Đã thêm ${name} vào lịch trình`);
   }
   stopsEl.addEventListener('click', e => {
     const b = e.target.closest('[data-do]');
     if (!b) return;
-    const { do: act, id } = b.dataset, i = stops.findIndex(s => s.id === id);
-    if (act === 'less') stops[i].days--;
-    if (act === 'more') stops[i].days++;
-    if (act === 'up') [stops[i - 1], stops[i]] = [stops[i], stops[i - 1]];
-    if (act === 'down') [stops[i + 1], stops[i]] = [stops[i], stops[i + 1]];
-    if (act === 'remove') stops.splice(i, 1);
-    renderTrip(`${act}:${id}`);
+    const { do: act, key } = b.dataset, i = slots.findIndex(s => s.key === +key);
+    if (act === 'less') slots[i].days--;
+    if (act === 'more') slots[i].days++;
+    if (act === 'up') [slots[i - 1], slots[i]] = [slots[i], slots[i - 1]];
+    if (act === 'down') [slots[i + 1], slots[i]] = [slots[i], slots[i + 1]];
+    if (act === 'remove') { slots.splice(i, 1); if (slots.length < MIN_SLOTS) slots.push(newSlot()); }
+    renderTrip(`${act}:${key}`);
   });
-  $('#add-stop').addEventListener('click', () => addStop(addSel.value));
-  $('#sort-stops').addEventListener('click', () => { stops.sort((a, b) => byId[b.id].lat - byId[a.id].lat); renderTrip(); toast('Đã xếp từ Bắc vào Nam'); });
-  $$('input[name="pace"], input[name="budget"]').forEach(i => i.addEventListener('change', () => renderTrip()));
+  stopsEl.addEventListener('change', e => {
+    const s = slots.find(o => o.key === +e.target.dataset.key);
+    if (!s) return;
+    s.id = e.target.value;
+    focusSlot(s);
+  });
+  $('#add-stop').addEventListener('click', () => {
+    // Còn ô trống thì đưa người dùng tới đó, không tạo thêm
+    const i = slots.findIndex(s => !s.id);
+    if (i >= 0) toast(`Chọn Nơi đến ${i + 1} trước nhé`);
+    else slots.push(newSlot());
+    focusSlot(slots.at(i));
+  });
+  $('#sort-stops').addEventListener('click', () => {
+    const lat = s => s.id ? byId[s.id].lat : -90; // ô trống xuống cuối
+    slots.sort((a, b) => lat(b) - lat(a));
+    renderTrip();
+    toast('Đã xếp từ Bắc vào Nam');
+  });
+  [originSel, roundBox, ...$$('input[name="pace"], input[name="budget"]')].forEach(i => i.addEventListener('change', () => renderTrip()));
   $('#people-down').addEventListener('click', () => { people--; renderTrip(); if (people <= 1) $('#people-up').focus(); });
   $('#people-up').addEventListener('click', () => { people++; renderTrip(); if (people >= 10) $('#people-down').focus(); });
-  $('#itinerary').addEventListener('click', e => { if (e.target.closest('#copy-trip')) copyText(itinText, 'Đã sao chép lịch trình'); });
+  $('#itinerary').addEventListener('click', e => {
+    if (e.target.closest('#copy-trip')) copyText(itinText, 'Đã sao chép lịch trình');
+    if (e.target.closest('#sample-trip')) { originSel.value = 'ha-noi'; slots = [newSlot('hue', 2), newSlot('hoi-an', 2)]; focusSlot(slots[0]); }
+  });
   renderTrip();
 
   /* ---------- Viết bài từ ghi chú ---------- */
