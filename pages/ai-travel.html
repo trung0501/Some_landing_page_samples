@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pandora - Trợ lý AI cho người đi và kể chuyện Việt Nam</title>
+<meta name="description" content="Pandora là trợ lý AI du lịch cho travel blogger, người mê xê dịch và hướng dẫn viên: chọn điểm đến theo tháng, xếp lịch trình, viết bài từ ghi chú và soạn lời thuyết minh.">
+<meta name="theme-color" content="#e3eef3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Alfa+Slab+One&family=Playwrite+VN:wght@100..400&display=swap" rel="stylesheet">
+<script>
+  // Áp dụng giao diện đã lưu trước khi vẽ trang để không bị nháy màu
+  (() => {
+    let t = null;
+    try { t = localStorage.getItem('pandora-theme'); } catch {}
+    document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+  })();
+</script>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #e3eef3;        /* giấy thư hàng không */
+    --paper-2: #d3e3ea;
+    --card: #fbfdfd;
+    --ink: #10303f;
+    --muted: #44606d;
+    --line: #aec5cf;
+    --field-line: #6d8995;
+    --sea: #0a6484;          /* màu nhấn: liên kết, nút */
+    --sea-deep: #084d66;
+    --on-sea: #ffffff;
+    --brick: #ad3324;
+    --sun: #f6b92b;
+    --map-sea: #b9dbe6;
+    --map-land: #fbf3d9;
+    --map-edge: #10303f;
+    --stamp-ink: #10303f;    /* chữ trên bưu thiếp, giữ nguyên ở cả hai giao diện */
+    --stamp-paper: #ffffff;
+    --shadow: 16, 48, 63;
+
+    --font-display: "Alfa Slab One", Rockwell, Georgia, serif;
+    --font-body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+    --font-hand: "Playwrite VN", "Segoe Script", cursive;
+
+    --gutter: clamp(1.1rem, 4vw, 2.5rem);
+    --gap: clamp(1.2rem, 3vw, 2.2rem);
+    --section: clamp(3.8rem, 9vw, 7rem);
+    --max: 1180px;
+    --airmail: repeating-linear-gradient(135deg, #b83a2a 0 14px, #fff 14px 28px, #0a6484 28px 42px, #fff 42px 56px);
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #0d2331;
+    --paper-2: #173648;
+    --card: #14303f;
+    --ink: #e9f2f4;
+    --muted: #abc2cc;
+    --line: #33566a;
+    --field-line: #7596a5;
+    --sea: #74cae6;
+    --sea-deep: #9edbf0;
+    --on-sea: #0a1e2a;
+    --brick: #ff9a87;
+    --map-sea: #0f3a4f;
+    --map-land: #3c5a4e;
+    --map-edge: #a9cbbb;
+    --shadow: 0, 0, 0;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--font-body); font-size: 1.125rem; line-height: 1.55; font-variant-numeric: lining-nums; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, p { margin: 0; }
+  h1, h2 { font-family: var(--font-display); font-weight: 400; line-height: 1.16; text-wrap: balance; }
+  h3 { font-size: 1.3rem; font-weight: 800; line-height: 1.25; }
+  svg { display: block; }
+  a { color: var(--sea); text-underline-offset: 3px; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; border-radius: 4px; }
+  .wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .skip { position: absolute; left: 1rem; top: -5rem; z-index: 60; padding: .6rem 1rem; background: var(--ink); color: var(--paper); }
+  .skip:focus { top: 1rem; }
+
+  /* ---------- Nút ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .4rem 1.35rem;
+    border: 2px solid var(--sea); border-radius: 6px; background: var(--sea); color: var(--on-sea);
+    font-weight: 700; text-decoration: none; cursor: pointer; transition: background-color .2s, border-color .2s;
+  }
+  .btn:hover { background: var(--sea-deep); border-color: var(--sea-deep); }
+  .btn-line { background: transparent; color: var(--sea); }
+  .btn-line:hover { background: var(--paper-2); border-color: var(--sea); }
+  .btn-sm { min-height: 42px; padding: .25rem 1rem; font-size: 1.02rem; }
+
+  /* ---------- Header ---------- */
+  .topbar { display: block; padding: .5rem 1rem; text-align: center; font-size: 1rem; background: #10303f; color: #fff; text-decoration: none; }
+  .topbar:hover { text-decoration: underline; }
+  .topbar:focus-visible { outline-color: var(--sun); outline-offset: -4px; }
+  .site-header { position: sticky; top: 0; z-index: 30; background: var(--paper); }
+  .site-header::after { content: ""; display: block; height: 6px; background: var(--airmail); }
+  .header-row { --ctl-h: 42px; display: flex; align-items: center; gap: .8rem; min-height: 4.1rem; }
+  .logo { flex: none; font-family: var(--font-display); font-size: 1.55rem; color: var(--ink); text-decoration: none; }
+  .nav { display: none; gap: 1.5rem; margin-left: auto; }
+  .nav a { color: var(--ink); text-decoration: none; font-weight: 500; white-space: nowrap; }
+  .nav a:hover { color: var(--sea); text-decoration: underline; }
+  .clock { display: flex; gap: .5rem; margin-left: auto; }
+  .clock-chip {
+    display: inline-flex; align-items: center; gap: .4rem; height: var(--ctl-h); padding: 0 .8rem;
+    border: 1px solid var(--line); border-radius: 6px; background: var(--card); font-size: 1.02rem; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums;
+  }
+  .clock-chip svg { width: 16px; height: 16px; color: var(--sea); }
+  .icon-btn {
+    flex: none; display: grid; place-items: center; width: var(--ctl-h); height: var(--ctl-h); padding: 0;
+    border: 1px solid var(--line); border-radius: 6px; background: var(--card); cursor: pointer; transition: border-color .2s;
+  }
+  .icon-btn:hover { border-color: var(--ink); }
+  .icon-btn svg { width: 19px; height: 19px; }
+  .i-sun, [data-theme="dark"] .i-moon { display: none; }
+  [data-theme="dark"] .i-sun { display: block; }
+  .header-cta { flex: none; min-height: var(--ctl-h); padding: 0 1.1rem; white-space: nowrap; }
+  .menu-btn { order: 10; }
+  .menu-btn span, .menu-btn span::before, .menu-btn span::after { display: block; width: 17px; height: 2px; background: var(--ink); transition: transform .25s, background-color .25s; }
+  .menu-btn span { position: relative; }
+  .menu-btn span::before, .menu-btn span::after { content: ""; position: absolute; left: 0; }
+  .menu-btn span::before { top: -6px; }
+  .menu-btn span::after { top: 6px; }
+  .menu-btn[aria-expanded="true"] span { background: transparent; }
+  .menu-btn[aria-expanded="true"] span::before { transform: translateY(6px) rotate(45deg); }
+  .menu-btn[aria-expanded="true"] span::after { transform: translateY(-6px) rotate(-45deg); }
+  @media (max-width: 1023px) {
+    .nav.open { display: flex; flex-direction: column; gap: 0; position: absolute; top: 100%; left: 0; right: 0; padding: .3rem var(--gutter) 1rem; background: var(--paper); border-bottom: 2px solid var(--ink); }
+    .nav.open a { padding: .8rem 0; border-bottom: 1px solid var(--line); }
+  }
+  @media (min-width: 1024px) { .menu-btn { display: none; } .nav { display: flex; } .clock { margin-left: .6rem; } }
+  @media (max-width: 719px), (min-width: 1024px) and (max-width: 1199px) { .clock-date { display: none; } }
+  @media (max-width: 519px) { .header-cta { display: none; } .header-row { --ctl-h: 40px; gap: .5rem; } .logo { font-size: 1.25rem; } .clock-chip { padding: 0 .6rem; font-size: .95rem; } }
+  @media (max-width: 359px) { .clock-chip svg { display: none; } }
+
+  /* ---------- Hero: bưu thiếp đổi cảnh theo tem ---------- */
+  .hero { padding: clamp(2.2rem, 5vw, 4rem) 0 var(--section); overflow: hidden; }
+  .hero-grid { display: grid; gap: clamp(2rem, 5vw, 3.5rem); align-items: center; }
+  .hero h1 { font-size: clamp(2.35rem, 8.5vw, 3.9rem); }
+  .hero-lede { margin-top: 1.2rem; font-size: clamp(1.15rem, 2.2vw, 1.3rem); color: var(--muted); max-width: 34rem; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.7rem; }
+  .hero-help { margin-top: 1.1rem; color: var(--muted); }
+  .link-btn { min-height: 32px; padding: 0; border: 0; background: none; color: var(--sea); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .postcard {
+    position: relative; container-type: inline-size; padding: 3%; background: var(--stamp-paper); transform: rotate(1.6deg);
+    box-shadow: 0 2px 4px rgba(var(--shadow), .2), 0 26px 50px -22px rgba(var(--shadow), .6);
+  }
+  .postcard-art { position: relative; overflow: hidden; aspect-ratio: 3 / 2; }
+  #card-art svg { width: 100%; height: 100%; }
+  .greet { position: absolute; left: 5%; right: 4%; bottom: 5%; color: #fff; }
+  .greet-hi { display: block; font-family: var(--font-hand); font-size: 4.2cqw; line-height: 1.9; text-shadow: 0 1px 4px rgba(16, 48, 63, .9), 0 0 2px rgba(16, 48, 63, .9); }
+  .greet-name {
+    display: block; font-family: var(--font-display); font-size: min(15cqw, calc(126cqw / var(--len, 8))); line-height: 1.2; white-space: nowrap;
+    text-shadow: .03em .03em 0 #10303f, .06em .06em 0 #10303f, -.015em -.015em 0 #10303f;
+  }
+  .postmark { position: absolute; right: 1.5%; top: 2%; width: 27%; color: #fff; opacity: .92; transform: rotate(-14deg); }
+  .postcard.stamped .postmark { animation: stamp .35s ease-out; }
+  @keyframes stamp { from { opacity: 0; transform: rotate(-14deg) scale(1.5); } to { opacity: .92; transform: rotate(-14deg) scale(1); } }
+  .postcard-note { margin-top: 1.5rem; text-align: center; color: var(--muted); min-height: 3.2em; }
+  @media (min-width: 960px) { .hero h1 { font-size: min(4.5vw, 3.5rem); } .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); } .postcard-note { min-height: 1.6em; } }
+
+  .stamps { display: flex; gap: .55rem; margin-top: clamp(1.6rem, 4vw, 2.6rem); padding: .5rem .3rem .9rem; overflow-x: auto; scrollbar-width: thin; }
+  .stamp-btn { flex: 1 0 84px; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; text-align: center; font-size: .95rem; line-height: 1.2; filter: drop-shadow(0 2px 3px rgba(var(--shadow), .35)); }
+  /* viền răng cưa của tem */
+  .stamp {
+    display: block; padding: 7px; background: var(--stamp-paper); margin-bottom: .45rem; transition: transform .2s;
+    -webkit-mask: linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat, radial-gradient(circle 3px, #0000 96%, #000) -5px -5px / 10px 10px round;
+    mask: linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat, radial-gradient(circle 3px, #0000 96%, #000) -5px -5px / 10px 10px round;
+  }
+  .stamp svg { width: 100%; aspect-ratio: 4 / 5; }
+  .stamp-btn:hover .stamp { transform: translateY(-3px); }
+  .stamp-btn[aria-checked="true"] { font-weight: 800; }
+  .stamp-btn[aria-checked="true"] .stamp { transform: translateY(-5px); background: var(--sun); }
+
+  /* ---------- Khung chung ---------- */
+  .section { padding: var(--section) 0; border-top: 1px solid var(--line); }
+  .section-card { background: var(--card); }
+  .section-head { max-width: 46rem; }
+  .section-head h2 { font-size: clamp(1.85rem, 5vw, 2.9rem); }
+  .section-head p { margin-top: .8rem; font-size: 1.2rem; color: var(--muted); }
+  .howto { list-style: none; counter-reset: s; margin: 1.6rem 0 clamp(1.8rem, 4vw, 2.6rem); padding: 0; display: grid; gap: .8rem 2rem; }
+  .howto li { counter-increment: s; position: relative; padding-left: 2.6rem; color: var(--muted); }
+  .howto li::before { content: counter(s); position: absolute; left: 0; top: -.25rem; font-family: var(--font-display); font-size: 1.75rem; line-height: 1.3; color: var(--brick); }
+  .howto b { color: var(--ink); }
+  @media (min-width: 760px) { .howto { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .field { display: grid; gap: .3rem; }
+  .field > label, .field > .label, legend { font-weight: 700; padding: 0; }
+  select, textarea, input[type="text"], input[type="email"] {
+    width: 100%; min-height: 48px; padding: .5rem .8rem; border: 1.5px solid var(--field-line); border-radius: 6px; background: var(--card);
+  }
+  .section-card select, .section-card textarea, .section-card input { background: var(--paper); }
+  textarea { min-height: 8.5rem; resize: vertical; line-height: 1.5; }
+  .hint { font-size: 1rem; color: var(--muted); }
+  fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  legend { margin-bottom: .4rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .chip { position: relative; }
+  .chip input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .chip span { display: inline-flex; align-items: center; min-height: 42px; padding: .2rem .95rem; border: 1.5px solid var(--field-line); border-radius: 6px; background: var(--card); }
+  .chip input:hover + span { border-color: var(--ink); }
+  .chip input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); font-weight: 700; }
+  .chip input:focus-visible + span { outline: 3px solid var(--sea); outline-offset: 2px; }
+  .form { display: grid; gap: 1.3rem; align-content: start; }
+  .two-col { display: grid; gap: var(--gap); }
+  .two-col > * { min-width: 0; }
+  @media (min-width: 920px) { .two-col { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
+
+  /* ---------- Bản đồ ---------- */
+  .map-grid { display: grid; gap: var(--gap); }
+  .map-grid > * { min-width: 0; }
+  @media (min-width: 920px) { .map-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); align-items: start; } }
+  .map { position: relative; background: var(--map-sea); border: 2px solid var(--map-edge); max-width: 640px; width: 100%; margin-inline: auto; }
+  .map > svg { width: 100%; height: auto; }
+  .land { fill: var(--map-land); stroke: var(--map-edge); stroke-width: 2; stroke-linejoin: round; }
+  .wave { fill: none; stroke: var(--map-edge); stroke-width: 1.2; opacity: .28; }
+  .map-text { font-family: var(--font-body); font-weight: 700; font-size: 17px; fill: var(--ink); }
+  .sea-text { font-family: var(--font-hand); font-size: 17px; fill: var(--ink); }
+  .route { fill: none; stroke: var(--brick); stroke-width: 3; stroke-dasharray: 7 6; stroke-linejoin: round; }
+  .pin {
+    position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%;
+    display: grid; place-items: center;
+  }
+  .pin::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--brick); border: 2px solid var(--card); box-shadow: 0 0 0 1.5px var(--ink); transition: transform .2s; }
+  .pin:hover::before { transform: scale(1.2); }
+  .pin span {
+    position: absolute; left: 24px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-weight: 700; font-size: clamp(.88rem, 2.3vw, 1.05rem); line-height: 1.1;
+    text-shadow: 0 0 3px var(--map-sea), 0 0 3px var(--map-sea), 0 0 5px var(--map-sea), 0 0 5px var(--map-sea);
+  }
+  .pin.lbl-l span { left: auto; right: 24px; }
+  .pin.lbl-b span { left: 50%; top: 24px; transform: translateX(-50%); }
+  .pin.off::before { background: transparent; border-color: transparent; transform: scale(.7); }
+  .pin.off span { font-weight: 400; }
+  .pin[aria-pressed="true"]::before { background: var(--sun); transform: scale(1.45); }
+  .map-side { display: grid; gap: 1.3rem; align-content: start; }
+  .match { font-weight: 700; }
+  .place { border-top: 6px solid var(--sun); background: var(--card); padding: clamp(1.1rem, 3vw, 1.6rem); display: grid; gap: .9rem; }
+  .place-art { aspect-ratio: 16 / 7; overflow: hidden; }
+  .place-art svg { width: 100%; height: 100%; }
+  .place h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.7rem; }
+  .place dl { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; margin: 0; }
+  .place dt { font-weight: 700; }
+  .place dd { margin: 0; color: var(--muted); }
+  .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+  .months span { text-align: center; font-size: .92rem; line-height: 1.8; background: var(--paper-2); color: var(--muted); }
+  .months .good { background: var(--sun); color: #10303f; font-weight: 800; }
+  .place-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+  /* ---------- Lịch trình ---------- */
+  .stops { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  .stop { display: grid; grid-template-columns: 1fr auto; gap: .5rem .8rem; align-items: center; padding: .7rem .8rem; background: var(--paper); border-left: 5px solid var(--brick); }
+  .stop b { font-size: 1.15rem; }
+  .stepper { display: inline-flex; align-items: center; gap: .3rem; }
+  .stepper output { min-width: 4.6em; text-align: center; font-variant-numeric: tabular-nums; }
+  .mini { display: inline-grid; place-items: center; min-width: 38px; height: 38px; padding: 0 .5rem; border: 1.5px solid var(--field-line); border-radius: 6px; background: var(--card); font-weight: 700; line-height: 1; cursor: pointer; }
+  .mini:hover:not(:disabled) { border-color: var(--ink); }
+  .mini:disabled { opacity: .4; cursor: not-allowed; }
+  .stop-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .35rem; }
+  .stop-tools .mini { font-size: 1rem; font-weight: 500; }
+  .add-row { display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: end; }
+  .empty { padding: 1.2rem; border: 2px dashed var(--field-line); color: var(--muted); }
+  .itinerary { background: var(--paper); border: 2px solid var(--ink); }
+  .totals { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border-bottom: 2px dashed var(--ink); }
+  .totals div { padding: .9rem clamp(.9rem, 3vw, 1.4rem); }
+  .totals dt { color: var(--muted); font-size: 1rem; }
+  .totals dd { margin: 0; font-size: 1.35rem; font-weight: 800; line-height: 1.25; }
+  .days { list-style: none; margin: 0; padding: 0 clamp(.9rem, 3vw, 1.4rem); }
+  .day { padding: 1.1rem 0; border-bottom: 1px solid var(--line); display: grid; gap: .5rem; }
+  .day h3 span { font-weight: 500; color: var(--muted); }
+  .day dl { margin: 0; display: grid; grid-template-columns: 3.2rem 1fr; gap: .25rem .6rem; }
+  .day dt { color: var(--brick); font-weight: 700; }
+  .day dd { margin: 0; }
+  .leg { padding: .6rem 0; font-style: italic; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .itin-foot { padding: 1.1rem clamp(.9rem, 3vw, 1.4rem); display: grid; gap: .8rem; justify-items: start; }
+
+  /* ---------- Viết bài: mặt sau bưu thiếp ---------- */
+  .letter { padding: 12px; background: var(--airmail); }
+  .letter-in { background: var(--card); padding: clamp(1.2rem, 4vw, 2rem); display: grid; gap: 1.1rem; min-height: 24rem; align-content: start; }
+  .letter-top { display: grid; grid-template-columns: 1fr 74px; gap: 1rem; align-items: start; }
+  .letter-top .stamp { margin: 0; }
+  .letter-top .stamp-wrap { filter: drop-shadow(0 1px 2px rgba(var(--shadow), .5)); }
+  .draft-title { font-weight: 800; font-size: clamp(1.35rem, 3.4vw, 1.75rem); line-height: 1.25; }
+  .draft { display: grid; gap: .9rem; font-size: 1.2rem; max-width: 62ch; overflow-wrap: anywhere; }
+  .draft.hand { font-family: var(--font-hand); font-size: 1.02rem; line-height: 2.25; font-weight: 300; }
+  .checks { margin: 0; padding: .9rem 1.1rem .9rem 2.1rem; background: var(--paper-2); }
+  .checks-title { font-weight: 700; margin-bottom: -.7rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+  .err { color: var(--brick); font-weight: 700; min-height: 1.5em; }
+
+  /* ---------- Thuyết minh ---------- */
+  .prompter { background: #10303f; color: #e9f2f4; }
+  [data-theme="dark"] .prompter { background: #081824; }
+  .prompter-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; padding: 1rem clamp(1rem, 3vw, 1.5rem); border-bottom: 1px solid #45697c; }
+  .script { position: relative; height: 25rem; overflow-y: auto; padding: 1.4rem clamp(1rem, 3vw, 1.5rem); font-size: clamp(1.25rem, 2.6vw, 1.45rem); line-height: 1.6; }
+  .script p + p { margin-top: 1rem; }
+  .script .now { background: var(--sun); color: #10303f; box-shadow: 0 0 0 .18em var(--sun); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .script .said { color: #9db6c1; }
+  .prompter :focus-visible { outline-color: var(--sun); }
+  .prompter-foot { display: flex; flex-wrap: wrap; gap: .6rem; padding: 1rem clamp(1rem, 3vw, 1.5rem); border-top: 1px solid #45697c; }
+  .prompter .btn { background: var(--sun); border-color: var(--sun); color: #10303f; }
+  .prompter .btn:hover { background: #ffd05c; border-color: #ffd05c; }
+  .prompter .btn-line { background: transparent; border-color: #9db6c1; color: #fff; }
+  .prompter .btn-line:hover { background: #1c4558; border-color: #fff; }
+  .slider-top { display: flex; justify-content: space-between; gap: 1rem; }
+  input[type="range"] { width: 100%; height: 34px; margin: 0; accent-color: var(--sea); cursor: pointer; }
+
+  /* ---------- Hỏi đáp, đăng ký ---------- */
+  .faq { margin-top: 2rem; max-width: 50rem; border-top: 2px solid var(--ink); }
+  .faq-item { border-bottom: 1px solid var(--line); }
+  .faq-btn { width: 100%; display: flex; justify-content: space-between; gap: 1rem; padding: 1.1rem 0; border: 0; background: none; text-align: left; font-weight: 700; font-size: 1.2rem; cursor: pointer; }
+  .faq-btn::after { content: "+"; font-size: 1.6rem; line-height: 1; color: var(--brick); transition: transform .2s; }
+  .faq-btn[aria-expanded="true"]::after { transform: rotate(45deg); }
+  .faq-panel { padding: 0 2rem 1.3rem 0; color: var(--muted); max-width: 65ch; }
+  .signup { background: #10303f; color: #fff; border-top: 0; }
+  [data-theme="dark"] .signup { background: #081824; }
+  .signup::before { content: ""; display: block; height: 12px; margin-top: calc(-1 * var(--section)); margin-bottom: var(--section); background: var(--airmail); }
+  .signup .section-head p, .signup .hint { color: #c2d5dd; }
+  .signup input[type="text"], .signup input[type="email"] { background: #fff; color: #10303f; border-color: #fff; }
+  .signup input[aria-invalid="true"] { box-shadow: 0 0 0 3px #ff9a87; }
+  .signup .chip span { background: transparent; border-color: #9db6c1; }
+  .signup .chip input:checked + span { background: var(--sun); border-color: var(--sun); color: #10303f; }
+  .signup .err { color: #ffb5a6; }
+  .signup :focus-visible, .signup .chip input:focus-visible + span { outline-color: var(--sun); }
+  .signup .btn { background: var(--sun); border-color: var(--sun); color: #10303f; justify-self: start; }
+  .signup .btn:hover { background: #ffd05c; border-color: #ffd05c; }
+  .sent { padding: 1.6rem; background: #fff; color: #10303f; display: grid; gap: .7rem; }
+  .sent p:first-child { font-family: var(--font-hand); font-size: 1.4rem; line-height: 1.8; }
+  .site-footer { padding: 1.6rem 0; font-size: 1.02rem; color: var(--muted); }
+  .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem 1.5rem; }
+  .site-footer a { display: inline-block; padding-block: .5rem; }
+
+  /* ---------- Bảng hướng dẫn ---------- */
+  .guide { width: min(100% - 2rem, 620px); max-height: min(88vh, 780px); padding: 0; border: 0; background: var(--card); color: var(--ink); }
+  .guide::before { content: ""; display: block; height: 10px; background: var(--airmail); }
+  .guide[open] { animation: guide-in .2s ease-out; }
+  @keyframes guide-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .guide::backdrop { background: rgba(6, 20, 29, .65); }
+  .guide-inner { padding: clamp(1.1rem, 4vw, 1.8rem); }
+  .guide-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+  .guide-head h2 { font-size: clamp(1.5rem, 5vw, 2rem); }
+  .guide-close { --ctl-h: 44px; font-size: 1.6rem; line-height: 1; }
+  .guide-intro { margin: .7rem 0 1rem; color: var(--muted); }
+  .guide-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .guide-list a { display: grid; padding: .75rem .2rem; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+  .guide-list a:hover b { text-decoration: underline; }
+  .guide-list b { font-size: 1.15rem; color: var(--sea); }
+  .guide-list span { color: var(--muted); }
+  .guide h3 { margin: 1.4rem 0 .5rem; }
+  .keys { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; color: var(--muted); }
+  kbd { padding: .05em .45em; border: 1px solid var(--field-line); border-bottom-width: 2px; border-radius: 4px; font-family: var(--font-body); font-size: .92em; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .key-pair { white-space: nowrap; }
+
+  .toast { position: fixed; left: 50%; bottom: 1.3rem; z-index: 50; max-width: calc(100% - 2rem); padding: .7rem 1.2rem; border-radius: 6px; background: var(--ink); color: var(--paper); font-weight: 700; opacity: 0; visibility: hidden; transform: translate(-50%, 12px); transition: opacity .2s, transform .2s, visibility .2s; pointer-events: none; }
+  .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Bỏ qua tới nội dung chính</a>
+<a class="topbar" href="../index.html">← Về trang mục lục</a>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="logo" href="#main" aria-label="Pandora, về đầu trang">Pandora</a>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Mở menu"><span aria-hidden="true"></span></button>
+    <nav class="nav" id="site-nav" aria-label="Điều hướng chính">
+      <a href="#ban-do">Bản đồ</a>
+      <a href="#lich-trinh">Lịch trình</a>
+      <a href="#viet-bai">Viết bài</a>
+      <a href="#thuyet-minh">Thuyết minh</a>
+    </nav>
+    <div class="clock" role="group" aria-label="Giờ và ngày hiện tại">
+      <span class="clock-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <time id="clock-time">--:--:--</time>
+      </span>
+      <span class="clock-chip clock-date">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+        <time id="clock-date">--</time>
+      </span>
+    </div>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Chuyển sang giao diện tối" title="Chuyển sang giao diện tối">
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+    <a class="btn header-cta" href="#dang-ky">Dùng thử</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <h1 id="hero-title">Đi một chuyến, kể được nhiều chuyện</h1>
+          <p class="hero-lede">Pandora là trợ lý AI cho travel blogger, người mê xê dịch và hướng dẫn viên. Chọn nơi hợp tháng đi, xếp lịch trình, rồi biến ghi chú dọc đường thành bài viết hay lời thuyết minh.</p>
+          <div class="hero-actions">
+            <a class="btn" href="#ban-do">Chọn điểm đến</a>
+            <a class="btn btn-line" href="#lich-trinh">Xếp lịch trình</a>
+          </div>
+          <p class="hero-help">Lần đầu ghé Pandora? <button class="link-btn" type="button" data-open-guide aria-haspopup="dialog" aria-controls="guide">Xem hướng dẫn sử dụng</button></p>
+        </div>
+        <div>
+          <div class="postcard" id="postcard">
+            <div class="postcard-art">
+              <div id="card-art" style="height:100%" aria-hidden="true"></div>
+              <svg class="postmark" viewBox="0 0 160 110" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <circle cx="55" cy="55" r="49"/><circle cx="55" cy="55" r="33"/>
+                <path d="M108 32q8-7 16 0t16 0 16 0M108 47q8-7 16 0t16 0 16 0M108 62q8-7 16 0t16 0 16 0M108 77q8-7 16 0t16 0 16 0"/>
+                <path id="pm-arc" d="M16 55a39 39 0 0 1 78 0" stroke="none"/>
+                <g fill="currentColor" stroke="none" font-family="Alegreya Sans, sans-serif" font-weight="800" text-anchor="middle">
+                  <text font-size="13"><textPath href="#pm-arc" startOffset="50%">PANDORA</textPath></text>
+                  <text x="55" y="53" font-size="17" id="pm-day">--/--</text><text x="55" y="70" font-size="14" id="pm-year">----</text>
+                </g>
+              </svg>
+              <p class="greet"><span class="greet-hi">Chào từ</span><span class="greet-name" id="card-name"></span></p>
+            </div>
+          </div>
+          <p class="postcard-note" id="card-note" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="stamps" id="stamps" role="radiogroup" aria-label="Chọn con tem để đổi bưu thiếp"></div>
+    </div>
+  </section>
+
+  <section class="section" id="ban-do" aria-labelledby="map-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="map-title">Tháng này nên đi đâu?</h2>
+        <p>Mỗi vùng đẹp vào một mùa khác nhau. Cho Pandora biết tháng bạn rảnh và điều bạn thích, bản đồ sẽ chỉ ra những nơi hợp nhất.</p>
+      </div>
+      <ol class="howto" aria-label="Cách dùng bản đồ">
+        <li>Chọn <b>tháng đi</b> và <b>sở thích</b>. Nơi phù hợp hiện chấm đỏ, còn lại hiện vòng tròn rỗng.</li>
+        <li>Bấm vào một điểm trên bản đồ để xem mùa đẹp, món nên thử và cảnh nổi bật.</li>
+        <li>Bấm <b>Thêm vào lịch trình</b> để mang nơi đó sang phần xếp lịch.</li>
+      </ol>
+      <div class="map-grid">
+        <div class="map" id="map" role="group" aria-label="Bản đồ Việt Nam với 12 điểm đến"></div>
+        <div class="map-side">
+          <div class="field"><label for="month">Tháng đi</label><select id="month"></select></div>
+          <fieldset><legend>Sở thích</legend><div class="chips" id="interests"></div></fieldset>
+          <p class="match" id="match" role="status"></p>
+          <article class="place" id="place" aria-live="polite"></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-card" id="lich-trinh" aria-labelledby="trip-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="trip-title">Xếp chuyến đi thành từng ngày</h2>
+        <p>Ghép tối đa năm điểm dừng, Pandora trải ra lịch sáng, chiều, tối kèm quãng đường và chi phí ước tính.</p>
+      </div>
+      <ol class="howto" aria-label="Cách xếp lịch trình">
+        <li>Thêm <b>điểm dừng</b>, rồi bấm − và + để chọn số ngày ở mỗi nơi.</li>
+        <li>Đổi thứ tự bằng <b>Lên</b> và <b>Xuống</b>, hoặc để Pandora xếp từ Bắc vào Nam.</li>
+        <li>Chọn nhịp đi, mức chi và số người. Ưng rồi thì bấm <b>Sao chép lịch trình</b>.</li>
+      </ol>
+      <div class="two-col">
+        <div class="form">
+          <div>
+            <ul class="stops" id="stops" aria-label="Các điểm dừng"></ul>
+            <p class="empty" id="stops-empty" hidden>Chưa có điểm dừng nào. Chọn một nơi bên dưới để bắt đầu.</p>
+          </div>
+          <div class="add-row">
+            <div class="field"><label for="add-place">Thêm điểm dừng</label><select id="add-place"></select></div>
+            <button class="btn" type="button" id="add-stop">Thêm</button>
+          </div>
+          <button class="btn btn-line btn-sm" type="button" id="sort-stops" style="justify-self:start">Xếp từ Bắc vào Nam</button>
+          <fieldset><legend>Nhịp đi</legend><div class="chips">
+            <label class="chip"><input type="radio" name="pace" value="slow"><span>Thong thả</span></label>
+            <label class="chip"><input type="radio" name="pace" value="full" checked><span>Đủ đầy</span></label>
+          </div></fieldset>
+          <fieldset><legend>Mức chi</legend><div class="chips">
+            <label class="chip"><input type="radio" name="budget" value="700000"><span>Tiết kiệm</span></label>
+            <label class="chip"><input type="radio" name="budget" value="1500000" checked><span>Vừa phải</span></label>
+            <label class="chip"><input type="radio" name="budget" value="3200000"><span>Thoải mái</span></label>
+          </div></fieldset>
+          <div class="field"><span class="label" id="people-label">Số người</span>
+            <div class="stepper" role="group" aria-labelledby="people-label">
+              <button class="mini" type="button" id="people-down" aria-label="Bớt một người">−</button>
+              <output id="people" aria-live="polite">2 người</output>
+              <button class="mini" type="button" id="people-up" aria-label="Thêm một người">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="itinerary" id="itinerary"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="viet-bai" aria-labelledby="write-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="write-title">Từ ghi chú vội tới bản nháp đầu tiên</h2>
+        <p>Dành cho travel blogger. Pandora chỉ dùng những gì bạn ghi lại, không bịa thêm trải nghiệm, và nhắc bạn chỗ còn thiếu.</p>
+      </div>
+      <ol class="howto" aria-label="Cách viết bài từ ghi chú">
+        <li>Chọn nơi bạn viết về và ghi vài dòng, <b>mỗi dòng một chi tiết</b>.</li>
+        <li>Chọn giọng văn và dạng bài. Bản nháp đổi theo ngay.</li>
+        <li>Xem phần gợi ý bổ sung, rồi bấm <b>Sao chép bản nháp</b> để viết tiếp.</li>
+      </ol>
+      <div class="two-col">
+        <form class="form" id="write-form" novalidate>
+          <div class="field"><label for="write-place">Bạn viết về nơi nào?</label><select id="write-place"></select></div>
+          <div class="field">
+            <label for="notes">Ghi chú dọc đường</label>
+            <textarea id="notes" maxlength="600" aria-describedby="notes-hint">Đèn lồng vừa lên thì trời đổ mưa
+Cô bán chè kéo ghế cho cả nhóm vào trú
+Tô cao lầu ăn vội mà nhớ mãi</textarea>
+            <p class="hint" id="notes-hint">Mỗi dòng một ý, tối đa sáu dòng.</p>
+          </div>
+          <fieldset><legend>Giọng văn</legend><div class="chips">
+            <label class="chip"><input type="radio" name="tone" value="story" checked><span>Kể chuyện</span></label>
+            <label class="chip"><input type="radio" name="tone" value="fun"><span>Hóm hỉnh</span></label>
+            <label class="chip"><input type="radio" name="tone" value="info"><span>Gọn, nhiều thông tin</span></label>
+          </div></fieldset>
+          <fieldset><legend>Dạng bài</legend><div class="chips">
+            <label class="chip"><input type="radio" name="format" value="blog" checked><span>Mở bài blog</span></label>
+            <label class="chip"><input type="radio" name="format" value="caption"><span>Caption</span></label>
+            <label class="chip"><input type="radio" name="format" value="card"><span>Bưu thiếp</span></label>
+          </div></fieldset>
+        </form>
+        <div class="letter"><div class="letter-in">
+          <div class="letter-top">
+            <p class="draft-title" id="draft-title"></p>
+            <div class="stamp-wrap" aria-hidden="true"><span class="stamp" id="draft-stamp"></span></div>
+          </div>
+          <div class="draft" id="draft"></div>
+          <p class="checks-title">Gợi ý bổ sung</p>
+          <ul class="checks" id="draft-checks"></ul>
+          <div class="row">
+            <button class="btn btn-sm" type="button" id="copy-draft">Sao chép bản nháp</button>
+            <button class="btn btn-line btn-sm" type="button" id="redraft">Viết cách khác</button>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-card" id="thuyet-minh" aria-labelledby="talk-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="talk-title">Lời thuyết minh hợp với đoàn khách</h2>
+        <p>Dành cho hướng dẫn viên. Cùng một nơi, học sinh cần câu đố, khách lớn tuổi cần nhịp chậm. Soạn xong, bạn tập nói ngay với máy nhắc chữ.</p>
+      </div>
+      <ol class="howto" aria-label="Cách soạn lời thuyết minh">
+        <li>Chọn <b>địa điểm</b>, <b>đoàn khách</b> và <b>độ dài</b> bài nói.</li>
+        <li>Kéo <b>tốc độ nói</b> cho vừa giọng bạn, thời lượng sẽ tính lại theo.</li>
+        <li>Bấm <b>Tập nói</b>. Câu đang tới lượt được tô vàng, bấm lần nữa để tạm dừng.</li>
+      </ol>
+      <div class="two-col">
+        <div class="form">
+          <div class="field"><label for="talk-place">Địa điểm</label><select id="talk-place"></select></div>
+          <fieldset><legend>Đoàn khách</legend><div class="chips">
+            <label class="chip"><input type="radio" name="group" value="kids" checked><span>Học sinh</span></label>
+            <label class="chip"><input type="radio" name="group" value="family"><span>Gia đình</span></label>
+            <label class="chip"><input type="radio" name="group" value="senior"><span>Khách lớn tuổi</span></label>
+          </div></fieldset>
+          <fieldset><legend>Độ dài</legend><div class="chips">
+            <label class="chip"><input type="radio" name="length" value="2"><span>Ngắn</span></label>
+            <label class="chip"><input type="radio" name="length" value="3" checked><span>Vừa</span></label>
+            <label class="chip"><input type="radio" name="length" value="4"><span>Đầy đủ</span></label>
+          </div></fieldset>
+          <div class="field">
+            <div class="slider-top"><label for="speed"><b>Tốc độ nói</b></label><output id="speed-out" for="speed"></output></div>
+            <input type="range" id="speed" min="110" max="230" step="10" value="170">
+          </div>
+          <p class="hint">Hãy kiểm tra lại số liệu với ban quản lý điểm đến trước khi dẫn đoàn.</p>
+        </div>
+        <div class="prompter">
+          <div class="prompter-head"><h3 id="script-title"></h3><span id="script-time" aria-live="polite"></span></div>
+          <div class="script" id="script" tabindex="0" role="region" aria-labelledby="script-title"></div>
+          <div class="prompter-foot">
+            <button class="btn btn-sm" type="button" id="play">Tập nói</button>
+            <button class="btn btn-line btn-sm" type="button" id="rewind">Về đầu bài</button>
+            <button class="btn btn-line btn-sm" type="button" id="copy-script">Sao chép</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="hoi-dap" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="section-head"><h2 id="faq-title">Hỏi trước khi lên đường</h2></div>
+      <div class="faq">
+        <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-1">Chi phí trong lịch trình có chính xác không?</button></h3><div class="faq-panel" id="faq-1" hidden><p>Đó là mức ước tính minh hoạ, gồm ăn ở, đi lại tại chỗ và chặng giữa các điểm dừng. Giá thật thay đổi theo mùa và thời điểm đặt, nên hãy xem lại trước khi chốt.</p></div></div>
+        <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-2">Pandora có tự thêm chi tiết vào bài viết của tôi không?</button></h3><div class="faq-panel" id="faq-2" hidden><p>Không. Bản nháp chỉ sắp xếp và nối những ghi chú bạn đưa. Chỗ nào thiếu giờ, giá hay địa chỉ, Pandora nhắc bạn tự điền thay vì đoán.</p></div></div>
+        <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-3">Mùa đẹp trên bản đồ dựa vào đâu?</button></h3><div class="faq-panel" id="faq-3" hidden><p>Dựa trên đặc điểm khí hậu chung của từng vùng. Thời tiết từng năm có thể khác, vì vậy hãy xem dự báo gần ngày đi, nhất là mùa mưa bão ở miền Trung.</p></div></div>
+        <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-4">Bản demo này có gửi ghi chú của tôi đi đâu không?</button></h3><div class="faq-panel" id="faq-4" hidden><p>Không. Mọi thứ trên trang là mô phỏng và chạy ngay trong trình duyệt của bạn.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section signup" id="dang-ky" aria-labelledby="signup-title">
+    <div class="wrap two-col">
+      <div class="section-head">
+        <h2 id="signup-title">Chuyến tới, mang Pandora theo</h2>
+        <p>Dùng thử 14 ngày, không cần thẻ thanh toán. Cho chúng tôi biết bạn đi với vai trò nào để chuẩn bị đúng công cụ.</p>
+      </div>
+      <div>
+        <form class="form" id="signup-form" novalidate>
+          <div class="field"><label for="su-name">Tên của bạn</label><input type="text" id="su-name" autocomplete="name" aria-describedby="su-name-err"><p class="err" id="su-name-err"></p></div>
+          <div class="field"><label for="su-email">Email</label><input type="email" id="su-email" autocomplete="email" placeholder="ban@email.com" aria-describedby="su-email-err"><p class="err" id="su-email-err"></p></div>
+          <fieldset><legend>Bạn là</legend><div class="chips">
+            <label class="chip"><input type="radio" name="role" value="travel blogger" checked><span>Travel blogger</span></label>
+            <label class="chip"><input type="radio" name="role" value="người mê xê dịch"><span>Người mê xê dịch</span></label>
+            <label class="chip"><input type="radio" name="role" value="hướng dẫn viên"><span>Hướng dẫn viên</span></label>
+          </div></fieldset>
+          <button class="btn" type="submit">Đăng ký dùng thử</button>
+        </form>
+        <div class="sent" id="sent" tabindex="-1" hidden><p>Đã đăng ký!</p><p id="sent-text"></p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer"><div class="wrap footer-row">
+  <span>© 2026 Pandora. Thương hiệu hư cấu trong bộ sưu tập trang mẫu.</span>
+  <a href="../index.html">← Về trang mục lục</a>
+</div></footer>
+
+<dialog class="guide" id="guide" aria-labelledby="guide-title"><div class="guide-inner">
+  <div class="guide-head">
+    <h2 id="guide-title">Hướng dẫn sử dụng</h2>
+    <button class="icon-btn guide-close" type="button" id="guide-close" aria-label="Đóng hướng dẫn">×</button>
+  </div>
+  <p class="guide-intro">Trang có bốn công cụ bạn có thể tự thử. Mọi kết quả là mô phỏng ngay trên trình duyệt. Bấm vào một phần để tới thẳng chỗ đó.</p>
+  <ul class="guide-list">
+    <li><a href="#ban-do"><b>Bản đồ điểm đến</b><span>Lọc theo tháng và sở thích, bấm vào điểm để xem chi tiết.</span></a></li>
+    <li><a href="#lich-trinh"><b>Lịch trình</b><span>Ghép điểm dừng, chọn số ngày, xem lịch từng ngày và chi phí ước tính.</span></a></li>
+    <li><a href="#viet-bai"><b>Viết bài từ ghi chú</b><span>Biến vài dòng ghi chú thành mở bài blog, caption hoặc bưu thiếp.</span></a></li>
+    <li><a href="#thuyet-minh"><b>Lời thuyết minh</b><span>Soạn bài nói theo đoàn khách và tập nói với máy nhắc chữ.</span></a></li>
+  </ul>
+  <h3>Mẹo nhỏ</h3>
+  <ul class="keys">
+    <li>Bấm vào các con tem đầu trang để đổi cảnh trên bưu thiếp.</li>
+    <li>Nút mặt trăng / mặt trời trên thanh đầu trang đổi giao diện tối hoặc sáng.</li>
+    <li><span class="key-pair"><kbd>←</kbd> <kbd>→</kbd></span> đổi tem, lựa chọn hoặc chỉnh tốc độ nói.</li>
+    <li><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd> di chuyển giữa các nút và ô nhập.</li>
+    <li><kbd>Esc</kbd> đóng bảng này hoặc menu trên điện thoại.</li>
+  </ul>
+</div></dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = n => n.toLocaleString('vi-VN');
+  const radio = name => $(`input[name="${name}"]:checked`).value;
+
+  /* ---------- Dữ liệu điểm đến ----------
+     c: [trời, mặt trời, lớp xa, lớp giữa, lớp gần]; days: "sáng|chiều|tối" */
+  const PLACES = [
+    { id: 'ha-giang', name: 'Hà Giang', lon: 104.98, lat: 22.82, side: 'r', scene: 'mountain', c: ['#f3c98b', '#e2553d', '#8a9bb0', '#4d6b82', '#2f4a45'], tags: ['nui', 'disan'], months: [3, 4, 9, 10, 11],
+      note: 'Cao nguyên đá, đèo dốc và mùa hoa tam giác mạch.', food: 'thắng dền, thịt trâu gác bếp', see: 'đèo Mã Pí Lèng, sông Nho Quế',
+      days: ['Cổng trời Quản Bạ và Núi Đôi|Phố Cáo, Sủng Là với những nếp nhà trình tường|Dạo phố cổ Đồng Văn', 'Cột cờ Lũng Cú|Đèo Mã Pí Lèng nhìn xuống sông Nho Quế|Ăn thắng dền nóng', 'Đi thuyền trên sông Nho Quế|Dinh thự họ Vương ở Sà Phìn|Nghỉ sớm sau đường đèo'],
+      facts: ['Cao nguyên đá Đồng Văn được UNESCO công nhận là công viên địa chất toàn cầu vào năm 2010.', 'Đèo Mã Pí Lèng nối Đồng Văn với Mèo Vạc, một bên là vách đá, một bên là vực sâu nhìn xuống dòng Nho Quế.', 'Người dân nơi đây gùi từng nắm đất đổ vào hốc đá để trồng ngô, cách làm gọi là thổ canh hốc đá.', 'Khoảng tháng mười, tháng mười một, hoa tam giác mạch nở hồng trên các triền đá.'] },
+    { id: 'sa-pa', name: 'Sa Pa', lon: 103.84, lat: 22.34, side: 'l', scene: 'terrace', c: ['#cfe3e6', '#f6b92b', '#7ea3ad', '#6f9a4f', '#d9b13b'], tags: ['nui', 'amthuc'], months: [3, 4, 5, 9, 10, 11],
+      note: 'Ruộng bậc thang, sương sớm và đỉnh Fansipan.', food: 'lẩu cá hồi, đồ nướng', see: 'thung lũng Mường Hoa, Fansipan',
+      days: ['Đi bộ qua bản Lao Chải, Tả Van|Ngắm ruộng bậc thang thung lũng Mường Hoa|Ăn đồ nướng quanh thị trấn', 'Lên Fansipan bằng cáp treo|Ghé bản Cát Cát|Dạo quanh nhà thờ đá', 'Đèo Ô Quy Hồ|Thác Bạc|Lẩu cá hồi cho ấm bụng'],
+      facts: ['Fansipan cao hơn ba nghìn một trăm mét và được gọi là nóc nhà Đông Dương.', 'Ruộng bậc thang ở đây do nhiều thế hệ người Mông, Dao và Giáy khai khẩn, dẫn nước từ đỉnh núi xuống từng thửa.', 'Lúa ở Sa Pa thường chỉ trồng một vụ mỗi năm và chín vàng vào khoảng tháng chín.', 'Thị trấn nằm ở độ cao khoảng một nghìn năm trăm mét nên mát quanh năm, mùa đông có thể rất lạnh.'] },
+    { id: 'ha-noi', name: 'Hà Nội', lon: 105.85, lat: 21.03, side: 'l', scene: 'lake', c: ['#f7dfa6', '#d9482f', '#9fb89a', '#4f7d62', '#2f6f73'], tags: ['amthuc', 'disan'], months: [3, 4, 9, 10, 11],
+      note: 'Phố cổ, hồ Gươm và những hàng quán vỉa hè.', food: 'phở, bún chả, chả cá', see: 'Văn Miếu, hồ Hoàn Kiếm',
+      days: ['Văn Miếu - Quốc Tử Giám|Hồ Hoàn Kiếm và phố cổ|Ăn bún chả, uống cà phê trứng', 'Hoàng thành Thăng Long|Bảo tàng Dân tộc học|Xem múa rối nước', 'Hồ Tây và chùa Trấn Quốc|Làng gốm Bát Tràng|Dạo cầu Long Biên'],
+      facts: ['Năm 1010, vua Lý Thái Tổ dời đô từ Hoa Lư về đây và đặt tên là Thăng Long.', 'Văn Miếu được dựng năm 1070, vài năm sau có thêm Quốc Tử Giám, thường được xem là trường đại học đầu tiên của Việt Nam.', 'Tháp Rùa nằm giữa hồ Hoàn Kiếm, nơi gắn với truyền thuyết vua Lê Lợi trả gươm cho rùa thần.', 'Nhiều phố cổ mang tên mặt hàng từng bán ở đó, như Hàng Bạc, Hàng Mã, Hàng Đường.'] },
+    { id: 'ha-long', name: 'Hạ Long', lon: 107.05, lat: 20.92, side: 'r', scene: 'bay', c: ['#bfe3e8', '#f6b92b', '#86aeb5', '#3f7780', '#1f8a94'], tags: ['bien', 'disan'], months: [3, 4, 5, 10, 11],
+      note: 'Gần hai nghìn đảo đá trên làn nước xanh.', food: 'chả mực, hải sản', see: 'hang Sửng Sốt, đảo Ti Tốp',
+      days: ['Lên tàu ra vịnh|Hang Sửng Sốt|Ngủ đêm trên vịnh', 'Leo đảo Ti Tốp ngắm toàn cảnh|Chèo kayak giữa các đảo đá|Ăn chả mực ở Hạ Long', 'Bảo tàng Quảng Ninh|Núi Bài Thơ nhìn từ phố biển|Dạo bờ biển Bãi Cháy'],
+      facts: ['Vịnh Hạ Long được UNESCO ghi danh là di sản thiên nhiên thế giới từ năm 1994.', 'Trong vịnh có gần hai nghìn hòn đảo, phần lớn là đảo đá vôi.', 'Theo truyền thuyết, rồng mẹ và đàn con hạ xuống giúp dân giữ nước, nên nơi này có tên Hạ Long, nghĩa là rồng đáp xuống.', 'Cảnh quan hôm nay là kết quả của hàng triệu năm đá vôi bị nước mưa và nước biển bào mòn.'] },
+    { id: 'ninh-binh', name: 'Ninh Bình', lon: 105.97, lat: 20.25, side: 'l', scene: 'karst', c: ['#f4e3b0', '#e2553d', '#9db9a6', '#4e8063', '#cfae3c'], tags: ['nui', 'disan'], months: [1, 2, 3, 5, 6, 9, 10],
+      note: 'Thuyền chèo giữa núi đá vôi và đồng lúa.', food: 'thịt dê, cơm cháy', see: 'Tràng An, Hang Múa',
+      days: ['Đi thuyền Tràng An|Leo Hang Múa ngắm Tam Cốc|Ăn dê núi, cơm cháy', 'Cố đô Hoa Lư|Đạp xe qua Tam Cốc, Bích Động|Nghỉ ở nhà dân giữa đồng', 'Rừng Cúc Phương|Đầm Vân Long|Dạo phố cổ Hoa Lư'],
+      facts: ['Quần thể Tràng An được UNESCO công nhận năm 2014 là di sản hỗn hợp, vừa văn hoá vừa thiên nhiên.', 'Hoa Lư là kinh đô của nước Đại Cồ Việt từ thời vua Đinh Tiên Hoàng, trước khi triều đình dời về Thăng Long.', 'Người chèo thuyền ở Tam Cốc nổi tiếng với cách chèo bằng chân.', 'Cuối tháng năm, lúa chín vàng hai bên dòng sông Ngô Đồng.'] },
+    { id: 'phong-nha', name: 'Phong Nha', lon: 106.28, lat: 17.59, side: 'r', scene: 'cave', c: ['#9fd3d6', '#f6e6a8', '#5a7f78', '#33544f', '#1c8c97'], tags: ['nui', 'disan'], months: [3, 4, 5, 6, 7, 8],
+      note: 'Vương quốc hang động trong rừng đá vôi.', food: 'cháo canh, bánh lọc', see: 'động Phong Nha, động Thiên Đường',
+      days: ['Đi thuyền vào động Phong Nha|Động Thiên Đường|Ăn cháo canh', 'Suối Nước Moọc|Đạp xe quanh làng ven sông Son|Ngắm hoàng hôn trên sông', 'Hang Tối|Đồng cỏ và núi đá vôi Bồng Lai|Nghỉ ở homestay'],
+      facts: ['Vườn quốc gia Phong Nha - Kẻ Bàng được UNESCO ghi danh là di sản thiên nhiên thế giới năm 2003.', 'Hang Sơn Đoòng ở đây được biết đến là hang động tự nhiên lớn nhất thế giới.', 'Vùng núi đá vôi này thuộc loại cổ nhất châu Á, hình thành từ khoảng bốn trăm triệu năm trước.', 'Dòng sông Son chảy từ trong lòng núi ra, đưa thuyền vào tận cửa động.'] },
+    { id: 'hue', name: 'Huế', lon: 107.59, lat: 16.46, side: 'r', scene: 'citadel', c: ['#e8cfe0', '#e2553d', '#a893b8', '#a5402f', '#5d7f52'], tags: ['amthuc', 'disan'], months: [1, 2, 3, 4],
+      note: 'Kinh thành, lăng tẩm và dòng Hương chậm rãi.', food: 'bún bò, cơm hến, bánh bèo', see: 'Đại Nội, lăng Tự Đức',
+      days: ['Đại Nội và Ngọ Môn|Chùa Thiên Mụ|Nghe ca Huế trên sông Hương', 'Lăng Tự Đức|Lăng Khải Định|Ăn bún bò, bánh bèo', 'Chợ Đông Ba|Phá Tam Giang|Dạo cầu Trường Tiền'],
+      facts: ['Huế là kinh đô của triều Nguyễn từ năm 1802 đến năm 1945.', 'Quần thể di tích Cố đô Huế là di sản đầu tiên của Việt Nam được UNESCO ghi danh, vào năm 1993.', 'Ngọ Môn là cổng chính của Hoàng thành, lối giữa chỉ dành cho vua.', 'Nhã nhạc cung đình Huế cũng được UNESCO vinh danh là di sản phi vật thể.'] },
+    { id: 'hoi-an', name: 'Hội An', lon: 108.33, lat: 15.88, side: 'r', scene: 'lantern', c: ['#28506b', '#f6d27a', '#1b3b50', '#efb53a', '#b83a2a'], tags: ['amthuc', 'disan', 'bien'], months: [2, 3, 4, 5, 6, 7],
+      note: 'Phố cổ tường vàng, đèn lồng soi xuống sông Hoài.', food: 'cao lầu, mì Quảng, bánh mì', see: 'Chùa Cầu, nhà cổ Tấn Ký',
+      days: ['Phố cổ và Chùa Cầu|Nhà cổ Tấn Ký|Thả đèn hoa đăng trên sông Hoài', 'Đạp xe ra làng rau Trà Quế|Tắm biển An Bàng|Ăn cao lầu, mì Quảng', 'Rừng dừa Bảy Mẫu|Làng gốm Thanh Hà|Đi chợ đêm Nguyễn Hoàng'],
+      facts: ['Phố cổ Hội An được UNESCO ghi danh là di sản văn hoá thế giới năm 1999.', 'Từ thế kỷ mười sáu, mười bảy, đây là thương cảng tấp nập, nơi tàu buôn Nhật Bản, Trung Hoa và phương Tây ghé lại.', 'Chùa Cầu do các thương nhân người Nhật góp tiền xây dựng, vừa là cầu vừa có gian thờ.', 'Vào đêm rằm, nhiều nhà trong phố cổ tắt bớt đèn điện để nhường chỗ cho ánh đèn lồng.'] },
+    { id: 'da-lat', name: 'Đà Lạt', lon: 108.44, lat: 11.94, side: 'r', scene: 'pine', c: ['#f5d5c8', '#f6b92b', '#9aa9c0', '#4f7d6b', '#2f5a4a'], tags: ['nui', 'amthuc'], months: [1, 2, 3, 4, 11, 12],
+      note: 'Đồi thông, sương mù và những ngôi biệt thự cũ.', food: 'bánh tráng nướng, lẩu gà lá é', see: 'hồ Tuyền Lâm, ga Đà Lạt',
+      days: ['Săn mây ở đồi chè Cầu Đất|Hồ Tuyền Lâm|Dạo chợ đêm, ăn bánh tráng nướng', 'Ga Đà Lạt và chuyến tàu cũ|Dinh Bảo Đại|Lẩu gà lá é', 'Leo núi Langbiang|Vườn hoa và nhà kính|Cà phê nghe nhạc sống'],
+      facts: ['Đà Lạt nằm trên cao nguyên Lâm Viên, ở độ cao khoảng một nghìn năm trăm mét.', 'Năm 1893, bác sĩ Alexandre Yersin tới vùng đất này, mở đầu cho việc xây dựng thành phố nghỉ dưỡng.', 'Ga Đà Lạt có ba mái chóp gợi hình núi Langbiang, một trong những nhà ga cổ đẹp nhất nước.', 'Khí hậu mát quanh năm giúp nơi đây trồng được rất nhiều loại hoa và rau xứ lạnh.'] },
+    { id: 'sai-gon', name: 'TP. Hồ Chí Minh', short: 'TP. HCM', lon: 106.7, lat: 10.78, side: 'r', scene: 'city', c: ['#f9cf86', '#e2553d', '#7fb0bf', '#3d7288', '#d98a3a'], tags: ['amthuc', 'disan'], months: [1, 2, 3, 4, 12],
+      note: 'Thành phố không ngủ, cà phê sữa đá và hẻm nhỏ.', food: 'cơm tấm, hủ tiếu, bánh mì', see: 'Dinh Độc Lập, chợ Bến Thành',
+      days: ['Dinh Độc Lập|Bưu điện thành phố và đường sách|Ăn cơm tấm, dạo phố Nguyễn Huệ', 'Địa đạo Củ Chi|Bảo tàng Chứng tích Chiến tranh|Ngắm thành phố từ sông Sài Gòn', 'Khu Chợ Lớn và chùa Bà Thiên Hậu|Cà phê trong chung cư cũ|Ăn khuya ở hẻm nhỏ'],
+      facts: ['Chợ Bến Thành ở vị trí hiện nay khánh thành năm 1914, tháp đồng hồ đã thành biểu tượng của thành phố.', 'Bưu điện trung tâm được xây vào cuối thế kỷ mười chín và đến nay vẫn nhận gửi thư, bưu thiếp.', 'Dinh Độc Lập do kiến trúc sư Ngô Viết Thụ thiết kế, khánh thành năm 1966.', 'Khu Chợ Lớn là nơi cộng đồng người Hoa sinh sống lâu đời, còn giữ nhiều hội quán cổ.'] },
+    { id: 'can-tho', name: 'Cần Thơ', lon: 105.78, lat: 10.03, side: 'r', scene: 'river', c: ['#fbd9a0', '#e2553d', '#8db38a', '#4f8a5b', '#b98a4a'], tags: ['amthuc'], months: [1, 2, 3, 4, 6, 7, 8, 12],
+      note: 'Chợ nổi buổi sớm và vườn trái cây miệt vườn.', food: 'lẩu mắm, bánh cống, trái cây', see: 'chợ nổi Cái Răng, nhà cổ Bình Thuỷ',
+      days: ['Chợ nổi Cái Răng lúc tinh mơ|Vườn trái cây Phong Điền|Dạo bến Ninh Kiều', 'Nhà cổ Bình Thuỷ|Chèo xuồng trong rạch nhỏ|Ăn lẩu mắm', 'Lò hủ tiếu truyền thống|Đạp xe quanh cồn Sơn|Nghe đờn ca tài tử'],
+      facts: ['Cần Thơ nằm bên bờ sông Hậu và là đô thị lớn nhất đồng bằng sông Cửu Long.', 'Ở chợ nổi Cái Răng, người bán treo món hàng lên một cây sào gọi là cây bẹo để khách ở xa nhìn thấy.', 'Chợ đông nhất lúc sáng sớm, khi ghe từ các miệt vườn mang trái cây tới.', 'Đờn ca tài tử Nam Bộ được UNESCO ghi danh là di sản văn hoá phi vật thể năm 2013.'] },
+    { id: 'phu-quoc', name: 'Phú Quốc', lon: 103.98, lat: 10.22, side: 'b', scene: 'beach', c: ['#ffd9a8', '#e2553d', '#7cc4cc', '#1f93a5', '#f3dfae'], tags: ['bien', 'amthuc'], months: [1, 2, 3, 4, 11, 12],
+      note: 'Biển ấm, hoàng hôn phía tây và làng nước mắm.', food: 'gỏi cá trích, bún quậy', see: 'Bãi Sao, làng chài Hàm Ninh',
+      days: ['Tắm biển Bãi Sao|Nhà thùng nước mắm|Ngắm hoàng hôn ở Dinh Cậu', 'Lặn ngắm san hô ở quần đảo An Thới|Làng chài Hàm Ninh|Ăn gỏi cá trích', 'Vườn tiêu|Suối Tranh|Dạo chợ đêm Dương Đông'],
+      facts: ['Phú Quốc là hòn đảo lớn nhất Việt Nam, nằm trong vịnh Thái Lan.', 'Nước mắm Phú Quốc được ủ từ cá cơm và muối trong những thùng gỗ lớn suốt nhiều tháng.', 'Vì nhìn về hướng tây, đảo là một trong số ít nơi ở nước ta ngắm được mặt trời lặn xuống biển.', 'Phần lớn diện tích phía bắc đảo là rừng thuộc vườn quốc gia Phú Quốc.'] },
+  ];
+  const byId = Object.fromEntries(PLACES.map(p => [p.id, p]));
+  const TAGS = { bien: 'Biển đảo', nui: 'Núi rừng', amthuc: 'Ẩm thực', disan: 'Di sản' };
+
+  /* ---------- Tranh phong cảnh (SVG phẳng, khung 600 × 400) ---------- */
+  const range = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+  const waves = (y0, n, col = '#fff') => `<g stroke="${col}" stroke-width="3" stroke-linecap="round" opacity=".55">${range(n, i => `<path d="M${(i * 137) % 520 + 20} ${y0 + (i * 23) % (380 - y0)}h${30 + (i * 17) % 40}"/>`)}</g>`;
+  const pine = (x, y, s, col) => `<path fill="${col}" d="M${x} ${y - 90 * s}l${26 * s} ${40 * s}h${-12 * s}l${20 * s} ${34 * s}h${-28 * s}v${18 * s}h${-12 * s}v${-18 * s}h${-28 * s}l${20 * s} ${-34 * s}h${-12 * s}z"/>`;
+  const karst = (x, y, w, h, col) => `<path fill="${col}" d="M${x} ${y}c${w * .06} ${-h * .5} ${w * .12} ${-h * .8} ${w * .3} ${-h * .92}s${w * .3} ${-h * .1} ${w * .42} ${h * .12}s${w * .2} ${h * .4} ${w * .28} ${h * .8}z"/>`;
+  const boat = (x, y, s, sail) => `<g transform="translate(${x} ${y}) scale(${s})"><path fill="#5b2f1d" d="M-60 0h120l-18 24h-86z"/><g fill="${sail}"><path d="M-6-6v-92q-46 34-40 88z"/><path d="M4-6v-112q56 44 46 108z"/></g><path stroke="#5b2f1d" stroke-width="4" d="M-1 0v-122"/></g>`;
+  const palm = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0q-6-80 22-150" fill="none" stroke="#5b3b24" stroke-width="11"/><g fill="#2d6b4c"><path d="M22-150q-60-40-96 4 50-18 96-4z"/><path d="M22-150q50-50 98-6-52-14-98 6z"/><path d="M22-150q-50 0-66 56 26-40 66-56z"/><path d="M22-150q54 0 66 58-26-42-66-58z"/><path d="M22-150q-20-46 16-70 0 40-16 70z"/></g></g>`;
+  const SCENES = {
+    mountain: c => `<path fill="${c[2]}" d="M0 260l80-110 60 60 90-140 90 130 70-80 90 110 120-100v270H0z"/><path fill="${c[3]}" d="M0 310l110-120 80 90 100-130 120 140 80-70 110 90v90H0z"/><path d="M330 400c-60-40 90-60 20-90s60-40 10-66" fill="none" stroke="#f3e3bd" stroke-width="11"/><path fill="${c[4]}" d="M0 340q120-50 230 20t370-30v70H0z"/><g fill="#e78fa6">${range(26, i => `<circle cx="${(i * 97) % 590 + 5}" cy="${366 + (i * 13) % 30}" r="4"/>`)}</g>`,
+    terrace: c => `<path fill="${c[2]}" d="M0 230l130-120 90 70 120-130 130 130 130-70v290H0z"/>${range(6, i => `<path fill="${i % 2 ? c[4] : c[3]}" d="M0 ${232 + i * 28}q150 ${-46 + i * 4} 300 ${2 + i}t300 ${-26 + i * 3}v200H0z"/>`)}<g transform="translate(410 262)"><path fill="#6a3b22" d="M-44 0l44-34 44 34z"/><path fill="#c98f52" d="M-32 0h64v26h-64z"/></g>`,
+    lake: c => `<path fill="${c[2]}" d="M0 230q60-60 120-30 50-60 120-20 60-50 130-10 70-50 130 0 60-20 100 20v60H0z"/><path fill="${c[4]}" d="M0 250h600v150H0z"/><path fill="${c[3]}" d="M210 268q90-34 180 0z"/><g fill="#e9dcb8" stroke="#10303f" stroke-width="3"><path d="M250 258v-44h100v44z"/><path d="M264 214v-36h72v36z"/><path d="M280 178v-28h40v28z"/><path d="M272 150l28-24 28 24z"/></g><g fill="#10303f"><path d="M262 258v-20a9 9 0 0 1 18 0v20zM291 258v-20a9 9 0 0 1 18 0v20zM320 258v-20a9 9 0 0 1 18 0v20zM278 214v-14a7 7 0 0 1 14 0v14zM308 214v-14a7 7 0 0 1 14 0v14z"/></g>${waves(285, 12)}<path d="M600 60q-120 0-190 80M600 90q-90 10-120 70" fill="none" stroke="#5b3b24" stroke-width="7"/><g fill="#d9482f">${range(18, i => `<circle cx="${420 + (i * 53) % 180}" cy="${66 + (i * 31) % 80}" r="11"/>`)}</g>`,
+    bay: c => `${karst(20, 260, 150, 130, c[2])}${karst(200, 260, 120, 90, c[2])}${karst(430, 260, 170, 150, c[2])}${karst(-40, 280, 170, 200, c[3])}${karst(300, 280, 130, 170, c[3])}${karst(500, 280, 150, 120, c[3])}<path fill="${c[4]}" d="M0 270h600v130H0z"/>${waves(290, 12)}${boat(215, 300, .85, '#c9482f')}`,
+    karst: c => `${karst(-20, 270, 180, 170, c[2])}${karst(190, 270, 150, 130, c[2])}${karst(420, 270, 200, 180, c[2])}${karst(110, 290, 150, 160, c[3])}${karst(350, 290, 130, 110, c[3])}<path fill="${c[4]}" d="M0 280h600v120H0z"/><path fill="#7db4b8" d="M250 280q90 40 10 70t-60 50h260q-20-40 30-64t-60-56z"/><g transform="translate(320 352)"><path fill="#5b2f1d" d="M-52 0q52 18 104 0l-10 14h-84z"/><path fill="#10303f" d="M-8 0q0-26 10-26t12 26z"/><path fill="#f3e3bd" d="M-16-22l18-14 18 14z"/></g>`,
+    cave: c => `<path fill="#e6f1d8" d="M0 0h600v400H0z"/>${karst(170, 270, 150, 130, c[2])}${karst(300, 270, 130, 100, '#7fa69a')}<path fill="${c[4]}" d="M0 262h600v138H0z"/>${waves(290, 9)}<g transform="translate(300 300)"><path fill="#b83a2a" d="M-60 0h120l-12 18h-96z"/><path fill="#f3e3bd" d="M-40-24h80v6h-80z"/><path stroke="#10303f" stroke-width="4" d="M-34-18v18M34-18v18"/></g><path fill="${c[3]}" fill-rule="evenodd" d="M0 0h600v400H0zM90 400C60 250 100 120 160 90l14 40 18-62 26 40 24-66 30 70 26-60 22 52 30-38 16 60 28-26c70 50 90 180 66 300z"/>`,
+    citadel: c => `<path fill="${c[2]}" d="M0 270q150-70 300-30t300-10v80H0z"/><path fill="${c[4]}" d="M0 330h600v70H0z"/><path fill="${c[3]}" d="M90 230h420v110H90z"/><g fill="#3a1d1a"><path d="M280 340v-52a20 20 0 0 1 40 0v52zM205 340v-42a15 15 0 0 1 30 0v42zM365 340v-42a15 15 0 0 1 30 0v42z"/></g><path fill="#f3e3bd" d="M170 190h260v40H170z"/><g stroke="${c[3]}" stroke-width="7">${range(9, i => `<path d="M${182 + i * 29.5} 190v40"/>`)}</g><path fill="#e0a52c" d="M140 194q26-6 40-34h240q14 28 40 34z"/><path fill="#f3e3bd" d="M220 134h160v26H220z"/><path fill="#e0a52c" d="M196 138q22-6 32-30h144q10 24 32 30z"/><path stroke="#10303f" stroke-width="4" d="M60 330V120"/><path fill="#d9482f" d="M62 122h54v34H62z"/>`,
+    lantern: c => `<g>${[[0, 150, 190], [150, 170, 170], [320, 160, 180], [480, 175, 165]].map(([x, w, h], i) => `<path fill="${i % 2 ? '#e29a2b' : c[3]}" d="M${x} ${330 - h}h${w}v${h}H${x}z"/><path fill="#6a3b22" d="M${x - 10} ${334 - h}l24-34h${w - 28}l24 34z"/><g fill="#2f5a4a"><path d="M${x + 24} ${368 - h}h34v44h-34zM${x + w - 60} ${368 - h}h34v44h-34z"/></g><path fill="#5b2f1d" d="M${x + w / 2 - 26} 256h52v74h-52z"/>`).join('')}</g><path fill="#17384c" d="M0 330h600v70H0z"/><g opacity=".6">${range(9, i => `<path stroke="${i % 2 ? '#f6b92b' : '#e2553d'}" stroke-width="6" stroke-linecap="round" d="M${40 + i * 64} 346v${22 + (i * 11) % 24}"/>`)}</g><path d="M0 40q150 80 300 30t300 10" fill="none" stroke="#f3e3bd" stroke-width="2.5"/><g>${[[50, 62, '#e2553d'], [130, 84, '#f6b92b'], [215, 86, '#74cae6'], [300, 72, '#e2553d'], [385, 56, '#f6b92b'], [470, 56, '#e78fa6'], [550, 68, '#e2553d']].map(([x, y, f]) => `<path stroke="#f3e3bd" stroke-width="2" d="M${x} ${y}v12"/><ellipse cx="${x}" cy="${y + 32}" rx="25" ry="21" fill="${f}"/><path fill="#6a3b22" d="M${x - 10} ${y + 9}h20v5h-20zM${x - 10} ${y + 50}h20v5h-20z"/><path stroke="${f}" stroke-width="3" d="M${x} ${y + 55}v14"/>`).join('')}</g>`,
+    pine: c => `<path fill="${c[2]}" d="M0 240q90-90 180-40t170-50 250 60v190H0z"/><path fill="#eaf1f1" opacity=".75" d="M0 236q120-30 260-8t340-14v34q-200 20-340 6T0 262z"/><path fill="${c[3]}" d="M0 300q140-80 290-30t310-30v160H0z"/><g transform="translate(390 262)"><path fill="#f6ead0" d="M-46 0h92v50h-92z"/><path fill="#a5402f" d="M-60 4L-18-46h36L60 4z"/><path fill="#5b2f1d" d="M-10 18h20v32h-20zM-36 14h16v16h-16zM20 14h16v16h-16zM22-44h12v20h-12z"/></g><path fill="${c[4]}" d="M0 350q160-50 320 0t280-20v70H0z"/>${[[40, 360, 1.5], [110, 350, 1.1], [180, 345, .8], [500, 350, 1.1], [565, 365, 1.6]].map(a => pine(...a, c[4])).join('')}`,
+    city: c => `<g fill="${c[2]}">${[[20, 120, 50], [80, 90, 44], [140, 140, 50], [420, 100, 46], [480, 60, 40], [535, 130, 60]].map(([x, y, w]) => `<path d="M${x} ${y}h${w}v220H${x}z"/>`).join('')}<path d="M480 60l20-46 20 46z"/></g><path fill="${c[3]}" d="M0 330h600v70H0z"/><path fill="#f6dfa3" d="M70 240h460v96H70z"/><path fill="#a5402f" d="M54 244l30-34h432l30 34z"/><path fill="#f6dfa3" stroke="#10303f" stroke-width="3" d="M252 116h96v220h-96z"/><path fill="#a5402f" d="M240 120l60-46 60 46z"/><circle cx="300" cy="158" r="25" fill="#fff" stroke="#10303f" stroke-width="4"/><path d="M300 142v16l11 7" fill="none" stroke="#10303f" stroke-width="4" stroke-linecap="round"/><g fill="#5b2f1d"><path d="M272 336v-60a28 28 0 0 1 56 0v60z"/>${range(4, i => `<path d="M${88 + i * 40} 336v-42a13 13 0 0 1 26 0v42zM${366 + i * 40} 336v-42a13 13 0 0 1 26 0v42z"/>`)}</g><g stroke="#fff" stroke-width="5" stroke-dasharray="34 24"><path d="M0 368h600"/></g>`,
+    river: c => `<path fill="${c[2]}" d="M0 220q80-40 160-10t170-20 270 20v60H0z"/>${palm(70, 262, .75)}${palm(545, 262, .85)}${palm(490, 258, .55)}<path fill="${c[3]}" d="M0 250q300-20 600 0v24H0z"/><path fill="${c[4]}" d="M0 264h600v136H0z"/>${waves(285, 10, '#fbe6c0')}${[[190, 305, 1, '#f6b92b'], [410, 330, 1.25, '#e2553d']].map(([x, y, s, f]) => `<g transform="translate(${x} ${y}) scale(${s})"><path stroke="#5b2f1d" stroke-width="4" d="M44 0v-92"/><circle cx="50" cy="-84" r="9" fill="${f}"/><path fill="#3f7d5a" d="M-18-34h48v30h-48z"/><g fill="${f}">${range(6, i => `<circle cx="${-60 + i * 9}" cy="${-6 - (i % 2) * 8}" r="8"/>`)}</g><path fill="#5b2f1d" d="M-92-10Q0 16 92-14L70 20h-138z"/><circle cx="-74" cy="0" r="4" fill="#fff"/></g>`).join('')}`,
+    beach: c => `<path fill="${c[2]}" d="M0 210h600v70H0z"/><path fill="${c[3]}" d="M0 240h600v90H0z"/><path fill="#5a8a78" d="M360 212q60-50 120-20t120 0v20z"/>${waves(252, 7)}<path fill="#fff" opacity=".7" d="M0 312q100-26 220 0t380-14v24H0z"/><path fill="${c[4]}" d="M0 326q120-24 240 0t360-10v84H0z"/>${boat(250, 250, .5, '#fff')}${palm(480, 372, 1.35)}${palm(550, 384, 1)}<g transform="translate(140 356)"><path stroke="#5b2f1d" stroke-width="5" d="M0 24v-70"/><path fill="#c9482f" d="M-56-36Q0-92 56-36z"/><path fill="#fff" d="M-20-36Q0-92 20-36z"/></g>`,
+  };
+  const art = p => `<svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="${p.c[0]}" d="M0 0h600v400H0z"/><circle cx="${p.scene === 'lantern' ? 300 : 210}" cy="${p.scene === 'lantern' ? 130 : 108}" r="${p.scene === 'lantern' ? 30 : 46}" fill="${p.c[1]}"/>${SCENES[p.scene](p.c)}</svg>`;
+
+  /* ---------- Tiện ích ---------- */
+  const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+  const toastEl = $('#toast');
+  let toastTimer;
+  const toast = msg => { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200); };
+  const copyText = async (text, done) => {
+    let ok = true;
+    try { await navigator.clipboard.writeText(text); } catch {
+      // Dự phòng khi trình duyệt chặn Clipboard API (mở file trực tiếp)
+      const back = document.activeElement;
+      const ta = Object.assign(document.createElement('textarea'), { value: text });
+      ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.append(ta); ta.select();
+      ok = document.execCommand('copy'); ta.remove(); back?.focus();
+    }
+    toast(ok ? done : 'Không sao chép được. Hãy bôi đen và nhấn Ctrl+C.');
+  };
+  const goTo = sel => {
+    const target = $(sel), h = $('h2', target);
+    h.tabIndex = -1;
+    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+    h.focus({ preventScroll: true });
+    history.replaceState(null, '', sel);
+  };
+  const fillSelect = (sel, value) => { sel.innerHTML = PLACES.map(p => `<option value="${p.id}">${p.name}</option>`).join(''); sel.value = value; };
+
+  /* ---------- Giao diện sáng / tối ---------- */
+  const root = document.documentElement;
+  const themeBtn = $('#theme-toggle');
+  const applyTheme = theme => {
+    root.dataset.theme = theme;
+    const label = theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
+    themeBtn.setAttribute('aria-label', label); themeBtn.title = label;
+    $('meta[name="theme-color"]').content = theme === 'dark' ? '#0d2331' : '#e3eef3';
+  };
+  applyTheme(root.dataset.theme);
+  themeBtn.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('pandora-theme', next); } catch { /* chế độ riêng tư: bỏ qua */ }
+  });
+
+  /* ---------- Đồng hồ, dấu bưu điện ---------- */
+  const pad = n => String(n).padStart(2, '0');
+  const tick = () => {
+    const d = new Date(), hms = [d.getHours(), d.getMinutes(), d.getSeconds()].map(pad).join(':');
+    const t = $('#clock-time'), c = $('#clock-date');
+    t.textContent = t.dateTime = hms;
+    c.textContent = `${d.getDay() ? `Thứ ${d.getDay() + 1}` : 'Chủ nhật'}, ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+    c.dateTime = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    $('#pm-day').textContent = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+    $('#pm-year').textContent = d.getFullYear();
+    setTimeout(tick, 1000 - d.getMilliseconds());
+  };
+  tick();
+
+  /* ---------- Menu trên điện thoại ---------- */
+  const menuBtn = $('#menu-btn'), nav = $('#site-nav');
+  const menuOpen = () => menuBtn.getAttribute('aria-expanded') === 'true';
+  const setMenu = open => { menuBtn.setAttribute('aria-expanded', String(open)); menuBtn.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu'); nav.classList.toggle('open', open); };
+  menuBtn.addEventListener('click', () => setMenu(!menuOpen()));
+  nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen()) { setMenu(false); menuBtn.focus(); } });
+  document.addEventListener('click', e => { if (menuOpen() && !e.target.closest('.site-header')) setMenu(false); });
+  matchMedia('(min-width: 1024px)').addEventListener('change', () => setMenu(false));
+
+  /* ---------- Bảng hướng dẫn ---------- */
+  const guide = $('#guide');
+  let opener = null, jumping = false;
+  $$('[data-open-guide]').forEach(b => b.addEventListener('click', () => { opener = b; guide.showModal(); }));
+  $('#guide-close').addEventListener('click', () => guide.close());
+  guide.addEventListener('click', e => { if (e.target === guide) guide.close(); });
+  guide.addEventListener('close', () => { if (!jumping) opener?.focus(); jumping = false; });
+  $$('.guide-list a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); jumping = true; guide.close(); goTo(a.getAttribute('href')); }));
+
+  /* ---------- Bưu thiếp và tem ---------- */
+  const stampsEl = $('#stamps'), postcard = $('#postcard');
+  stampsEl.innerHTML = PLACES.map(p => `<button class="stamp-btn" type="button" role="radio" aria-checked="false" aria-label="${p.name}" data-id="${p.id}"><span class="stamp">${art(p)}</span>${p.short || p.name}</button>`).join('');
+  const stampBtns = $$('.stamp-btn');
+  const showCard = (id, focus) => {
+    const p = byId[id];
+    $('#card-art').innerHTML = art(p);
+    const name = $('#card-name');
+    name.textContent = p.name;
+    name.style.setProperty('--len', Math.max(p.name.length, 6));
+    $('#card-note').textContent = `${p.note} Đẹp nhất: ${monthText(p.months)}.`;
+    stampBtns.forEach(b => { const on = b.dataset.id === id; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+    postcard.classList.remove('stamped'); void postcard.offsetWidth; postcard.classList.add('stamped');
+  };
+  // Gom tháng liền nhau: [1,2,3,11,12] → "tháng 11 đến tháng 3"
+  function monthText(ms) {
+    const runs = [];
+    for (const m of ms) { const r = runs.at(-1); if (r && r[1] === m - 1) r[1] = m; else runs.push([m, m]); }
+    if (runs.length > 1 && runs[0][0] === 1 && runs.at(-1)[1] === 12) runs[0][0] = runs.pop()[0];
+    return runs.map(([a, b]) => a === b ? `tháng ${a}` : `tháng ${a} đến tháng ${b}`).join(', ');
+  }
+  stampBtns.forEach((b, i) => {
+    b.addEventListener('click', () => showCard(b.dataset.id));
+    b.addEventListener('keydown', e => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      showCard(stampBtns[(i + step + stampBtns.length) % stampBtns.length].dataset.id, true);
+    });
+  });
+  showCard('hoi-an');
+
+  /* ---------- Bản đồ ---------- */
+  const W = 540, H = 622;
+  const X = lon => (lon - 101.05) * 38.5, Y = lat => (23.75 - lat) * 40;
+  // Đường biên và bờ biển giản lược [kinh độ, vĩ độ]
+  const OUTLINE = [[102.14, 22.4], [102.5, 22.75], [102.9, 22.5], [103.3, 22.75], [103.65, 22.78], [103.97, 22.5], [104.4, 22.75], [104.8, 22.95], [105.32, 23.38], [105.9, 22.95], [106.6, 22.9], [106.75, 22.8], [106.6, 22.35], [107, 21.93], [107.5, 21.6], [108.05, 21.53], [107.4, 21.2], [107.05, 20.95], [106.75, 20.65], [106.55, 20.25], [106, 19.95], [105.85, 19.4], [105.7, 18.9], [105.95, 18.4], [106.5, 17.95], [106.65, 17.45], [107.1, 17], [107.65, 16.55], [108.2, 16.2], [108.4, 15.85], [108.85, 15.35], [109.05, 14.7], [109.25, 13.8], [109.3, 13.1], [109.45, 12.85], [109.2, 12.25], [109.2, 11.7], [108.95, 11.35], [108.1, 10.9], [107.25, 10.4], [106.8, 10.35], [106.7, 9.9], [106.3, 9.5], [105.8, 9.2], [105.3, 8.75], [104.75, 8.6], [104.8, 9.2], [104.85, 9.8], [105.05, 10], [104.5, 10.35], [105.05, 10.9], [105.8, 10.95], [105.88, 11.3], [105.9, 11.65], [106.4, 11.7], [106.45, 11.95], [107, 12], [107.55, 12.35], [107.6, 13], [107.45, 13.8], [107.5, 14.6], [107.7, 15.3], [107.2, 15.9], [107.1, 16.3], [106.6, 16.6], [106.5, 16.95], [105.9, 17.5], [105.7, 17.7], [105.1, 18.4], [105.15, 18.7], [104.5, 18.95], [103.9, 19.3], [104.05, 19.65], [104.6, 19.65], [104.95, 19.9], [104.4, 20.4], [104.6, 20.6], [104.1, 20.95], [103.7, 20.7], [103.1, 20.9], [102.95, 21.6], [102.6, 21.9]];
+  const isles = (lon, lat, list) => list.map(([dx, dy, r]) => `<circle class="land" style="stroke-width:1.2" cx="${X(lon) + dx}" cy="${Y(lat) + dy}" r="${r}"/>`).join('');
+  const mapEl = $('#map');
+  mapEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
+    <g class="wave">${range(16, i => `<path d="M${330 + (i * 71) % 170} ${70 + i * 34}q7-7 14 0t14 0 14 0"/>`)}</g>
+    <path class="land" d="M${OUTLINE.map(([a, b]) => `${X(a).toFixed(1)} ${Y(b).toFixed(1)}`).join('L')}z"/>
+    <path class="land" d="M${X(103.95)} ${Y(10.45)}l8 5-3 18-6 0-4-14z"/>
+    ${isles(106.6, 8.7, [[0, 0, 3.5]])}${isles(107.4, 20.5, [[0, 0, 3], [9, -5, 2.5], [14, 4, 2]])}
+    ${isles(111.9, 16.5, [[-14, 2, 2.5], [-6, -6, 3], [4, 4, 3], [12, -5, 2.5], [18, 6, 2]])}
+    ${isles(113.6, 9.7, [[-34, -22, 2.5], [-20, -34, 2.5], [-8, -12, 3], [6, -26, 2.5], [14, 0, 3], [-18, 8, 2.5], [2, 16, 2.5], [22, 20, 2]])}
+    <text class="map-text" text-anchor="middle" x="${X(111.9)}" y="${Y(16.5) + 30}">Hoàng Sa</text>
+    <text class="map-text" text-anchor="middle" x="${X(113.2)}" y="${Y(9.7) + 44}">Trường Sa</text>
+    <text class="sea-text" text-anchor="middle" x="${X(112)}" y="${Y(13.1)}">Biển Đông</text>
+    <polyline class="route" id="route"/></svg>` +
+    PLACES.map(p => `<button class="pin lbl-${p.side}" type="button" data-id="${p.id}" aria-pressed="false" style="left:${(X(p.lon) / W * 100).toFixed(2)}%;top:${(Y(p.lat) / H * 100).toFixed(2)}%"><span>${p.short || p.name}</span></button>`).join('');
+  const monthSel = $('#month');
+  monthSel.innerHTML = '<option value="0">Tháng nào cũng được</option>' + range(12, i => `<option value="${i + 1}">Tháng ${i + 1}</option>`);
+  monthSel.value = String(new Date().getMonth() + 1);
+  $('#interests').innerHTML = Object.entries(TAGS).map(([k, v]) => `<label class="chip"><input type="checkbox" name="interest" value="${k}"><span>${v}</span></label>`).join('');
+  let current = null;
+  const renderPlace = id => {
+    current = id;
+    const p = byId[id];
+    $$('.pin').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+    $('#place').innerHTML = `<div class="place-art">${art(p)}</div><h3>${p.name}</h3><p>${p.note}</p>
+      <div class="months" role="img" aria-label="Mùa đẹp: ${monthText(p.months)}">${range(12, i => `<span class="${p.months.includes(i + 1) ? 'good' : ''}">${i + 1}</span>`)}</div>
+      <dl><dt>Mùa đẹp</dt><dd>${monthText(p.months)}</dd><dt>Nên xem</dt><dd>${p.see}</dd><dt>Nên thử</dt><dd>${p.food}</dd></dl>
+      <div class="place-actions"><button class="btn btn-sm" type="button" data-act="add">Thêm vào lịch trình</button><button class="btn btn-line btn-sm" type="button" data-act="write">Viết bài</button><button class="btn btn-line btn-sm" type="button" data-act="talk">Soạn thuyết minh</button></div>`;
+  };
+  const filterMap = () => {
+    const m = +monthSel.value, tags = $$('input[name="interest"]:checked').map(i => i.value);
+    const hits = PLACES.filter(p => (!m || p.months.includes(m)) && tags.every(t => p.tags.includes(t)));
+    $$('.pin').forEach(b => {
+      const on = hits.includes(byId[b.dataset.id]);
+      b.classList.toggle('off', !on);
+      b.setAttribute('aria-label', `${byId[b.dataset.id].name}${on ? '' : ', không khớp bộ lọc'}`);
+    });
+    $('#match').textContent = hits.length ? `${hits.length} nơi hợp với lựa chọn của bạn` : 'Chưa có nơi nào khớp hết. Thử bỏ bớt một sở thích hoặc đổi tháng.';
+    if (hits.length && !hits.some(p => p.id === current)) renderPlace(hits[0].id);
+    else if (!current) renderPlace('hoi-an');
+  };
+  monthSel.addEventListener('change', filterMap);
+  $('#interests').addEventListener('change', filterMap);
+  mapEl.addEventListener('click', e => { const b = e.target.closest('.pin'); if (b) renderPlace(b.dataset.id); });
+  $('#place').addEventListener('click', e => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act === 'add') addStop(current);
+    if (act === 'write') { $('#write-place').value = current; $('#notes').value = ''; draft(); goTo('#viet-bai'); }
+    if (act === 'talk') { $('#talk-place').value = current; buildScript(); goTo('#thuyet-minh'); }
+  });
+  filterMap();
+
+  /* ---------- Lịch trình ---------- */
+  const MAX_STOPS = 5, MAX_DAYS = 3;
+  let stops = [{ id: 'hue', days: 2 }, { id: 'hoi-an', days: 2 }], people = 2;
+  const stopsEl = $('#stops'), addSel = $('#add-place');
+  const km = (a, b) => {
+    const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+    return Math.round(12742 * Math.asin(Math.sqrt(h)) / 5) * 5;
+  };
+  // Giá chặng minh hoạ mỗi người, theo khoảng cách
+  const legCost = d => d < 250 ? 300000 : d < 450 ? 550000 : 1700000;
+  let itinText = '';
+  function renderTrip(focusKey) {
+    stopsEl.innerHTML = stops.map((s, i) => { const n = byId[s.id].name; return `<li class="stop"><b>${n}</b>
+      <div class="stepper" role="group" aria-label="Số ngày ở ${n}"><button class="mini" type="button" data-do="less" data-id="${s.id}" aria-label="Bớt một ngày ở ${n}" ${s.days <= 1 ? 'disabled' : ''}>−</button><output>${s.days} ngày</output><button class="mini" type="button" data-do="more" data-id="${s.id}" aria-label="Thêm một ngày ở ${n}" ${s.days >= MAX_DAYS ? 'disabled' : ''}>+</button></div>
+      <div class="stop-tools"><button class="mini" type="button" data-do="up" data-id="${s.id}" aria-label="Chuyển ${n} lên trước" ${i ? '' : 'disabled'}>Lên</button><button class="mini" type="button" data-do="down" data-id="${s.id}" aria-label="Chuyển ${n} xuống sau" ${i < stops.length - 1 ? '' : 'disabled'}>Xuống</button><button class="mini" type="button" data-do="remove" data-id="${s.id}" aria-label="Bỏ ${n} khỏi lịch trình">Bỏ</button></div></li>`; }).join('');
+    $('#stops-empty').hidden = stops.length > 0;
+    const left = PLACES.filter(p => !stops.some(s => s.id === p.id));
+    const keep = addSel.value;
+    addSel.innerHTML = left.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+    if (left.some(p => p.id === keep)) addSel.value = keep;
+    const full = stops.length >= MAX_STOPS;
+    addSel.disabled = $('#add-stop').disabled = full;
+    $('#sort-stops').disabled = stops.length < 2;
+    $('#people').textContent = `${people} người`;
+    $('#people-down').disabled = people <= 1; $('#people-up').disabled = people >= 10;
+    $('#route').setAttribute('points', stops.map(s => `${X(byId[s.id].lon).toFixed(1)},${Y(byId[s.id].lat).toFixed(1)}`).join(' '));
+
+    const box = $('#itinerary');
+    if (!stops.length) { itinText = ''; box.innerHTML = '<p class="empty" style="border:0">Thêm ít nhất một điểm dừng để xem lịch trình.</p>'; }
+    else {
+      const slow = radio('pace') === 'slow', perDay = +radio('budget');
+      let day = 0, dist = 0, travel = 0, html = '';
+      const lines = [];
+      stops.forEach((s, i) => {
+        const p = byId[s.id];
+        if (i) {
+          const prev = byId[stops[i - 1].id], d = km(prev, p);
+          dist += d; travel += legCost(d);
+          html += `<li class="leg">Di chuyển ${prev.name} tới ${p.name}, khoảng ${fmt(d)} km đường chim bay</li>`;
+          lines.push(`Di chuyển: ${prev.name} tới ${p.name} (khoảng ${fmt(d)} km đường chim bay)`);
+        }
+        for (let k = 0; k < s.days; k++) {
+          day++;
+          const [a, b, c] = p.days[k].split('|');
+          const parts = slow ? [['Sáng', a], ['Chiều', b], ['Tối', 'Nghỉ ngơi, tự do dạo chơi']] : [['Sáng', a], ['Chiều', b], ['Tối', c]];
+          html += `<li class="day"><h3>Ngày ${day} <span>${p.name}</span></h3><dl>${parts.map(([t, v]) => `<dt>${t}</dt><dd>${v}</dd>`).join('')}</dl></li>`;
+          lines.push(`Ngày ${day} - ${p.name}`, ...parts.map(([t, v]) => `  ${t}: ${v}`));
+        }
+      });
+      const cost = (perDay * day + travel) * people;
+      box.innerHTML = `<dl class="totals"><div><dt>Thời gian</dt><dd>${day} ngày</dd></div><div><dt>Điểm dừng</dt><dd>${stops.length} nơi</dd></div><div><dt>Quãng đường chim bay</dt><dd>${dist ? `${fmt(dist)} km` : 'Một nơi'}</dd></div><div><dt>Ước tính cho ${people} người</dt><dd>${fmt(cost)}đ</dd></div></dl>
+        <ol class="days">${html}</ol><div class="itin-foot"><p class="hint">Chi phí là số minh hoạ, gồm ăn ở, đi lại tại chỗ và chặng giữa các điểm dừng. Chưa tính đường từ nhà bạn.</p><button class="btn btn-sm" type="button" id="copy-trip">Sao chép lịch trình</button></div>`;
+      itinText = [`Lịch trình ${day} ngày: ${stops.map(s => byId[s.id].name).join(', ')}`, `Ước tính cho ${people} người: ${fmt(cost)}đ (minh hoạ)`, '', ...lines].join('\n');
+    }
+    // Vẽ lại danh sách làm mất focus: trả về đúng nút, hoặc nút còn dùng được của điểm dừng đó
+    if (focusKey) {
+      const [act, id] = focusKey.split(':');
+      const btn = $(`[data-do="${act}"][data-id="${id}"]:not(:disabled)`) || $(`[data-id="${id}"]:not(:disabled)`, stopsEl) || (addSel.disabled ? null : addSel);
+      btn?.focus();
+    }
+  }
+  function addStop(id) {
+    const name = byId[id].name;
+    if (stops.some(s => s.id === id)) return toast(`${name} đã có trong lịch trình`);
+    if (stops.length >= MAX_STOPS) return toast(`Lịch trình đã đủ ${MAX_STOPS} điểm dừng. Bỏ bớt một nơi trước nhé.`);
+    stops.push({ id, days: 1 });
+    renderTrip();
+    toast(`Đã thêm ${name} vào lịch trình`);
+  }
+  stopsEl.addEventListener('click', e => {
+    const b = e.target.closest('[data-do]');
+    if (!b) return;
+    const { do: act, id } = b.dataset, i = stops.findIndex(s => s.id === id);
+    if (act === 'less') stops[i].days--;
+    if (act === 'more') stops[i].days++;
+    if (act === 'up') [stops[i - 1], stops[i]] = [stops[i], stops[i - 1]];
+    if (act === 'down') [stops[i + 1], stops[i]] = [stops[i], stops[i + 1]];
+    if (act === 'remove') stops.splice(i, 1);
+    renderTrip(`${act}:${id}`);
+  });
+  $('#add-stop').addEventListener('click', () => addStop(addSel.value));
+  $('#sort-stops').addEventListener('click', () => { stops.sort((a, b) => byId[b.id].lat - byId[a.id].lat); renderTrip(); toast('Đã xếp từ Bắc vào Nam'); });
+  $$('input[name="pace"], input[name="budget"]').forEach(i => i.addEventListener('change', () => renderTrip()));
+  $('#people-down').addEventListener('click', () => { people--; renderTrip(); if (people <= 1) $('#people-up').focus(); });
+  $('#people-up').addEventListener('click', () => { people++; renderTrip(); if (people >= 10) $('#people-down').focus(); });
+  $('#itinerary').addEventListener('click', e => { if (e.target.closest('#copy-trip')) copyText(itinText, 'Đã sao chép lịch trình'); });
+  renderTrip();
+
+  /* ---------- Viết bài từ ghi chú ---------- */
+  const writeSel = $('#write-place'), notesEl = $('#notes');
+  fillSelect(writeSel, 'hoi-an');
+  let variant = 0, draftText = '';
+  const OPEN = {
+    story: [p => `Có những nơi mình nhớ bằng ảnh. ${p} thì mình nhớ bằng một buổi rất cụ thể.`, p => `Nếu chỉ được giữ lại một đoạn của chuyến đi ${p}, mình sẽ giữ đoạn này.`, p => `Mình tới ${p} mà không mang theo kỳ vọng gì, và có lẽ vì vậy mà nhớ lâu.`],
+    fun: [p => `Kế hoạch đi ${p} của mình rất chi tiết. Thực tế thì có ý kiến khác.`, p => `Mình đi ${p} để nghỉ ngơi. Đôi chân mình xin phép không đồng tình.`, p => `Cảnh báo: bài này có thể khiến bạn mở ứng dụng đặt vé đi ${p}.`],
+    info: [p => `Dưới đây là những điều mình ghi lại ở ${p}, gọn để bạn tiện lên kế hoạch.`, p => `Bạn sắp đi ${p}? Đây là phần ghi chú thực tế từ chuyến của mình.`, p => `Tóm tắt nhanh chuyến ${p}, theo đúng thứ tự mình đã trải qua.`],
+  };
+  const CLOSE = {
+    story: ['Phần còn lại của chuyến đi, mình kể tiếp bên dưới.', 'Chuyện chỉ có vậy, mà mình cứ nhớ hoài.', 'Đó là lý do mình ngồi viết bài này.'],
+    fun: ['Còn bao nhiêu chuyện dở khóc dở cười nữa, mời bạn kéo xuống.', 'Và đó mới chỉ là ngày đầu tiên.', 'Ví thì mỏng đi, chuyện kể thì dày thêm.'],
+    info: ['Chi tiết từng chặng nằm ở phần dưới.', 'Lưu lại để dùng khi bạn lên lịch.', 'Có gì thay đổi, mình sẽ cập nhật vào bài.'],
+  };
+  const TITLE = { story: [p => `${p}, một buổi mình còn nhớ`, p => `Chuyện mình mang về từ ${p}`, p => `Ở ${p}, đi chậm lại một chút`], fun: [p => `${p} và kế hoạch không đi theo kế hoạch`, p => `Mình đã “nghỉ ngơi” ở ${p} thế nào`, p => `${p}: đi một lần, kể mười lần`], info: [p => `Đi ${p}: những điều mình ghi lại`, p => `Ghi chú thực tế cho chuyến ${p}`, p => `${p} trong vài dòng ngắn gọn`] };
+  const sentence = s => { s = s.trim().replace(/^[-•*]\s*/, ''); s = s.charAt(0).toLocaleUpperCase('vi') + s.slice(1); return /[.!?…]$/.test(s) ? s : s + '.'; };
+  const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+  function draft() {
+    const p = byId[writeSel.value], tone = radio('tone'), format = radio('format');
+    const notes = notesEl.value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 6).map(sentence);
+    const v = variant % 3, body = $('#draft'), checks = $('#draft-checks');
+    $('#draft-stamp').innerHTML = art(p);
+    body.className = `draft${format === 'card' ? ' hand' : ''}`;
+    body.replaceChildren(); checks.replaceChildren();
+    const has = notes.length > 0;
+    $('#copy-draft').disabled = $('#redraft').disabled = !has;
+    if (!has) {
+      draftText = '';
+      $('#draft-title').textContent = `Bản nháp về ${p.name}`;
+      body.append(el('p', 'Ghi ít nhất một chi tiết ở ô bên cạnh, bản nháp sẽ hiện ở đây.'));
+      checks.append(el('li', 'Thử bắt đầu bằng một thứ bạn nghe, ngửi hoặc nếm được.'));
+      return;
+    }
+    let title = '', paras = [];
+    if (format === 'blog') {
+      title = TITLE[tone][v](p.name);
+      paras = tone === 'info' ? [OPEN.info[v](p.name), ...notes, CLOSE.info[v]] : [OPEN[tone][v](p.name), notes.join(' '), CLOSE[tone][v]];
+    } else if (format === 'caption') {
+      title = 'Caption cho bài đăng';
+      const tag = plain(p.name).replace(/[^a-z]/gi, '').toLowerCase();
+      paras = [notes[v % notes.length], tone === 'info' ? `Ghi chú nhanh từ ${p.name}. Lưu lại cho chuyến tới nhé.` : tone === 'fun' ? `${p.name} thắng, lịch trình của mình thua.` : `${p.name}, và một ngày mình không muốn quên.`, `#${tag} #dulichvietnam #xedich`];
+    } else {
+      title = `Bưu thiếp từ ${p.name}`;
+      const hi = ['Bạn thân mến,', 'Gửi bạn ở nhà,', 'Chào bạn,'][v], bye = { story: 'Hẹn gặp, mình sẽ kể kỹ hơn.', fun: 'Quà thì chưa chắc, chuyện thì chắc chắn có.', info: `Bạn đi thì nhớ canh mùa đẹp: ${monthText(p.months)}.` }[tone];
+      paras = [hi, `Mình đang ở ${p.name}. ${notes.slice(0, 3).join(' ')}`, bye];
+    }
+    $('#draft-title').textContent = title;
+    paras.forEach(t => body.append(el('p', t)));
+    draftText = (format === 'blog' ? [title, ...paras] : paras).join('\n\n');
+    const raw = plain(notesEl.value).toLowerCase(), tips = [];
+    if (!/\d/.test(raw)) tips.push('Thêm một con số: giờ đi, giá món hoặc quãng đường.');
+    if (!/(mui|tieng|vi |nong|lanh|ngot|cay|man|thom|am |mua|gio)/.test(raw + ' ')) tips.push('Thêm một chi tiết giác quan: mùi, tiếng động, nhiệt độ.');
+    if (!/(co |chu |anh |chi |ong |ba |em |ban |nguoi)/.test(raw + ' ')) tips.push('Bạn đã gặp ai? Một người cụ thể làm câu chuyện sống hơn.');
+    if (notes.length < 3) tips.push('Ghi thêm một, hai dòng để bài có mở và có kết.');
+    if (!tips.length) tips.push('Ghi chú đã khá đủ. Hãy đọc to bản nháp và sửa lại theo giọng của bạn.');
+    tips.slice(0, 3).forEach(t => checks.append(el('li', t)));
+  }
+  notesEl.addEventListener('input', draft);
+  $('#write-form').addEventListener('change', draft);
+  $('#write-form').addEventListener('submit', e => e.preventDefault());
+  $('#redraft').addEventListener('click', () => { variant++; draft(); });
+  $('#copy-draft').addEventListener('click', () => copyText(draftText, 'Đã sao chép bản nháp'));
+  draft();
+
+  /* ---------- Thuyết minh và máy nhắc chữ ---------- */
+  const talkSel = $('#talk-place'), scriptEl = $('#script'), playBtn = $('#play'), speed = $('#speed');
+  fillSelect(talkSel, 'hue');
+  const GROUPS = {
+    kids: { open: p => `Chào các bạn! Hôm nay chúng ta sẽ làm nhà thám hiểm ở ${p}. Ai sẵn sàng thì giơ tay nào!`, ask: p => `Bây giờ là câu đố. Trong những điều vừa nghe về ${p}, bạn nào nhắc lại được một điều? Bạn trả lời đúng sẽ đi đầu hàng.`, end: 'Các bạn nhớ đi theo nhóm, không chạy xa. Chúng ta đi tiếp nhé!' },
+    family: { open: p => `Xin chào cả nhà, chào mừng mọi người đến với ${p}. Các bé có thể đứng lên phía trước để nhìn cho rõ.`, ask: () => 'Mời cả nhà chọn một góc mình thích nhất và chụp chung một tấm ảnh. Sau đó, mỗi người kể một điều vừa nhìn thấy.', end: 'Chúng ta có mười lăm phút tự do. Cả nhà giữ liên lạc và gặp lại tại đây nhé.' },
+    senior: { open: p => `Kính chào các bác, các cô chú. Rất vui được đồng hành cùng đoàn ở ${p} hôm nay. Chúng ta sẽ đi chậm và có chỗ nghỉ dọc đường.`, ask: p => `Trong đoàn mình, có bác nào từng ghé ${p} trước đây chưa ạ? Nếu được, mời bác chia sẻ một kỷ niệm với đoàn.`, end: 'Phía trước có chỗ ngồi râm mát. Mời các bác nghỉ chân ít phút rồi chúng ta đi tiếp ạ.' },
+  };
+  let sents = [], pos = 0, timer = null, scriptText = '';
+  const count = s => s.trim().split(/\s+/).length;
+  const mmss = sec => sec < 60 ? `${sec} giây` : `${Math.floor(sec / 60)} phút${sec % 60 ? ` ${sec % 60} giây` : ''}`;
+  const showTime = () => {
+    $('#speed-out').textContent = `${speed.value} tiếng mỗi phút`;
+    $('#script-time').textContent = `Khoảng ${mmss(Math.round(count(scriptText) / speed.value * 60 / 5) * 5)}`;
+  };
+  const mark = () => {
+    sents.forEach((s, i) => { s.classList.toggle('now', !!timer && i === pos); s.classList.toggle('said', i < pos); });
+    const s = sents[pos];
+    if (timer && s) scriptEl.scrollTo({ top: s.offsetTop - scriptEl.clientHeight / 3, behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
+  const stop = () => { clearTimeout(timer); timer = null; playBtn.textContent = pos > 0 && pos < sents.length ? 'Nói tiếp' : 'Tập nói'; mark(); };
+  const step = () => {
+    if (pos >= sents.length) { pos = 0; stop(); toast('Xong bài. Bạn nói tốt lắm!'); return; }
+    // nghỉ thêm nửa giây giữa hai câu
+    timer = setTimeout(() => { pos++; step(); }, count(sents[pos].textContent) / speed.value * 60000 + 500);
+    mark();
+  };
+  function buildScript() {
+    clearTimeout(timer); timer = null; pos = 0;
+    const p = byId[talkSel.value], g = GROUPS[radio('group')];
+    const paras = [g.open(p.name), ...p.facts.slice(0, +radio('length')), g.ask(p.name), g.end];
+    scriptText = paras.join('\n\n');
+    scriptEl.replaceChildren(...paras.map(t => {
+      const para = el('p');
+      t.match(/[^.!?]+[.!?]+/g).forEach((s, i) => { if (i) para.append(' '); para.append(el('span', s.trim())); });
+      return para;
+    }));
+    sents = $$('span', scriptEl);
+    scriptEl.scrollTop = 0;
+    $('#script-title').textContent = `Thuyết minh: ${p.name}`;
+    playBtn.textContent = 'Tập nói';
+    showTime();
+  }
+  talkSel.addEventListener('change', buildScript);
+  $$('input[name="group"], input[name="length"]').forEach(i => i.addEventListener('change', buildScript));
+  speed.addEventListener('input', showTime);
+  playBtn.addEventListener('click', () => { if (timer) stop(); else { playBtn.textContent = 'Tạm dừng'; step(); } });
+  $('#rewind').addEventListener('click', () => { pos = 0; stop(); scriptEl.scrollTop = 0; });
+  $('#copy-script').addEventListener('click', () => copyText(scriptText, 'Đã sao chép lời thuyết minh'));
+  buildScript();
+
+  /* ---------- Hỏi đáp ---------- */
+  $$('.faq-btn').forEach(b => b.addEventListener('click', () => {
+    const open = b.getAttribute('aria-expanded') === 'true';
+    b.setAttribute('aria-expanded', String(!open));
+    document.getElementById(b.getAttribute('aria-controls')).hidden = open;
+  }));
+
+  /* ---------- Đăng ký (mô phỏng) ---------- */
+  $('#signup-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#su-name'), email = $('#su-email');
+    const check = (input, bad, msg) => { $(`#${input.id}-err`).textContent = bad ? msg : ''; input.setAttribute('aria-invalid', String(bad)); return bad; };
+    const badName = check(name, name.value.trim().length < 2, 'Nhập tên có ít nhất 2 ký tự.');
+    const badMail = check(email, !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim()), 'Email chưa đúng, ví dụ: ban@email.com');
+    if (badName || badMail) { (badName ? name : email).focus(); return; }
+    $('#sent-text').textContent = `Chào ${name.value.trim()}, bộ công cụ cho ${radio('role')} đã sẵn sàng. Đây là bản mô phỏng nên không có email nào được gửi.`;
+    e.target.hidden = true;
+    const sent = $('#sent'); sent.hidden = false; sent.focus();
+  });
+})();
+</script>
+</body>
+</html>
