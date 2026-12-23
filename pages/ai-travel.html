@@ -290,12 +290,22 @@
   .totals dt { color: var(--muted); font-size: 1rem; }
   .totals dd { margin: 0; font-size: 1.35rem; font-weight: 800; line-height: 1.25; }
   .days { list-style: none; margin: 0; padding: 0 clamp(.9rem, 3vw, 1.4rem); }
-  .day { padding: 1.1rem 0; border-bottom: 1px solid var(--line); display: grid; gap: .5rem; }
+  .day { padding: 1.2rem 0; border-bottom: 1px solid var(--line); display: grid; gap: .7rem; }
+  .day h3, .leg { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .1rem 1rem; }
   .day h3 span { font-weight: 500; color: var(--muted); }
-  .day dl { margin: 0; display: grid; grid-template-columns: 3.2rem 1fr; gap: .25rem .6rem; }
+  .day dl { margin: 0; display: grid; gap: .35rem; }
+  .day dl div { display: grid; grid-template-columns: 3.2rem 1fr; gap: .6rem; }
   .day dt { color: var(--brick); font-weight: 700; }
   .day dd { margin: 0; }
   .leg { padding: .6rem 0; font-style: italic; color: var(--muted); border-bottom: 1px solid var(--line); }
+  /* Khung đủ rộng: ba buổi thành ba cột đều nhau */
+  .itinerary { container-type: inline-size; }
+  @container (min-width: 480px) {
+    .day dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+    .day dl div { grid-template-columns: 1fr; align-content: start; gap: .1rem; padding: 0 1rem; border-left: 1px solid var(--line); }
+    .day dl div:first-child { padding-left: 0; border-left: 0; }
+    .day dl div:last-child { padding-right: 0; }
+  }
   .itin-foot { padding: 1.1rem clamp(.9rem, 3vw, 1.4rem); display: grid; gap: .8rem; justify-items: start; }
 
   /* ---------- Viết bài: mặt sau bưu thiếp ---------- */
@@ -346,8 +356,8 @@
   .signup .chip input:checked + span { background: var(--sun); border-color: var(--sun); color: #10303f; }
   .signup .err { color: #ffb5a6; }
   .signup :focus-visible, .signup .chip input:focus-visible + span { outline-color: var(--sun); }
-  .signup .btn { background: var(--sun); border-color: var(--sun); color: #10303f; justify-self: start; }
-  .signup .btn:hover { background: #ffd05c; border-color: #ffd05c; }
+  .signup .btn { background: #cf4431; border-color: #cf4431; color: #fff; justify-self: start; }
+  .signup .btn:hover { background: #b83a2a; border-color: #b83a2a; }
   .sent { padding: 1.6rem; background: #fff; color: #10303f; display: grid; gap: .7rem; }
   .sent p:first-child { font-family: var(--font-hand); font-size: 1.4rem; line-height: 1.8; }
   .site-footer { padding: 1.6rem 0; font-size: 1.02rem; color: var(--muted); }
@@ -648,7 +658,7 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
 </main>
 
 <footer class="site-footer"><div class="wrap footer-row">
-  <span>© 2026 Jin. Thương hiệu hư cấu trong bộ sưu tập trang mẫu.</span>
+  <span>© 2026 Jin.</span>
   <a href="../index.html">← Về trang mục lục</a>
 </div></footer>
 
@@ -737,6 +747,7 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
       days: ['Tắm biển Bãi Sao|Nhà thùng nước mắm|Ngắm hoàng hôn ở Dinh Cậu', 'Lặn ngắm san hô ở quần đảo An Thới|Làng chài Hàm Ninh|Ăn gỏi cá trích', 'Vườn tiêu|Đường rừng vườn quốc gia Phú Quốc|Dạo chợ đêm Dương Đông'],
       facts: ['Phú Quốc là hòn đảo lớn nhất Việt Nam, nằm trong vịnh Thái Lan.', 'Nước mắm Phú Quốc được ủ từ cá cơm và muối trong những thùng gỗ lớn, thường khoảng một năm.', 'Bờ tây của đảo, như Bãi Trường hay Dinh Cậu, là nơi ngắm mặt trời lặn xuống biển.', 'Vườn quốc gia Phú Quốc trải rộng hơn ba mươi nghìn héc-ta ở phía bắc và đông bắc đảo.'] },
   ];
+  PLACES.sort((a, b) => b.lat - a.lat); // từ Bắc vào Nam
   const byId = Object.fromEntries(PLACES.map(p => [p.id, p]));
   const TAGS = { bien: 'Biển đảo', nui: 'Núi rừng', amthuc: 'Ẩm thực', disan: 'Di sản' };
 
@@ -978,7 +989,7 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
     $('#route').setAttribute('points', route.map(p => `${X(p.lon).toFixed(1)},${Y(p.lat).toFixed(1)}`).join(' '));
 
     const box = $('#itinerary');
-    if (!stops.length) { itinText = ''; box.innerHTML = '<div class="empty" style="border:0"><p>Chọn nơi xuất phát và Nơi đến 1 để xem lịch trình từng ngày.</p><button class="btn btn-line btn-sm" type="button" id="sample-trip">Xem thử chuyến từ Hà Nội đi Huế, Hội An</button></div>'; }
+    if (!stops.length) { itinText = ''; box.innerHTML = '<div class="empty" style="border:0"><p>Chọn nơi xuất phát và nơi đến 1 để xem lịch trình từng ngày.</p><button class="btn btn-line btn-sm" type="button" id="sample-trip">Xem thử chuyến từ Hà Nội đi Huế, Hội An</button></div>'; }
     else {
       const slow = radio('pace') === 'slow', perDay = +radio('budget');
       let day = 0, dist = 0, travel = 0, html = '';
@@ -988,7 +999,7 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
         const d = km(from, to), c = legCost(d);
         dist += d; travel += c;
         legs.push([`${from.name} → ${to.name}`, `khoảng ${fmt(d)} km, ${fmt(c)}đ × ${people} người`, c * people]);
-        html += `<li class="leg">${verb} ${from.name} tới ${to.name}, khoảng ${fmt(d)} km đường chim bay</li>`;
+        html += `<li class="leg"><span>${verb} ${from.name} tới ${to.name}</span> <span>khoảng ${fmt(d)} km đường chim bay</span></li>`;
         lines.push(`${verb} ${from.name} tới ${to.name} (khoảng ${fmt(d)} km đường chim bay)`);
       };
       if (origin) move(origin, byId[stops[0].id], 'Xuất phát từ');
@@ -999,7 +1010,7 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
           day++;
           const [a, b, c] = p.days[k].split('|');
           const parts = slow ? [['Sáng', a], ['Chiều', b], ['Tối', 'Nghỉ ngơi, tự do dạo chơi']] : [['Sáng', a], ['Chiều', b], ['Tối', c]];
-          html += `<li class="day"><h3>Ngày ${day} <span>${p.name}</span></h3><dl>${parts.map(([t, v]) => `<dt>${t}</dt><dd>${v}</dd>`).join('')}</dl></li>`;
+          html += `<li class="day"><h3>Ngày ${day} <span>${p.name}</span></h3><dl>${parts.map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl></li>`;
           lines.push(`Ngày ${day} - ${p.name}`, ...parts.map(([t, v]) => `  ${t}: ${v}`));
         }
       });
