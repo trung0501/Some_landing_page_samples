@@ -281,6 +281,7 @@
   .section { padding-block: var(--section); }
   .section-alt { background: var(--sheet); border-block: 1px solid var(--line); }
   .section-head { max-width: 40rem; margin-bottom: clamp(2rem, 5vw, 3rem); }
+  .section-head.wide { max-width: none; } /* đủ chỗ thì đoạn giới thiệu nằm trọn một dòng */
   .section-head h2 { font-size: clamp(1.9rem, 5vw, 2.9rem); font-variation-settings: "opsz" 60; text-wrap: balance; }
   /* "sáng thứ Bảy" luôn đi liền; ngắt thường để dòng đầu là "Một bài mỗi" */
   #sub-title { text-wrap: wrap; }
@@ -563,7 +564,7 @@
   <!-- Bài viết -->
   <section class="section section-alt" id="bai-viet" aria-labelledby="posts-title">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head wide">
         <h2 id="posts-title">Bài viết</h2>
         <p>Mỗi bài là một cách dùng AI đã thử thật, kèm câu lệnh và lỗi hay gặp. Lọc theo kỹ năng bạn đang cần.</p>
       </div>
@@ -614,7 +615,7 @@
   <!-- Câu lệnh mẫu -->
   <section class="section" id="cau-lenh" aria-labelledby="prompts-title">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head wide">
         <h2 id="prompts-title">Câu lệnh mẫu để dán vào AI</h2>
         <p>Viết bằng tiếng Anh để AI trả lời bằng tiếng Anh. Phần chữ đỏ là chỗ bạn thay bằng nội dung của mình.</p>
       </div>
