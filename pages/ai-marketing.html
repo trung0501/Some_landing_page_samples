@@ -407,6 +407,61 @@
   .advice strong { display: block; font-family: var(--font-display); font-size: 1.1rem; margin-bottom: .25rem; }
   .cal-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 
+  /* ---------- Bài viết gần đây: phiếu báo cáo ghim trên bảng ---------- */
+  .cases {
+    --bar-rest: #8f8370; list-style: none; margin: 0; padding: clamp(1.4rem, 3vw, 2.2rem) clamp(.8rem, 3vw, 2.2rem); display: grid; gap: clamp(1.6rem, 3vw, 2.2rem);
+    border: 2px solid var(--edge); border-radius: var(--radius); background: var(--paper-2) radial-gradient(var(--dots) 1px, transparent 1.3px) 0 0 / 18px 18px;
+  }
+  @media (min-width: 820px) { .cases { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .case {
+    position: relative; min-width: 0; padding: 1.7rem clamp(1.1rem, 3vw, 1.6rem) 1.3rem; border-radius: 4px; background: var(--card);
+    box-shadow: 0 12px 20px -12px rgba(31, 27, 22, .5); display: flex; flex-direction: column; gap: 1rem; transition: transform .2s;
+  }
+  .case::before { /* đinh ghim, cùng kiểu với giấy note ở đầu trang */
+    content: ""; position: absolute; top: -7px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+    background: var(--coral); box-shadow: inset -3px -3px 0 rgba(31, 27, 22, .25);
+  }
+  .case:hover { transform: translateY(-3px); }
+  .case:has(:focus-visible) { outline: 3px solid var(--coral-ink); outline-offset: 3px; }
+  .case-open { padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+  .case-open:focus-visible { outline: none; }
+  .case-open::after { content: ""; position: absolute; inset: 0; z-index: 1; } /* cả phiếu bấm được */
+  .case:hover .case-open { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .case h3 { font-size: clamp(1.25rem, 2.6vw, 1.45rem); line-height: 1.22; text-wrap: balance; }
+  .case-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .3rem .8rem; margin: 0; font-size: .84rem; color: var(--muted); }
+  .sample-tag { padding: .1rem .55rem; border: 1px solid var(--field-line); border-radius: 4px; color: var(--ink); white-space: nowrap; }
+  .case-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .8rem; margin: 0; }
+  .case-big b { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.7rem, 7vw, 3.6rem); line-height: 1; letter-spacing: -.03em; }
+  .case-big span { flex: 1 1 11rem; font-size: .92rem; line-height: 1.45; color: var(--muted); }
+  .bars { margin: auto 0 0; display: grid; gap: .55rem; }
+  .bars figcaption { font-size: .84rem; color: var(--muted); }
+  .bars-row { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr); gap: .7rem; align-items: center; font-size: .88rem; line-height: 1.3; }
+  .bars-track { display: flex; align-items: center; gap: .5rem; border-left: 1px solid var(--field-line); }
+  .bars-track i { flex: none; height: 14px; width: calc((100% - 5.4rem) * var(--v)); border-radius: 0 4px 4px 0; background: var(--bar-rest); }
+  .bars-row.on i { background: var(--coral); }
+  .bars-row.on { font-weight: 600; }
+  .bars-track span { white-space: nowrap; }
+  @media (max-width: 559px) { .bars { gap: .7rem; } .bars-row { grid-template-columns: minmax(0, 1fr); gap: .15rem; } }
+  .case-more { color: var(--coral-ink); font-weight: 600; font-size: .92rem; }
+
+  /* Phiếu mở ra để đọc */
+  .guide.reader { width: min(100% - 2rem, 720px); max-height: min(90vh, 900px); }
+  .reader-bar { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .6rem clamp(1.1rem, 4vw, 2rem); background: var(--paper); border-bottom: 1px solid var(--line); }
+  .reader-bar .case-meta { justify-content: flex-start; }
+  .reader-in { padding: clamp(1.2rem, 4vw, 2rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .reader-in h2 { font-size: clamp(1.5rem, 5vw, 2.2rem); line-height: 1.15; text-wrap: balance; }
+  .reader-in h2:focus { outline: none; }
+  .reader-in p { margin: 0; max-width: 64ch; }
+  .reader .reader-in h3 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; margin: .7rem 0 -.4rem; }
+  .reader-in .bars { margin: .3rem 0; padding: 1.1rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); --bar-rest: #8f8370; }
+  .case-table { width: 100%; border-collapse: collapse; font-size: .9rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+  .case-table caption { text-align: left; color: var(--muted); font-size: .86rem; padding-bottom: .4rem; }
+  .case-table th, .case-table td { padding: .55rem .35rem; border-bottom: 1px solid var(--line); text-align: right; vertical-align: bottom; font-weight: 400; }
+  .case-table thead th { border-bottom: 2px solid var(--edge); font-weight: 600; }
+  .case-table th:first-child { text-align: left; padding-left: 0; }
+  .case-table .on > * { font-weight: 600; }
+  .reader-foot { display: flex; flex-wrap: wrap; gap: .6rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+
   /* ---------- Cảm nhận, hỏi đáp, đăng ký ---------- */
   .quotes { display: grid; gap: var(--gap); }
   @media (min-width: 760px) { .quotes { grid-template-columns: repeat(3, 1fr); } }
@@ -500,9 +555,10 @@
     <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Mở menu"><span aria-hidden="true"></span></button>
     <nav class="nav" id="site-nav" aria-label="Điều hướng chính">
       <a href="#hook">Viết hook</a>
-      <a href="#xem-thu">Xem thử bài đăng</a>
+      <a href="#xem-thu">Xem thử</a>
       <a href="#cau-lenh">Dựng câu lệnh</a>
       <a href="#lich">Lịch nội dung</a>
+      <a href="#bai-viet">Bài viết</a>
       <a href="#hoi-dap">Hỏi đáp</a>
     </nav>
     <div class="clock" role="group" aria-label="Giờ và ngày hiện tại">
@@ -814,6 +870,21 @@ Bình giữ nhiệt Gió có lớp chân không kép và nắp khoá chống tr�
     </div>
   </section>
 
+  <!-- ===== Bài viết gần đây ===== -->
+  <section class="section" id="bai-viet" aria-labelledby="cases-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="num" aria-hidden="true">%</span>
+        <div>
+          <p class="kicker">Tình huống mẫu</p>
+          <h2 id="cases-title">Bài viết gần đây</h2>
+        </div>
+        <p class="lede">Bốn bài đi từ vấn đề, cách làm tới con số. Mọi tình huống và số liệu đều là minh hoạ, để bạn thấy cách đo và cách đọc kết quả, không phải cam kết hiệu quả.</p>
+      </div>
+      <ul class="cases" id="cases"></ul>
+    </div>
+  </section>
+
   <!-- ===== Cảm nhận ===== -->
   <section class="section" aria-labelledby="quotes-title">
     <div class="wrap">
@@ -907,12 +978,13 @@ Bình giữ nhiệt Gió có lớp chân không kép và nắp khoá chống tr�
       <h2 id="guide-title">Hướng dẫn sử dụng</h2>
       <button class="guide-close" type="button" id="guide-close" aria-label="Đóng hướng dẫn">×</button>
     </div>
-    <p class="guide-intro">Trang có bốn công cụ, dùng độc lập với nhau. Mỗi phần đều có sẵn ví dụ và ba bước “Cách dùng” ngay dưới tiêu đề. Bấm vào một công cụ để tới thẳng phần đó.</p>
+    <p class="guide-intro">Trang có bốn công cụ, dùng độc lập với nhau. Mỗi phần đều có sẵn ví dụ và ba bước “Cách dùng” ngay dưới tiêu đề. Cuối trang có thêm bốn bài viết theo tình huống mẫu. Bấm vào một mục để tới thẳng phần đó.</p>
     <ul class="guide-list">
       <li><a href="#hook"><span class="g-num" aria-hidden="true">01</span><b>Xưởng viết hook</b><span>Điền sản phẩm, chọn công thức, nhận ba câu mở đầu để sao chép.</span></a></li>
       <li><a href="#xem-thu"><span class="g-num" aria-hidden="true">02</span><b>Xem thử bài đăng</b><span>Dán caption để xem chỗ bị cắt, số ký tự và các lỗi hay gặp.</span></a></li>
       <li><a href="#cau-lenh"><span class="g-num" aria-hidden="true">03</span><b>Bộ dựng câu lệnh</b><span>Kéo thanh trượt giọng văn, độ dài, mức bán hàng rồi sao chép câu lệnh.</span></a></li>
       <li><a href="#lich"><span class="g-num" aria-hidden="true">04</span><b>Lịch nội dung tuần</b><span>Chọn loại bài, bấm vào ngày, xem tỉ lệ và lời khuyên.</span></a></li>
+      <li><a href="#bai-viet"><span class="g-num" aria-hidden="true">%</span><b>Bài viết gần đây</b><span>Bốn tình huống mẫu với số liệu minh hoạ và cách đọc kết quả.</span></a></li>
     </ul>
     <h3>Mẹo nhỏ</h3>
     <ul class="keys">
@@ -923,6 +995,11 @@ Bình giữ nhiệt Gió có lớp chân không kép và nắp khoá chống tr�
       <li><kbd>Esc</kbd> đóng bảng này hoặc menu trên điện thoại.</li>
     </ul>
   </div>
+</dialog>
+
+<dialog class="guide reader" id="reader" aria-labelledby="reader-title">
+  <div class="reader-bar"><p class="case-meta" id="reader-meta"></p><button class="guide-close" type="button" id="reader-close" aria-label="Đóng bài viết">×</button></div>
+  <article class="reader-in" id="reader-body"></article>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1015,17 +1092,19 @@ Bình giữ nhiệt Gió có lớp chân không kép và nắp khoá chống tr�
     if (guideOpener && !guide.dataset.jump) guideOpener.focus();
     delete guide.dataset.jump;
   });
-  // Bấm vào một công cụ: đóng bảng, cuộn tới phần đó và đưa tiêu đề vào tiêu điểm
-  guide.querySelectorAll('.guide-list a').forEach(a => a.addEventListener('click', e => {
-    e.preventDefault();
-    const target = document.querySelector(a.getAttribute('href'));
-    guide.dataset.jump = '1';
-    guide.close();
-    const heading = target.querySelector('h2');
+  // Cuộn tới một phần và đưa tiêu đề của phần đó vào tiêu điểm
+  const goTo = hash => {
+    const target = $(hash), heading = $('h2', target);
     heading.tabIndex = -1;
     target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     heading.focus({ preventScroll: true });
-    history.replaceState(null, '', a.getAttribute('href'));
+    history.replaceState(null, '', hash);
+  };
+  $$('.guide-list a', guide).forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    guide.dataset.jump = '1';
+    guide.close();
+    goTo(a.getAttribute('href'));
   }));
 
   /* ---------- Đồng hồ và lịch trên header ---------- */
@@ -1453,6 +1532,87 @@ Bình giữ nhiệt Gió có lớp chân không kép và nắp khoá chống tr�
   $('#cal-sample').addEventListener('click', () => { week = [...SAMPLE]; save(); renderWeek(); toast('Đã điền tuần gợi ý'); });
   $('#cal-clear').addEventListener('click', () => { week = Array(7).fill(null); save(); renderWeek(); toast('Đã xoá lịch'); });
   renderWeek();
+
+  /* ---------- Bài viết gần đây ----------
+     Toàn bộ tình huống và số liệu là minh hoạ. Các con số trong một bài phải khớp nhau:
+     tỉ lệ = lượt bấm / lượt hiển thị, tổng = cộng các khâu.
+     bars.rows: [nhãn, giá trị, chữ hiển thị]; dòng có thêm số 1 ở cuối là dòng nhấn mạnh
+     body: chuỗi là đoạn văn, mảng một phần tử là tiêu đề nhỏ, 'BARS' và 'TABLE' là chỗ chèn hình */
+  const CASES = [
+    { date: '2026-12-22', title: 'Một sản phẩm, ba câu mở đầu: câu nào khiến người ta bấm đọc?', big: '6,0%', note: 'người thấy bài đã bấm “Xem thêm”, so với 3,0% ở câu chỉ kể tính năng',
+      bars: { cap: 'Tỉ lệ bấm “Xem thêm” theo kiểu mở đầu', rows: [['Kể tính năng', 3, '3,0%'], ['Đặt câu hỏi', 4, '4,0%'], ['Gọi tên vấn đề', 6, '6,0%', 1]] },
+      table: { cap: 'Kết quả ba bài đăng', head: ['Mở đầu', 'Hiển thị', 'Lượt bấm', 'Tỉ lệ'], rows: [['Kể tính năng', '4.200', '126', '3,0%'], ['Đặt câu hỏi', '4.100', '164', '4,0%'], ['Gọi tên vấn đề', '4.050', '243', '6,0%', 1]] },
+      body: ['Một shop bán hộp cơm giữ nhiệt có ảnh đẹp, giá ổn, nhưng bài đăng nào cũng ít người đọc hết. Chủ shop nghi câu mở đầu là chỗ làm rơi người đọc, nên thử đổi đúng một thứ đó.',
+        ['Cách làm'], 'Ba bài dùng chung ảnh, chung phần thân và chung lời kêu gọi. Mỗi bài đăng cách nhau một tuần, cùng thứ Ba, cùng 11 giờ trưa. Chỉ câu đầu tiên là khác.',
+        'Bài một: “Hộp cơm ba ngăn, giữ nóng sáu tiếng”. Bài hai: “Bạn mang cơm đi làm mấy ngày một tuần?”. Bài ba: “12 giờ trưa, mở hộp cơm ra thì canh đã nguội ngắt”.',
+        ['Kết quả'], 'BARS', 'TABLE',
+        ['Rút ra được gì'], 'Câu thứ ba không nhắc tới sản phẩm, nhưng người mang cơm đi làm nhận ra mình trong đó. Tỉ lệ bấm cao gấp đôi câu kể tính năng, dù lượt hiển thị thấp hơn một chút. Tính năng vẫn cần, chỉ là nên nằm ở câu thứ hai.',
+        ['Điều chưa chắc chắn'], 'Mỗi kiểu mới có một bài, đăng ở ba tuần khác nhau. Thời tiết, dịp lễ hay thuật toán đều có thể góp phần. Trước khi tin hẳn, nên lặp lại với ít nhất hai sản phẩm nữa.'],
+      go: ['#hook', 'Viết thử ba câu mở đầu'] },
+    { date: '2026-12-15', title: 'Đưa ưu đãi lên trước chỗ bị cắt, lượt bấm thay đổi ra sao?', big: '5,0%', note: 'lượt xem dẫn tới bấm liên kết, trước khi sửa là 3,2%',
+      bars: { cap: 'Tỉ lệ bấm vào liên kết', rows: [['Trước khi sửa', 3.2, '3,2%'], ['Sau khi sửa', 5, '5,0%', 1]] },
+      table: { cap: 'Cộng dồn 5 bài trước và 5 bài sau', head: ['Giai đoạn', 'Lượt xem', 'Lượt bấm', 'Tỉ lệ'], rows: [['Trước khi sửa', '10.000', '320', '3,2%'], ['Sau khi sửa', '9.600', '480', '5,0%', 1]] },
+      body: ['Một quán trà có thói quen kể chuyện dài rồi mới nói tới ưu đãi. Mã giảm giá nằm quanh ký tự thứ 210, tức là sau chữ “Xem thêm”. Ai không bấm mở rộng thì không biết là đang có ưu đãi.',
+        ['Cách làm'], 'Quán giữ nguyên câu chuyện, chỉ chuyển ưu đãi và hạn dùng lên trong 60 ký tự đầu. Năm bài kiểu cũ được so với năm bài kiểu mới, cùng loại ưu đãi và cùng khung giờ.',
+        ['Kết quả'], 'BARS', 'TABLE',
+        ['Rút ra được gì'], 'Lượt xem giảm nhẹ mà lượt bấm lại tăng từ 320 lên 480. Người đọc không cần caption ngắn hơn, họ cần biết sớm bài này có gì cho mình. Câu chuyện vẫn giữ được, miễn là đứng sau ý chính.',
+        ['Điều chưa chắc chắn'], 'Năm bài mới đăng gần cuối tháng, lúc nhiều người vừa nhận lương. Muốn chắc hơn, hãy đăng xen kẽ kiểu cũ và kiểu mới trong cùng một tháng. Vị trí bị cắt cũng khác nhau tuỳ nền tảng và cỡ màn hình.'],
+      go: ['#xem-thu', 'Xem caption bị cắt ở đâu'] },
+    { date: '2026-12-08', title: 'Bớt bài bán hàng từ 5 xuống 2 bài mỗi tuần, có mất khách không?', big: '+22%', note: 'tin nhắn hỏi mua trong 4 tuần, dù số bài bán hàng giảm từ 20 còn 8',
+      bars: { cap: 'Tin nhắn hỏi mua trong 4 tuần', rows: [['5 bài bán/tuần', 36, '36 tin'], ['2 bài bán/tuần', 44, '44 tin', 1]] },
+      table: { cap: 'So sánh hai giai đoạn, mỗi giai đoạn 28 bài', head: ['Trong 4 tuần', 'Trước', 'Sau'], rows: [['Bài bán hàng', '20', '8'], ['Tương tác trung bình mỗi bài', '42', '67'], ['Tin nhắn hỏi mua', '36', '44', 1]] },
+      body: ['Một tiệm cây cảnh đăng đều mỗi ngày một bài, trong đó năm bài là chào hàng. Tương tác giảm dần, chủ tiệm định đăng nhiều hơn để bù. Trước khi làm vậy, tiệm thử đi theo hướng ngược lại.',
+        ['Cách làm'], 'Vẫn bảy bài mỗi tuần, nhưng chỉ còn hai bài bán hàng. Phần còn lại là ba bài chia sẻ cách chăm cây, một bài hậu trường và một bài hỏi đáp. Tiệm đếm tin nhắn hỏi mua trong bốn tuần trước và bốn tuần sau khi đổi.',
+        ['Kết quả'], 'BARS', 'TABLE',
+        ['Rút ra được gì'], 'Tương tác trung bình tăng khoảng 60%, còn tin nhắn hỏi mua tăng từ 36 lên 44. Nhiều người nhắn tin sau khi đọc bài chăm cây, chứ không phải bài chào hàng. Bài kiến thức cũng bán hàng, chỉ là bán chậm hơn một nhịp.',
+        ['Điều chưa chắc chắn'], 'Tin nhắn hỏi mua chưa phải là đơn hàng. Chênh lệch 8 tin trong bốn tuần cũng còn nhỏ, có thể một phần do mùa. Nên theo dõi thêm một tháng và đếm cả số đơn chốt được.'],
+      go: ['#lich', 'Xếp thử một tuần cân bằng'] },
+    { date: '2026-12-01', title: 'Viết 10 caption với AI: nhanh hơn bao nhiêu, sửa mất bao lâu?', big: '100 phút', note: 'tiết kiệm cho 10 caption, nhưng thời gian sửa lại tăng hơn gấp đôi',
+      bars: { cap: 'Tổng thời gian cho 10 caption', rows: [['Tự viết', 240, '240 phút'], ['Viết cùng AI', 140, '140 phút', 1]] },
+      table: { cap: 'Số phút cho từng khâu', head: ['Khâu', 'Tự viết', 'Cùng AI'], rows: [['Tìm ý, chuẩn bị đề bài', '40', '35'], ['Viết nháp', '150', '15'], ['Sửa giọng văn', '30', '65'], ['Soát lỗi, kiểm tra', '20', '25'], ['Tổng', '240', '140', 1]] },
+      body: ['Ai cũng nói AI viết nhanh, nhưng ít người tính cả thời gian ngồi sửa. Một bạn làm nội dung cho xưởng gốm bấm giờ từng khâu, với hai bộ caption cùng độ dài và cùng loại sản phẩm.',
+        ['Cách làm'], 'Bộ đầu tự viết từ đầu tới cuối. Bộ sau thì viết đề bài kỹ: đối tượng, giọng văn, điều cấm nhắc tới và hai caption cũ làm mẫu. AI viết nháp, người làm nội dung sửa và soát.',
+        ['Kết quả'], 'BARS', 'TABLE',
+        ['Rút ra được gì'], 'Khâu viết nháp giảm từ 150 xuống 15 phút, nhưng sửa giọng văn tăng từ 30 lên 65 phút. Tính trọn quy trình thì nhanh hơn khoảng 42%, không phải gấp mười lần. Muốn giảm tiếp, chỗ đáng đầu tư là câu lệnh, vì đề bài càng rõ thì càng ít phải sửa.',
+        ['Điều chưa chắc chắn'], 'Đây là một người, một ngành hàng, một lần đo. Bộ thứ hai làm sau nên có thể nhanh hơn nhờ đã quen tay. Con số này cũng chưa nói gì về chất lượng, hãy so thêm tương tác của hai bộ caption.'],
+      go: ['#cau-lenh', 'Dựng câu lệnh cho thương hiệu'] },
+  ];
+  const casesEl = $('#cases');
+  const reader = $('#reader');
+  const caseMeta = c => {
+    const words = [...c.body.flat(), ...c.table.rows.flat()].join(' ').split(/\s+/).length;
+    return `<span><time datetime="${c.date}">${c.date.split('-').reverse().join('/')}</time>, ${Math.ceil(words / 200)} phút đọc</span><span class="sample-tag">Số liệu minh hoạ</span>`;
+  };
+  const barsHtml = ({ cap: title, rows }) => {
+    const max = Math.max(...rows.map(r => r[1]));
+    return `<figure class="bars"><figcaption>${title}</figcaption>${rows.map(([name, v, text, on]) => `<div class="bars-row${on ? ' on' : ''}"><span>${name}</span><span class="bars-track"><i style="--v:${(v / max).toFixed(3)}"></i><span>${text}</span></span></div>`).join('')}</figure>`;
+  };
+  const tableHtml = ({ cap: title, head, rows }) => `<table class="case-table"><caption>${title}</caption><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => {
+    const cells = r.slice(0, head.length);
+    return `<tr${r.length > head.length ? ' class="on"' : ''}>${cells.map((x, i) => i ? `<td>${x}</td>` : `<th scope="row">${x}</th>`).join('')}</tr>`;
+  }).join('')}</tbody></table>`;
+  casesEl.innerHTML = CASES.map((c, i) => `<li class="case"><p class="case-meta">${caseMeta(c)}</p><h3><button class="case-open" type="button" aria-haspopup="dialog" data-case="${i}">${c.title}</button></h3><p class="case-big"><b>${c.big}</b><span>${c.note}</span></p>${barsHtml(c.bars)}<span class="case-more" aria-hidden="true">Đọc cách làm →</span></li>`).join('');
+
+  let caseIndex = 0;
+  const showCase = i => {
+    caseIndex = i;
+    const c = CASES[i];
+    const block = b => Array.isArray(b) ? `<h3>${b[0]}</h3>` : b === 'BARS' ? barsHtml(c.bars) : b === 'TABLE' ? tableHtml(c.table) : `<p>${b}</p>`;
+    $('#reader-meta').innerHTML = caseMeta(c);
+    $('#reader-body').innerHTML = `<h2 id="reader-title" tabindex="-1">${c.title}</h2>${c.body.map(block).join('')}
+      <div class="reader-foot"><button class="btn btn-primary btn-sm" type="button" data-act="go">${c.go[1]}</button><button class="btn btn-ghost btn-sm" type="button" data-act="next">Đọc bài tiếp theo</button></div>`;
+    if (!reader.open) reader.showModal();
+    reader.scrollTop = 0;
+    $('#reader-title').focus({ preventScroll: true });
+  };
+  casesEl.addEventListener('click', e => { const b = e.target.closest('[data-case]'); if (b) showCase(+b.dataset.case); });
+  $('#reader-close').addEventListener('click', () => reader.close());
+  reader.addEventListener('click', e => {
+    if (e.target === reader) { reader.close(); return; }
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act === 'next') showCase((caseIndex + 1) % CASES.length);
+    if (act === 'go') { reader.close(); goTo(CASES[caseIndex].go[0]); }
+  });
 
   /* ---------- Hỏi đáp (accordion) ---------- */
   $$('.faq-btn').forEach(btn => {
