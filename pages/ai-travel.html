@@ -339,6 +339,46 @@
   .slider-top { display: flex; justify-content: space-between; gap: 1rem; }
   input[type="range"] { width: 100%; height: 34px; margin: 0; accent-color: var(--sea); cursor: pointer; }
 
+  /* ---------- Bài viết gần đây: xấp thư gửi về ---------- */
+  .posts { list-style: none; margin: clamp(1.8rem, 4vw, 2.6rem) 0 0; padding: 0; display: grid; gap: clamp(1rem, 2vw, 1.4rem); }
+  .post { position: relative; min-width: 0; background: var(--card); transition: transform .2s; }
+  .post:hover { transform: translateY(-3px); }
+  .post:focus-within:has(:focus-visible) { outline: 3px solid var(--sea); outline-offset: 3px; }
+  .post-open { padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+  .post-open:focus-visible { outline: none; }
+  .post-open::after { content: ""; position: absolute; inset: 0; z-index: 1; } /* cả lá thư bấm được */
+  .post:hover .post-open { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .post-meta { color: var(--muted); font-size: 1rem; }
+  .post-meta b { color: var(--brick); }
+  .post .stamp { margin: 0; }
+  .post-stamp { filter: drop-shadow(0 1px 2px rgba(var(--shadow), .5)); }
+  .post-row { border: 1px solid var(--line); padding: clamp(.9rem, 2vw, 1.2rem); display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 1.1rem; align-items: center; }
+  .post-row h3 { margin-top: .15rem; text-wrap: balance; }
+  .post-lead { padding: 12px; background: var(--airmail); }
+  .post-in { height: 100%; padding: clamp(1.2rem, 3vw, 2rem); background: var(--card); display: grid; gap: 1.3rem; align-content: space-between; }
+  .post-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+  .post-top .post-stamp { flex: none; position: relative; width: clamp(104px, 28%, 150px); }
+  .post-mark { position: absolute; z-index: 1; left: -46%; bottom: -8%; width: 88%; color: var(--ink); opacity: .85; transform: rotate(-12deg); }
+  @media (max-width: 599px) { .post-mark { left: -12%; bottom: -22%; } }
+  .post-hand { font-family: var(--font-hand); font-weight: 300; font-size: 1.02rem; line-height: 2; }
+  .post-lead h3 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.22; margin: .3rem 0 .7rem; }
+  .post-more { color: var(--sea); font-weight: 700; }
+  @media (min-width: 920px) {
+    .posts { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); grid-template-rows: repeat(3, 1fr); }
+    .post-lead { grid-row: 1 / -1; }
+  }
+
+  /* Lá thư mở ra để đọc */
+  .guide.reader { width: min(100% - 2rem, 720px); max-height: min(90vh, 900px); }
+  .reader-bar { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .6rem clamp(1.1rem, 4vw, 2.2rem); background: var(--card); border-bottom: 1px solid var(--line); }
+  .reader-in { padding: clamp(1.2rem, 4vw, 2.2rem); display: grid; gap: 1rem; }
+  .reader-in h2 { font-size: clamp(1.5rem, 5vw, 2.15rem); }
+  .reader-in h2:focus { outline: none; }
+  .reader-in p { max-width: 62ch; }
+  .reader .reader-in h3 { margin: .7rem 0 -.5rem; }
+  .reader-prompt { padding: 1.1rem 1.2rem; background: var(--paper-2); display: grid; gap: .8rem; justify-items: start; }
+  .reader-foot { display: flex; flex-wrap: wrap; gap: .6rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+
   /* ---------- Hỏi đáp, đăng ký ---------- */
   .faq { margin-top: 2rem; max-width: 50rem; border-top: 2px solid var(--ink); }
   .faq-item { border-bottom: 1px solid var(--line); }
@@ -407,6 +447,7 @@
       <a href="#lich-trinh">Lịch trình</a>
       <a href="#viet-bai">Viết bài</a>
       <a href="#thuyet-minh">Thuyết minh</a>
+      <a href="#kinh-nghiem">Kinh nghiệm</a>
     </nav>
     <div class="clock" role="group" aria-label="Giờ và ngày hiện tại">
       <span class="clock-chip">
@@ -422,7 +463,7 @@
       <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
     </button>
-    <a class="btn header-cta" href="#dang-ky">Dùng thử</a>
+    <a class="btn header-cta" href="#dang-ky">Khám phá ngay</a>
   </div>
 </header>
 
@@ -622,7 +663,17 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
     </div>
   </section>
 
-  <section class="section" id="hoi-dap" aria-labelledby="faq-title">
+  <section class="section" id="kinh-nghiem" aria-labelledby="posts-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="posts-title">Bài viết gần đây</h2>
+        <p>Bốn lá thư về cách nhờ AI lên lịch trình cho từng nơi. Bài nào cũng kèm một câu lệnh mẫu.</p>
+      </div>
+      <ul class="posts" id="posts"></ul>
+    </div>
+  </section>
+
+  <section class="section section-card" id="hoi-dap" aria-labelledby="faq-title">
     <div class="wrap">
       <div class="section-head"><h2 id="faq-title">Hỏi trước khi lên đường</h2></div>
       <div class="faq">
@@ -667,12 +718,13 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
     <h2 id="guide-title">Hướng dẫn sử dụng</h2>
     <button class="icon-btn guide-close" type="button" id="guide-close" aria-label="Đóng hướng dẫn">×</button>
   </div>
-  <p class="guide-intro">Trang có bốn công cụ bạn có thể tự thử. Mọi kết quả là mô phỏng ngay trên trình duyệt. Bấm vào một phần để tới thẳng chỗ đó.</p>
+  <p class="guide-intro">Trang có bốn công cụ bạn có thể tự thử và bốn bài kinh nghiệm để đọc. Mọi kết quả là mô phỏng ngay trên trình duyệt. Bấm vào một phần để tới thẳng chỗ đó.</p>
   <ul class="guide-list">
     <li><a href="#ban-do"><b>Bản đồ điểm đến</b><span>Lọc theo tháng và sở thích, bấm vào điểm để xem chi tiết.</span></a></li>
     <li><a href="#lich-trinh"><b>Lịch trình</b><span>Chọn nơi xuất phát, từng nơi đến và số ngày, xem lịch từng ngày và chi phí ước tính.</span></a></li>
     <li><a href="#viet-bai"><b>Viết bài từ ghi chú</b><span>Biến vài dòng ghi chú thành mở bài blog, caption hoặc bưu thiếp.</span></a></li>
     <li><a href="#thuyet-minh"><b>Lời thuyết minh</b><span>Soạn bài nói theo đoàn khách và tập nói với máy nhắc chữ.</span></a></li>
+    <li><a href="#kinh-nghiem"><b>Bài viết gần đây</b><span>Kinh nghiệm nhờ AI lên lịch trình, kèm câu lệnh mẫu.</span></a></li>
   </ul>
   <h3>Mẹo nhỏ</h3>
   <ul class="keys">
@@ -683,6 +735,11 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
     <li><kbd>Esc</kbd> đóng bảng này hoặc menu trên điện thoại.</li>
   </ul>
 </div></dialog>
+
+<dialog class="guide reader" id="reader" aria-labelledby="reader-title">
+  <div class="reader-bar"><span class="post-meta" id="reader-meta"></span><button class="icon-btn guide-close" type="button" id="reader-close" aria-label="Đóng bài viết">×</button></div>
+  <article class="reader-in" id="reader-body"></article>
+</dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -778,7 +835,9 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
   const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
   const toastEl = $('#toast');
   let toastTimer;
-  const toast = msg => { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200); };
+  // Hộp thoại đang mở che và khoá phần còn lại của trang, nên thông báo phải nằm bên trong nó
+  const layer = () => $('dialog[open]') || document.body;
+  const toast = msg => { if (toastEl.parentNode !== layer()) layer().append(toastEl); toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200); };
   const copyText = async (text, done) => {
     let ok = true;
     try { await navigator.clipboard.writeText(text); } catch {
@@ -786,7 +845,7 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
       const back = document.activeElement;
       const ta = Object.assign(document.createElement('textarea'), { value: text });
       ta.style.cssText = 'position:fixed;opacity:0';
-      document.body.append(ta); ta.select();
+      layer().append(ta); ta.select();
       ok = document.execCommand('copy'); ta.remove(); back?.focus();
     }
     toast(ok ? done : 'Không sao chép được. Hãy bôi đen và nhấn Ctrl+C.');
@@ -1201,6 +1260,89 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
   $('#rewind').addEventListener('click', () => { pos = 0; stop(); scriptEl.scrollTop = 0; });
   $('#copy-script').addEventListener('click', () => copyText(scriptText, 'Đã sao chép lời thuyết minh'));
   buildScript();
+
+  /* ---------- Bài viết gần đây ----------
+     body: chuỗi là đoạn văn, mảng một phần tử là tiêu đề nhỏ */
+  const POSTS = [
+    { id: 'ha-giang', date: '2026-12-20', title: 'Đi Hà Giang: bảo AI tính bằng giờ, đừng tính bằng cây số',
+      hand: 'Trên bản đồ, hai điểm cách nhau có một đốt ngón tay. Ngoài đời là cả một buổi ôm cua.',
+      sum: 'Lịch AI xếp cho vùng cao thường quá dày. Đây là cách nói để nó chừa đủ thời gian cho đường đèo.',
+      body: ['Nhờ AI xếp lịch Hà Giang, bạn rất dễ nhận về một ngày có năm, sáu điểm dừng. Đọc thì hấp dẫn, đi thì hụt hơi. Lý do là quãng đường trên giấy ngắn, còn đường đèo thì quanh co và ai cũng muốn dừng lại ngắm.',
+        ['Đặt trần số giờ ngồi xe'],
+        'Đừng chỉ nói "đi bốn ngày". Hãy cho AI một giới hạn rõ ràng, ví dụ mỗi ngày chạy xe tối đa năm giờ và về chỗ ngủ trước khi trời tối. Có con số, AI sẽ phải bỏ bớt điểm thay vì nhồi thêm.',
+        ['Nói rõ ai cầm lái'],
+        'Tự chạy xe máy, thuê người chở và đi ô tô là ba lịch trình khác nhau. Nếu tay lái chưa quen đèo, hãy nói thẳng để AI chia chặng ngắn hơn và gợi ý thuê người địa phương chở.',
+        ['Giữ một buổi trống'],
+        'Sương mù hay mưa có thể làm chậm cả ngày. Nhờ AI chừa một buổi không xếp gì, đặt ngay sau chặng dài nhất. Trời đẹp thì đó là lúc ngồi thuyền trên sông Nho Quế.',
+        ['Phần bạn phải tự kiểm tra'],
+        'AI không biết hôm nay đoạn nào đang sửa hay vừa sạt lở. Trước mỗi sáng, hãy hỏi chủ nhà nghỉ về tình trạng đường và xem dự báo thời tiết.'],
+      prompt: 'Lên lịch Hà Giang 4 ngày 3 đêm, xuất phát từ thành phố Hà Giang. Chúng tôi đi xe máy, tay lái chưa quen đường đèo. Mỗi ngày chạy xe tối đa 5 giờ, về chỗ ngủ trước 17 giờ, nhiều nhất 3 điểm dừng. Chừa một buổi trống phòng khi mưa. Với mỗi chặng, ghi thời gian chạy ước tính và đánh dấu những thông tin tôi cần tự kiểm tra lại.' },
+    { id: 'ha-long', date: '2026-12-12', title: 'Đi Hạ Long: cho AI biết giờ tàu trước khi hỏi chơi gì',
+      body: ['Ở Hạ Long, con tàu quyết định lịch trình. Nếu hỏi AI "Hạ Long hai ngày chơi gì", bạn sẽ nhận một danh sách điểm đến đẹp nhưng không khớp với giờ tàu chạy.',
+        ['Chốt tàu rồi mới xếp lịch'],
+        'Mỗi tàu có tuyến, bến và giờ đón khách riêng. Hãy chọn tàu trước, rồi dán nguyên lịch của hãng vào cho AI. Từ đó, việc của AI chỉ còn là lấp những khoảng trống trước và sau chuyến tàu.',
+        ['Tính ngược từ giờ lên tàu'],
+        'Thay vì hỏi "mấy giờ nên đi", hãy cho AI giờ phải có mặt ở bến và nhờ nó tính ngược về giờ rời nhà, cộng thêm một tiếng dự phòng. Nhớ ghi đúng tên bến, vì Hạ Long có hơn một bến tàu.',
+        ['Luôn có phương án trên bờ'],
+        'Khi biển động, tàu có thể không được rời bến. Nhờ AI soạn sẵn một ngày trên bờ, chẳng hạn Bảo tàng Quảng Ninh, một bữa chả mực và buổi chiều dạo Bãi Cháy. Có sẵn phương án hai thì đổi lịch cũng nhẹ đầu.',
+        ['Phần bạn phải tự kiểm tra'],
+        'Giờ tàu, giá vé và chính sách hoàn tiền phải lấy từ chính hãng tàu. Nếu AI đưa ra một con số mà không nói lấy từ đâu, hãy coi đó là phỏng đoán.'],
+      prompt: 'Tôi đi Hạ Long 2 ngày 1 đêm, xuất phát từ Hà Nội. Đây là lịch của tàu tôi đã đặt: [dán lịch tàu]. Hãy tính ngược giờ rời Hà Nội để tới bến sớm 1 tiếng, rồi gợi ý việc làm trước khi lên tàu và sau khi xuống tàu. Soạn thêm một phương án trên bờ cho trường hợp tàu không chạy. Không tự đoán giá vé, chỗ nào thiếu thông tin thì hỏi lại tôi.' },
+    { id: 'da-lat', date: '2026-12-05', title: 'Đi Đà Lạt cùng cả nhà: nhờ AI chừa chỗ cho giấc trưa',
+      body: ['Đi cùng ông bà và trẻ nhỏ, lịch hay nhất là lịch không ai phải cố. AI làm được việc này khá tốt, miễn là bạn kể về người đi trước khi kể về nơi đến.',
+        ['Tả từng người, đừng chỉ đếm số người'],
+        '"Sáu người" không giúp được gì nhiều. "Bà 70 tuổi ngại leo dốc, bé 4 tuổi ngủ trưa từ 12 rưỡi" thì có. Chỉ cần hai chi tiết đó, AI sẽ biết tránh những chỗ nhiều bậc thang và để trống đầu giờ chiều.',
+        ['Gom điểm theo hướng'],
+        'Đồi chè Cầu Đất và núi Langbiang nằm ở hai phía khác nhau của thành phố. Hãy yêu cầu AI mỗi buổi chỉ đi một hướng. Cả nhà bớt được thời gian ngồi xe, trẻ con cũng đỡ say.',
+        ['Mùa mưa thì đảo buổi'],
+        'Vào mùa mưa, Đà Lạt hay mưa về chiều. Hãy dặn AI xếp chỗ ngoài trời vào buổi sáng, còn buổi chiều dành cho quán cà phê, ga Đà Lạt hoặc nghỉ ở nhà.',
+        ['Phần bạn phải tự kiểm tra'],
+        'Lối đi cho xe đẩy, chỗ đậu xe và giờ mở cửa thay đổi thường xuyên. Gọi trước cho từng nơi chỉ mất vài phút, mà tránh được cảnh cả nhà đứng ngoài cổng.'],
+      prompt: 'Lên lịch Đà Lạt 3 ngày cho 6 người: ông bà ngoài 70 tuổi ngại leo dốc, hai vợ chồng, bé 9 tuổi và bé 4 tuổi ngủ trưa từ 12 giờ 30 đến 14 giờ 30. Mỗi ngày nhiều nhất 2 điểm chính, mỗi buổi chỉ đi một hướng. Chỗ ngoài trời xếp buổi sáng. Với mỗi điểm, ghi rõ có phải đi bộ nhiều hoặc leo bậc không, chưa chắc thì nói là chưa chắc.' },
+    { id: 'phu-quoc', date: '2026-11-28', title: 'Đi Phú Quốc: nhờ AI chia đảo thành từng vùng',
+      body: ['Phú Quốc rộng hơn nhiều người nghĩ. Một lịch trình sáng ở nam đảo, trưa lên bắc đảo, tối lại về Dương Đông sẽ lấy mất của bạn vài tiếng ngồi xe mỗi ngày.',
+        ['Mỗi ngày một vùng'],
+        'Hãy yêu cầu AI chia đảo thành ba phần: bắc đảo có rừng quốc gia, khu giữa quanh Dương Đông, và nam đảo với An Thới, Bãi Sao. Mỗi ngày chỉ ở trong một phần, hôm sau mới sang phần khác.',
+        ['Cho AI biết bạn ngủ ở đâu'],
+        'Cùng một danh sách điểm đến, ở Dương Đông và ở An Thới sẽ ra hai lịch khác nhau. Nếu chưa đặt phòng, hãy hỏi ngược lại: với những nơi tôi muốn đi, nên ngủ ở khu nào?',
+        ['Hỏi về hướng của bãi biển'],
+        'Muốn ngắm mặt trời lặn thì phải ở bờ tây, như Dinh Cậu hay Bãi Trường. Bãi Sao nằm phía đông, hợp với buổi sáng hơn. AI đôi khi xếp nhầm chỗ này, nên hãy dò lại trên bản đồ.',
+        ['Phần bạn phải tự kiểm tra'],
+        'Chuyến lặn ngắm san hô phụ thuộc vào sóng gió từng ngày. Hãy hỏi đơn vị tổ chức sát ngày đi, và nhờ AI xếp buổi lặn vào đầu chuyến để còn ngày dời lại.'],
+      prompt: 'Lên lịch Phú Quốc 4 ngày 3 đêm cho 2 người, ngủ ở khu Dương Đông. Chia đảo thành bắc, giữa và nam, mỗi ngày chỉ đi một vùng. Ít nhất 2 buổi chiều ngắm hoàng hôn ở bờ tây. Xếp buổi lặn ngắm san hô vào ngày thứ 2 để còn ngày dự phòng khi biển động. Ghi thời gian di chuyển ước tính giữa các điểm.' },
+  ];
+  const postDate = d => d.split('-').reverse().join('/');
+  const readTime = p => Math.ceil([p.body.flat().join(' '), p.prompt].join(' ').split(/\s+/).length / 200);
+  const postMeta = p => `<b>${byId[p.id].name}</b>, <time datetime="${p.date}">${postDate(p.date)}</time>, ${readTime(p)} phút đọc`;
+  const openBtn = (p, i) => `<h3><button class="post-open" type="button" aria-haspopup="dialog" data-post="${i}">${p.title}</button></h3>`;
+  const postMark = p => `<svg class="post-mark" viewBox="0 0 130 90" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="45" cy="45" r="40"/><circle cx="45" cy="45" r="31" stroke-width="1.5"/><path d="M88 28q8-7 16 0t16 0M88 45q8-7 16 0t16 0M88 62q8-7 16 0t16 0"/><g fill="currentColor" stroke="none" font-size="15" font-weight="800" text-anchor="middle"><text x="45" y="43">${postDate(p.date).slice(0, 5)}</text><text x="45" y="60">${p.date.slice(0, 4)}</text></g></svg>`;
+  const postsEl = $('#posts'), reader = $('#reader');
+  postsEl.innerHTML = POSTS.map((p, i) => {
+    const stamp = `<span class="stamp">${art(byId[p.id])}</span>`;
+    return i ? `<li class="post post-row"><div class="post-stamp">${stamp}</div><div><p class="post-meta">${postMeta(p)}</p>${openBtn(p, i)}</div></li>`
+      : `<li class="post post-lead"><div class="post-in"><div class="post-top"><p class="post-hand">${p.hand}</p><div class="post-stamp">${stamp}${postMark(p)}</div></div><div><p class="post-meta">${postMeta(p)}</p>${openBtn(p, i)}<p>${p.sum}</p></div><span class="post-more" aria-hidden="true">Mở thư ra đọc →</span></div></li>`;
+  }).join('');
+  let reading = 0;
+  const showPost = i => {
+    reading = i;
+    const p = POSTS[i], next = POSTS[(i + 1) % POSTS.length];
+    $('#reader-meta').innerHTML = postMeta(p);
+    $('#reader-body').innerHTML = `<h2 id="reader-title" tabindex="-1">${p.title}</h2>${p.body.map(b => Array.isArray(b) ? `<h3>${b[0]}</h3>` : `<p>${b}</p>`).join('')}
+      <div class="reader-prompt"><b>Câu lệnh mẫu</b><p>${p.prompt}</p><button class="btn btn-line btn-sm" type="button" data-act="copy">Sao chép câu lệnh</button></div>
+      <div class="reader-foot"><button class="btn btn-sm" type="button" data-act="trip">Thêm ${byId[p.id].name} vào lịch trình</button><button class="btn btn-line btn-sm" type="button" data-act="next">Đọc tiếp: ${byId[next.id].name}</button></div>`;
+    if (!reader.open) reader.showModal();
+    reader.scrollTop = 0;
+    $('#reader-title').focus({ preventScroll: true });
+  };
+  postsEl.addEventListener('click', e => { const b = e.target.closest('[data-post]'); if (b) showPost(+b.dataset.post); });
+  $('#reader-close').addEventListener('click', () => reader.close());
+  reader.addEventListener('click', e => {
+    if (e.target === reader) return reader.close();
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act === 'copy') copyText(POSTS[reading].prompt, 'Đã sao chép câu lệnh');
+    if (act === 'next') showPost((reading + 1) % POSTS.length);
+    if (act === 'trip') { reader.close(); addStop(POSTS[reading].id); goTo('#lich-trinh'); }
+  });
 
   /* ---------- Hỏi đáp ---------- */
   $$('.faq-btn').forEach(b => b.addEventListener('click', () => {
