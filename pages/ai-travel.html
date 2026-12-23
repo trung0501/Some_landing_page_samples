@@ -273,7 +273,13 @@
   .itinerary { background: var(--paper); border: 2px solid var(--ink); }
   .check { display: flex; align-items: center; gap: .6rem; min-height: 42px; cursor: pointer; }
   .check input { width: 22px; height: 22px; margin: 0; accent-color: var(--sea); }
-  .path { padding: 1rem clamp(.9rem, 3vw, 1.4rem); border-bottom: 2px dashed var(--ink); }
+  .path { padding: 1rem clamp(.9rem, 3vw, 1.4rem); display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; border-bottom: 2px dashed var(--ink); }
+  .path > div { min-width: 0; }
+  .path .mini { flex: none; width: 42px; height: 42px; margin: -.35rem -.35rem -.35rem 0; padding: 0; }
+  .path .mini svg { width: 20px; height: 20px; transition: transform .2s; }
+  .itinerary.closed .path { border-bottom: 0; }
+  .itinerary.closed .path .mini svg { transform: rotate(45deg); } /* dấu x thành dấu cộng */
+  .itinerary:not(.closed) .path-sum { display: none; }
   .path b { display: block; font-size: 1.25rem; line-height: 1.4; }
   .costs { margin: 0; padding: 1rem clamp(.9rem, 3vw, 1.4rem); display: grid; gap: .5rem; border-bottom: 2px dashed var(--ink); }
   .costs div { display: flex; justify-content: space-between; gap: 1rem; }
@@ -936,7 +942,17 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
   };
   // Giá chặng minh hoạ mỗi người, theo khoảng cách
   const legCost = d => d < 250 ? 300000 : d < 450 ? 550000 : 1700000;
-  let itinText = '';
+  let itinText = '', itinOpen = true;
+  // Đóng khung chỉ thu gọn phần chi tiết, không xoá lịch trình
+  function showItin() {
+    const btn = $('#itin-toggle');
+    $('#itinerary').classList.toggle('closed', !!btn && !itinOpen);
+    if (!btn) return;
+    $('#itin-body').hidden = !itinOpen;
+    btn.setAttribute('aria-expanded', itinOpen);
+    btn.title = itinOpen ? 'Đóng chi tiết' : 'Mở chi tiết';
+    btn.setAttribute('aria-label', 'Chi tiết lịch trình');
+  }
   function renderTrip(focusKey) {
     const stops = slots.filter(s => s.id);
     stopsEl.innerHTML = slots.map((s, i) => {
@@ -996,12 +1012,13 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
       ].join(' → ');
       const costs = [['Ăn ở, đi lại tại chỗ', `${day} ngày × ${fmt(perDay)}đ × ${people} người`, perDay * day * people], ...legs];
       const missing = origin ? '' : 'Chưa có nơi xuất phát, nên chưa tính chặng đi và chặng về.';
-      box.innerHTML = `<div class="path"><b>${pathText}</b>${missing ? `<p>${missing}</p>` : ''}</div>
-        <dl class="totals"><div><dt>Thời gian chơi</dt><dd>${day} ngày</dd></div><div><dt>Nơi đến</dt><dd>${stops.length} nơi</dd></div><div><dt>Quãng đường chim bay</dt><dd>${fmt(dist)} km</dd></div><div><dt>Ước tính cho ${people} người</dt><dd>${fmt(cost)}đ</dd></div></dl>
+      box.innerHTML = `<div class="path"><div><b>${pathText}</b><p class="path-sum">${day} ngày, ước tính ${fmt(cost)}đ cho ${people} người</p>${missing ? `<p>${missing}</p>` : ''}</div><button class="mini" type="button" id="itin-toggle" aria-controls="itin-body"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+        <div id="itin-body"><dl class="totals"><div><dt>Thời gian chơi</dt><dd>${day} ngày</dd></div><div><dt>Nơi đến</dt><dd>${stops.length} nơi</dd></div><div><dt>Quãng đường chim bay</dt><dd>${fmt(dist)} km</dd></div><div><dt>Ước tính cho ${people} người</dt><dd>${fmt(cost)}đ</dd></div></dl>
         <dl class="costs" aria-label="Chi phí gồm những gì">${costs.map(([name, how, sum]) => `<div><dt>${name}<span>${how}</span></dt><dd>${fmt(sum)}đ</dd></div>`).join('')}</dl>
-        <ol class="days">${html}</ol><div class="itin-foot"><p class="hint">Chi phí là số minh hoạ. Lịch chưa trừ thời gian đi đường, chặng xa thì nên chừa thêm nửa ngày tới một ngày.</p><button class="btn btn-sm" type="button" id="copy-trip">Sao chép lịch trình</button></div>`;
+        <ol class="days">${html}</ol><div class="itin-foot"><p class="hint">Chi phí là số minh hoạ. Lịch chưa trừ thời gian đi đường, chặng xa thì nên chừa thêm nửa ngày tới một ngày.</p><button class="btn btn-sm" type="button" id="copy-trip">Sao chép lịch trình</button></div></div>`;
       itinText = [`Hành trình: ${pathText}`, `Thời gian chơi: ${day} ngày`, `Ước tính cho ${people} người: ${fmt(cost)}đ (minh hoạ)`, ...costs.map(([name, how, sum]) => `  ${name}: ${fmt(sum)}đ (${how})`), ...(missing ? [missing] : []), '', ...lines].join('\n');
     }
+    showItin();
     // Vẽ lại danh sách làm mất focus: trả về đúng nút, hoặc nút còn dùng được của nơi đến đó
     if (focusKey) {
       const [act, key] = focusKey.split(':');
@@ -1054,7 +1071,8 @@ Tô cao lầu ăn vội mà nhớ mãi</textarea>
   $('#people-up').addEventListener('click', () => { people++; renderTrip(); if (people >= 10) $('#people-down').focus(); });
   $('#itinerary').addEventListener('click', e => {
     if (e.target.closest('#copy-trip')) copyText(itinText, 'Đã sao chép lịch trình');
-    if (e.target.closest('#sample-trip')) { originSel.value = 'ha-noi'; slots = [newSlot('hue', 2), newSlot('hoi-an', 2)]; focusSlot(slots[0]); }
+    if (e.target.closest('#itin-toggle')) { itinOpen = !itinOpen; showItin(); }
+    if (e.target.closest('#sample-trip')) { itinOpen = true; originSel.value = 'ha-noi'; slots = [newSlot('hue', 2), newSlot('hoi-an', 2)]; focusSlot(slots[0]); }
   });
   renderTrip();
 
