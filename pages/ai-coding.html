@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tâm Tí Nị - Trợ lý AI cho lập trình viên</title>
+<title>Exedra - Trợ lý AI cho lập trình viên</title>
 <meta name="theme-color" content="#0d0f0c">
-<meta name="description" content="Tâm Tí Nị là trợ lý AI giúp bạn viết, giải thích, kiểm thử và tái cấu trúc code ngay trong trình soạn thảo. Bạn vẫn là người quyết định.">
+<meta name="description" content="Exedra là trợ lý AI giúp bạn viết, giải thích, kiểm thử và tái cấu trúc code ngay trong trình soạn thảo. Bạn vẫn là người quyết định.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
   // Áp dụng giao diện trước khi vẽ trang để không bị nháy màu
   (() => {
     let t = null;
-    try { t = localStorage.getItem("ttn-theme"); } catch {}
+    try { t = localStorage.getItem("exedra-theme"); } catch {}
     document.documentElement.dataset.theme = t === "light" ? "light" : "dark";
   })();
 </script>
@@ -77,7 +77,7 @@
   }
 
   *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 92px; }
   body {
     margin: 0;
     font-family: var(--font-body);
@@ -157,7 +157,7 @@
     background: var(--lime); color: #11140c;
     font-family: var(--font-mono); font-weight: 700; font-size: .9rem;
   }
-  .nav-links { display: flex; justify-content: center; gap: clamp(1.25rem, 2.2vw, 2.25rem); list-style: none; margin: 0; padding: 0; white-space: nowrap; }
+  .nav-links { display: flex; justify-content: center; gap: clamp(1.1rem, 1.9vw, 1.6rem); list-style: none; margin: 0; padding: 0; white-space: nowrap; }
   .nav-links a { text-decoration: none; color: var(--muted); font-size: .95rem; transition: color .2s; }
   .nav-links a:hover { color: var(--ink); }
   .nav-links-cta { display: none; }
@@ -188,9 +188,9 @@
     font-variant-numeric: tabular-nums;
   }
   .clock-chip svg { width: 15px; height: 15px; flex: none; color: var(--muted); }
-  @media (min-width: 861px) and (max-width: 1139px) { .clock-date { display: none; } }
+  @media (min-width: 961px) and (max-width: 1239px) { .clock-date { display: none; } }
   /* Màn hình vừa: thu gọn khoảng cách để menu không xuống dòng */
-  @media (min-width: 861px) and (max-width: 1000px) {
+  @media (min-width: 961px) and (max-width: 1040px) {
     .nav { column-gap: 1rem; }
     .nav-links { gap: 1rem; }
     .nav-links a { font-size: .9rem; }
@@ -213,7 +213,7 @@
   .menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
   .menu-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 
-  @media (max-width: 860px) {
+  @media (max-width: 960px) {
     .nav { grid-template-columns: auto auto; justify-content: space-between; }
     .nav-cta { gap: .6rem; }
     .tools { padding-right: 0; border-right: 0; gap: .6rem; }
@@ -465,6 +465,42 @@
   .plan li::before { content: "→"; color: var(--accent-ink); font-family: var(--font-mono); }
   @media (max-width: 900px) { .plans { grid-template-columns: 1fr; max-width: 480px; } }
 
+  /* ---------- Bài viết gần đây ---------- */
+  .posts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  @media (max-width: 760px) { .posts { grid-template-columns: minmax(0, 1fr); } }
+  .post {
+    position: relative; display: flex; flex-direction: column; gap: .8rem;
+    padding: clamp(1.2rem, 3vw, 1.7rem); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    transition: border-color .2s;
+  }
+  .post:hover, .post:focus-within { border-color: var(--accent-ink); }
+  .post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: 0; font-size: .86rem; color: var(--muted); }
+  .post-tag { padding: .15rem .6rem; border: 1px solid var(--accent-soft); border-radius: 6px; color: var(--accent-ink); font-weight: 600; }
+  .post h3 { font-size: clamp(1.35rem, 2.6vw, 1.65rem); line-height: 1.2; text-wrap: balance; }
+  .post-open { padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+  .post-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+  .post-open:focus-visible { outline: none; }
+  .post-open:focus-visible::after { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
+  .post-sum { margin: 0; color: var(--muted); font-size: .95rem; }
+  .post .pane { margin-top: auto; }
+  /* Khung diff: dấu + và - thay cho số dòng */
+  .diff .code { padding: .7rem 0; overflow: visible; }
+  .diff .ln { position: relative; padding: 0 .8rem 0 2rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .diff .ln::before { content: attr(data-sign); position: absolute; left: .8rem; width: auto; margin: 0; color: var(--muted); }
+  .diff .add { background: rgba(212, 255, 58, .1); }
+  .diff .add::before { color: var(--lime); }
+  .diff .del { background: rgba(255, 122, 89, .13); }
+  .diff .del::before { color: #ff7a59; }
+  .guide.reader { width: min(100% - 2rem, 720px); }
+  .reader .post-meta { align-self: center; }
+  .reader h2 { margin: .9rem 0 1.2rem; font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.15; text-wrap: balance; }
+  .reader h2:focus-visible { outline: none; }
+  .reader-body p { margin: 0 0 1rem; max-width: 66ch; }
+  .reader-body h3 { margin: 1.6rem 0 .5rem; font-size: 1.1rem; }
+  .reader-body .pane { margin: 0 0 1.2rem; }
+  .reader-body p code { font-family: var(--font-mono); font-size: .86em; padding: .1em .35em; border-radius: 4px; background: var(--bg-2); border: 1px solid var(--line); overflow-wrap: anywhere; }
+  .reader-foot { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.6rem; padding-top: 1.3rem; border-top: 1px solid var(--line); }
+
   /* ---------- FAQ ---------- */
   .faq { max-width: 820px; }
   .faq details { border-bottom: 1px solid var(--line); }
@@ -576,11 +612,12 @@
 
 <header class="site">
   <nav class="nav wrap" aria-label="Điều hướng chính">
-    <a class="logo" href="#top" aria-label="Tâm Tí Nị, về đầu trang"><span class="logo-mark" aria-hidden="true">T/</span><span class="logo-text">Tâm Tí Nị</span></a>
+    <a class="logo" href="#top" aria-label="Exedra, về đầu trang"><span class="logo-mark" aria-hidden="true">E/</span><span class="logo-text">Exedra</span></a>
     <ul class="nav-links" id="navLinks">
       <li><a href="#tinh-nang">Tính năng</a></li>
       <li><a href="#tiet-kiem">Tiết kiệm</a></li>
       <li><a href="#bang-gia">Bảng giá</a></li>
+      <li><a href="#bai-viet">Bài viết</a></li>
       <li><a href="#hoi-dap">Hỏi đáp</a></li>
       <li class="nav-links-cta"><a class="btn btn-primary" href="#dang-ky">Dùng thử miễn phí</a></li>
     </ul>
@@ -616,24 +653,24 @@
     <div class="wrap hero-grid">
       <div>
         <p class="eyebrow">Trợ lý AI cho lập trình viên</p>
-        <h1>Bạn nói <em>ý tưởng</em>.<br>Tâm Tí Nị viết <span class="nowrap">bản nháp đầu tiên.</span></h1>
-        <p class="lede">Tâm Tí Nị đọc ngữ cảnh dự án của bạn, gợi ý code, giải thích lỗi, viết test và đề xuất tái cấu trúc ngay trong trình soạn thảo. Mọi thay đổi đều chờ bạn duyệt.</p>
+        <h1>Bạn nói <em>ý tưởng</em>.<br>Exedra viết <span class="nowrap">bản nháp đầu tiên.</span></h1>
+        <p class="lede">Exedra đọc ngữ cảnh dự án của bạn, gợi ý code, giải thích lỗi, viết test và đề xuất tái cấu trúc ngay trong trình soạn thảo. Mọi thay đổi đều chờ bạn duyệt.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#dang-ky">Bắt đầu miễn phí</a>
           <a class="btn" href="#tinh-nang">Xem tính năng</a>
         </div>
         <p class="hero-note">Hỗ trợ VS Code, JetBrains và Neovim</p>
-        <p class="hero-help">Lần đầu ghé Tâm Tí Nị? <button class="link-btn" type="button" data-open-guide aria-haspopup="dialog" aria-controls="guide">Xem hướng dẫn sử dụng</button></p>
+        <p class="hero-help">Lần đầu ghé Exedra? <button class="link-btn" type="button" data-open-guide aria-haspopup="dialog" aria-controls="guide">Xem hướng dẫn sử dụng</button></p>
       </div>
 
-      <div class="editor reveal" id="demo" role="region" aria-label="Bản demo tương tác của Tâm Tí Nị">
+      <div class="editor reveal" id="demo" role="region" aria-label="Bản demo tương tác của Exedra">
         <div class="editor-bar">
           <span class="dot"></span><span class="dot"></span><span class="dot"></span>
           <span class="file" id="demoFile">email.js</span>
           <span class="status" id="demoStatus"><span class="status-dot"></span><span id="demoStatusText">Sẵn sàng</span></span>
         </div>
         <div class="chips" role="group" aria-label="Chọn một yêu cầu mẫu">
-          <span class="chips-label">// chọn một yêu cầu để xem Tâm Tí Nị làm việc</span>
+          <span class="chips-label">// chọn một yêu cầu để xem Exedra làm việc</span>
           <button class="chip" data-demo="0" aria-pressed="false">Kiểm tra email hợp lệ</button>
           <button class="chip" data-demo="1" aria-pressed="false">Gọi API có thử lại</button>
           <button class="chip" data-demo="2" aria-pressed="false">Doanh thu từ CSV</button>
@@ -664,18 +701,18 @@
     <div class="wrap">
       <div class="section-head reveal">
         <p class="eyebrow">Tính năng</p>
-        <h2>Bốn việc Tâm Tí Nị làm <em>tốt nhất</em></h2>
-        <p class="lede">Chọn từng tính năng để xem Tâm Tí Nị biến code của bạn thành gì.</p>
+        <h2>Bốn việc Exedra làm <em>tốt nhất</em></h2>
+        <p class="lede">Chọn từng tính năng để xem Exedra biến code của bạn thành gì.</p>
         <p class="howto-label" id="howto-features">Cách dùng</p>
         <ol class="howto" aria-labelledby="howto-features">
           <li>Bấm một tính năng trong danh sách. Khi đang đứng ở danh sách, dùng phím mũi tên để chuyển nhanh.</li>
-          <li>So sánh hai khung: bên trái là code của bạn, bên phải (đánh dấu <b>✦ AI</b>) là kết quả Tâm Tí Nị đề xuất.</li>
-          <li>Đọc dòng chú thích bên dưới để biết Tâm Tí Nị đã thay đổi gì và vì sao.</li>
+          <li>So sánh hai khung: bên trái là code của bạn, bên phải (đánh dấu <b>✦ AI</b>) là kết quả Exedra đề xuất.</li>
+          <li>Đọc dòng chú thích bên dưới để biết Exedra đã thay đổi gì và vì sao.</li>
         </ol>
       </div>
 
       <div class="tabs reveal">
-        <div role="tablist" aria-label="Tính năng của Tâm Tí Nị" id="featureTabs">
+        <div role="tablist" aria-label="Tính năng của Exedra" id="featureTabs">
           <button role="tab" id="tab-0" aria-controls="panel-0" aria-selected="true" tabindex="0">
             <span class="num">01</span><strong>Gợi ý tức thì</strong><small>Hoàn thành cả hàm từ vài ký tự đầu</small>
           </button>
@@ -708,7 +745,7 @@
       </div>
       <div class="human-note reveal">
         <span aria-hidden="true" style="font-size:1.4rem">⚑</span>
-        <p><strong>AI có thể sai.</strong> Tâm Tí Nị viết bản nháp nhanh, nhưng bạn vẫn là người hiểu hệ thống và chịu trách nhiệm cuối cùng. Hãy đọc kỹ, chạy test và review code AI như code của một đồng nghiệp mới.</p>
+        <p><strong>AI có thể sai.</strong> Exedra viết bản nháp nhanh, nhưng bạn vẫn là người hiểu hệ thống và chịu trách nhiệm cuối cùng. Hãy đọc kỹ, chạy test và review code AI như code của một đồng nghiệp mới.</p>
       </div>
     </div>
   </section>
@@ -824,6 +861,18 @@
     </div>
   </section>
 
+  <!-- BÀI VIẾT -->
+  <section id="bai-viet" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Ghi chép từ dự án mẫu</p>
+        <h2>Bài viết <em>gần đây</em></h2>
+        <p class="lede">Mỗi bài xoay quanh một đoạn code ngắn, kèm chỗ AI dễ làm sai.</p>
+      </div>
+      <ul class="posts reveal" id="posts"><!-- được tạo bằng JS --></ul>
+    </div>
+  </section>
+
   <!-- FAQ -->
   <section id="hoi-dap" style="padding-top:0">
     <div class="wrap">
@@ -833,8 +882,8 @@
       </div>
       <div class="faq reveal">
         <details>
-          <summary>Tâm Tí Nị có thay thế lập trình viên không?</summary>
-          <p>Không. Tâm Tí Nị giúp bạn bỏ qua phần việc lặp lại và có bản nháp nhanh hơn, nhưng thiết kế hệ thống, hiểu yêu cầu nghiệp vụ và quyết định cuối cùng vẫn là việc của con người.</p>
+          <summary>Exedra có thay thế lập trình viên không?</summary>
+          <p>Không. Exedra giúp bạn bỏ qua phần việc lặp lại và có bản nháp nhanh hơn, nhưng thiết kế hệ thống, hiểu yêu cầu nghiệp vụ và quyết định cuối cùng vẫn là việc của con người.</p>
         </details>
         <details>
           <summary>Code của tôi có bị dùng để huấn luyện mô hình không?</summary>
@@ -842,7 +891,7 @@
         </details>
         <details>
           <summary>Code do AI tạo ra có đáng tin không?</summary>
-          <p>Thường là một điểm khởi đầu tốt, nhưng không phải lúc nào cũng đúng. Tâm Tí Nị có thể tạo ra code có lỗi tinh vi hoặc dùng API đã cũ. Hãy luôn đọc lại, chạy test và review như với mọi pull request khác.</p>
+          <p>Thường là một điểm khởi đầu tốt, nhưng không phải lúc nào cũng đúng. Exedra có thể tạo ra code có lỗi tinh vi hoặc dùng API đã cũ. Hãy luôn đọc lại, chạy test và review như với mọi pull request khác.</p>
         </details>
         <details>
           <summary>Tôi có thể viết yêu cầu bằng tiếng Việt không?</summary>
@@ -891,7 +940,7 @@
 
 <footer>
   <div class="wrap foot">
-    <span>© 2026 Tâm Tí Nị.</span>
+    <span>© 2026 Exedra.</span>
     <a href="../index.html">← Về trang mục lục</a>
   </div>
 </footer>
@@ -902,20 +951,36 @@
       <h2 id="guide-title">Hướng dẫn sử dụng</h2>
       <button class="guide-close" type="button" id="guide-close" aria-label="Đóng hướng dẫn">×</button>
     </div>
-    <p class="guide-intro">Trang có bốn phần bạn có thể tự thử. Mọi thứ đều là mô phỏng, không gọi AI thật và không gửi dữ liệu đi đâu. Bấm vào một phần để tới thẳng chỗ đó.</p>
+    <p class="guide-intro">Trang có năm phần bạn có thể tự khám phá. Mọi thứ đều là mô phỏng, không gọi AI thật và không gửi dữ liệu đi đâu. Bấm vào một phần để tới thẳng chỗ đó.</p>
     <ul class="guide-list">
-      <li><a href="#demo"><span class="g-num" aria-hidden="true">01</span><b>Bản demo trình soạn thảo</b><span>Chọn một yêu cầu mẫu để xem Tâm Tí Nị viết code và chạy thử. Bấm “Chạy lại” để xem lần nữa.</span></a></li>
+      <li><a href="#demo"><span class="g-num" aria-hidden="true">01</span><b>Bản demo trình soạn thảo</b><span>Chọn một yêu cầu mẫu để xem Exedra viết code và chạy thử. Bấm “Chạy lại” để xem lần nữa.</span></a></li>
       <li><a href="#tinh-nang"><span class="g-num" aria-hidden="true">02</span><b>Bốn tính năng</b><span>Chuyển qua từng tab để so sánh code trước và sau khi AI xử lý.</span></a></li>
       <li><a href="#tiet-kiem"><span class="g-num" aria-hidden="true">03</span><b>Ước tính tiết kiệm</b><span>Kéo thanh trượt theo nhóm của bạn để xem số giờ và chi phí tiết kiệm mỗi tháng.</span></a></li>
       <li><a href="#bang-gia"><span class="g-num" aria-hidden="true">04</span><b>Bảng giá</b><span>Bật tắt thanh toán theo tháng hoặc theo năm để so sánh giá ba gói.</span></a></li>
+      <li><a href="#bai-viet"><span class="g-num" aria-hidden="true">05</span><b>Bài viết gần đây</b><span>Bấm vào tiêu đề để đọc trọn bài ngay trên trang, không chuyển sang trang khác.</span></a></li>
     </ul>
     <h3>Mẹo nhỏ</h3>
     <ul class="keys">
       <li>Nút mặt trời / mặt trăng trên thanh đầu trang đổi giao diện sáng hoặc tối.</li>
       <li><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd> di chuyển giữa các nút và ô nhập.</li>
       <li><kbd>←</kbd> <kbd>→</kbd> chuyển tab tính năng hoặc chỉnh thanh trượt.</li>
-      <li><kbd>Esc</kbd> đóng bảng này hoặc menu trên điện thoại.</li>
+      <li><kbd>Esc</kbd> đóng bảng này, bài đang đọc hoặc menu trên điện thoại.</li>
     </ul>
+  </div>
+</dialog>
+
+<dialog class="guide reader" id="reader" aria-labelledby="reader-title">
+  <div class="guide-inner">
+    <div class="guide-head">
+      <p class="post-meta" id="reader-meta"></p>
+      <button class="guide-close" type="button" id="reader-close" aria-label="Đóng bài viết">×</button>
+    </div>
+    <h2 id="reader-title" tabindex="-1"></h2>
+    <div class="reader-body" id="reader-body"></div>
+    <div class="reader-foot">
+      <a class="btn btn-primary" id="reader-go" href="#tinh-nang"></a>
+      <button class="btn" type="button" id="reader-next">Bài tiếp theo</button>
+    </div>
   </div>
 </dialog>
 
@@ -941,7 +1006,7 @@
     btn.addEventListener("click", () => {
       const next = root.dataset.theme === "light" ? "dark" : "light";
       apply(next);
-      try { localStorage.setItem("ttn-theme", next); } catch {}
+      try { localStorage.setItem("exedra-theme", next); } catch {}
     });
   })();
 
@@ -1004,8 +1069,8 @@ export function isValidEmail(input) {
 }`,
       term: [
         ["cmd", "$ npm test"],
-        ["ok", "✓ chấp nhận \"an.nguyen@tamtini.dev\""],
-        ["ok", "✓ từ chối \"an@@tamtini\""],
+        ["ok", "✓ chấp nhận \"an.nguyen@exedra.dev\""],
+        ["ok", "✓ từ chối \"an@@exedra\""],
         ["ok", "✓ từ chối chuỗi rỗng"],
         ["ok", "✓ từ chối giá trị không phải chuỗi"],
         ["", "4 test đã qua · 0.41s"],
@@ -1100,7 +1165,7 @@ print(doanh_thu_theo_thang("don_hang.csv"))`,
     }
 
     setStatus("busy", "Đang suy nghĩ");
-    codeEl.innerHTML = '<span class="thinking">Tâm Tí Nị đang đọc ngữ cảnh<span>.</span><span>.</span><span>.</span></span>';
+    codeEl.innerHTML = '<span class="thinking">Exedra đang đọc ngữ cảnh<span>.</span><span>.</span><span>.</span></span>';
     await sleep(700);
     if (!alive()) return;
 
@@ -1139,7 +1204,7 @@ print(doanh_thu_theo_thang("don_hang.csv"))`,
   const FEATURES = [
     {
       left: { label: "bạn gõ", lang: "js", code: `function formatVND(` },
-      right: { label: "tâm tí nị gợi ý · Tab để nhận", lang: "js", code: `function formatVND(amount) {
+      right: { label: "exedra gợi ý · Tab để nhận", lang: "js", code: `function formatVND(amount) {
   return new Intl.NumberFormat("vi-VN", {
     style: "currency",
     currency: "VND",
@@ -1147,7 +1212,7 @@ print(doanh_thu_theo_thang("don_hang.csv"))`,
 }
 
 formatVND(1250000); // "1.250.000 ₫"` },
-      caption: "Tâm Tí Nị đoán ý định từ tên hàm và các file liên quan trong dự án.",
+      caption: "Exedra đoán ý định từ tên hàm và các file liên quan trong dự án.",
     },
     {
       left: { label: "lỗi trong console", lang: "js", code: `// TypeError: Cannot read properties
@@ -1156,10 +1221,10 @@ formatVND(1250000); // "1.250.000 ₫"` },
 function UserList({ users }) {
   return users.map((u) => u.name);
 }` },
-      right: { label: "tâm tí nị giải thích", html: `
+      right: { label: "exedra giải thích", html: `
         <p><strong>Nguyên nhân:</strong> lần render đầu, dữ liệu chưa tải xong nên <code>users</code> là <code>undefined</code>. Gọi <code>.map</code> trên <code>undefined</code> sẽ gây lỗi.</p>
         <p><strong>Cách sửa:</strong> đặt giá trị mặc định cho prop, ví dụ <code>{ users = [] }</code>, hoặc hiển thị trạng thái đang tải khi chưa có dữ liệu.</p>
-        <p style="margin:0;color:var(--muted)">Tâm Tí Nị chỉ ra dòng 4 là nơi phát sinh lỗi.</p>` },
+        <p style="margin:0;color:var(--muted)">Exedra chỉ ra dòng 4 là nơi phát sinh lỗi.</p>` },
       caption: "Hiểu nguyên nhân giúp bạn không lặp lại lỗi cũ.",
     },
     {
@@ -1172,7 +1237,7 @@ function UserList({ users }) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }` },
-      right: { label: "tâm tí nị viết test", lang: "js", code: `describe("slugify", () => {
+      right: { label: "exedra viết test", lang: "js", code: `describe("slugify", () => {
   it("bỏ dấu tiếng Việt", () => {
     expect(slugify("Phở Hà Nội")).toBe("pho-ha-noi");
   });
@@ -1186,7 +1251,7 @@ function UserList({ users }) {
     expect(slugify("")).toBe("");
   });
 });` },
-      caption: "Tâm Tí Nị để ý chữ “Đ” viết hoa chưa được xử lý và gợi ý thêm một test cho trường hợp này.",
+      caption: "Exedra để ý chữ “Đ” viết hoa chưa được xử lý và gợi ý thêm một test cho trường hợp này.",
     },
     {
       left: { label: "trước", lang: "js", code: `getUser(id, function (err, user) {
@@ -1358,20 +1423,163 @@ function UserList({ users }) {
     if (guideOpener && !guide.dataset.jump) guideOpener.focus();
     delete guide.dataset.jump;
   });
-  // Bấm vào một phần: đóng bảng, cuộn tới đó và đưa tiêu điểm vào tiêu đề (hoặc khung demo)
-  guide.querySelectorAll(".guide-list a").forEach((a) => a.addEventListener("click", (e) => {
-    e.preventDefault();
-    const target = document.querySelector(a.getAttribute("href"));
-    guide.dataset.jump = "1";
-    guide.close();
+  // Đóng hộp thoại, cuộn tới một phần và đưa tiêu điểm vào tiêu đề (hoặc khung demo)
+  function jumpTo(dialog, hash) {
+    const target = document.querySelector(hash);
+    dialog.dataset.jump = "1";
+    dialog.close();
     const focusEl = target.querySelector("h2") || target;
     if (!focusEl.hasAttribute("tabindex")) focusEl.tabIndex = -1;
     target.classList.add("in"); // hiện ngay phần đang ẩn chờ hiệu ứng cuộn
     target.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
     target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
     focusEl.focus({ preventScroll: true });
-    history.replaceState(null, "", a.getAttribute("href"));
+    history.replaceState(null, "", hash);
+  }
+  guide.querySelectorAll(".guide-list a").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    jumpTo(guide, a.getAttribute("href"));
   }));
+
+  /* ---------- Bài viết gần đây ----------
+     Bài viết mẫu. diff: mỗi dòng bắt đầu bằng "+ ", "- " hoặc hai dấu cách.
+     body: chuỗi là đoạn văn (chữ trong dấu ` là code), mảng một phần tử là tiêu đề nhỏ, "DIFF" là chỗ chèn khung code.
+     go: [phần cần tới, chữ trên nút, tab tính năng cần mở] */
+  const POSTS = [
+    {
+      date: "2026-12-23", tag: "Kiểm thử", title: "Nhờ AI viết test: hỏi trường hợp biên trước, hỏi code sau",
+      sum: "Hàm chia trang chỉ có một dòng mà vẫn sai ở hai chỗ. Một câu hỏi đúng lúc sẽ lộ ra cả hai.",
+      file: "pageCount.js",
+      diff: `  function pageCount(total, size) {
+-   return Math.ceil(total / size);
++   if (!(size > 0)) throw new RangeError("size");
++   return Math.max(1, Math.ceil(total / size));
+  }`,
+      body: [
+        "Nếu bạn bảo AI “viết test cho hàm này”, nó thường đọc code rồi viết test khớp với những gì code đang làm. Code sai thì test cũng xác nhận luôn cái sai đó, và bạn có một dãy dấu tích xanh không nói lên điều gì.",
+        ["Hỏi danh sách trước"],
+        "Thử đổi thứ tự. Câu đầu tiên chỉ xin danh sách: “Liệt kê các đầu vào có thể làm hàm chia trang này trả về kết quả lạ, chưa viết code”. Với một hàm chỉ có `Math.ceil(total / size)`, danh sách ngắn nhưng đáng giá: `total` bằng 0, `size` bằng 0, và số dòng chia hết cho cỡ trang.",
+        "Chạy thử thì thấy ngay. `pageCount(0, 10)` trả về 0, trong khi giao diện vẫn cần một trang trống để hiện “Chưa có dữ liệu”. `pageCount(20, 0)` trả về `Infinity`, và vòng lặp vẽ nút trang sẽ không bao giờ dừng.",
+        ["Bạn quyết định đáp án"], "DIFF",
+        "AI tìm ra câu hỏi, còn câu trả lời là của bạn. Danh sách rỗng nên có 0 hay 1 trang là chuyện của sản phẩm, không phải của toán học. Chốt xong từng đáp án rồi mới nhờ AI viết test theo đúng bảng đó.",
+        ["Chỗ dễ sai"],
+        "Sau khi có test, hãy cố tình làm hỏng hàm, ví dụ bỏ `Math.max`. Nếu không test nào đỏ thì bộ test đó chưa canh giữ được gì.",
+      ],
+      go: ["#tinh-nang", "Xem AI viết test", 2],
+    },
+    {
+      date: "2026-12-16", tag: "Gỡ lỗi", title: "Dán lỗi cho AI: đừng chỉ dán mỗi dòng màu đỏ",
+      sum: "Cùng một thông báo lỗi, bản vá nhanh làm lỗi biến mất nhưng khách nào cũng tên là “Khách”.",
+      file: "profile.js",
+      diff: `- const user = getUser(id);
++ const user = await getUser(id);
+  title.textContent = user.profile.name;`,
+      body: [
+        "Trang hồ sơ báo `Cannot read properties of undefined (reading 'name')`. Nếu chỉ dán đúng dòng này, AI không thấy phần còn lại của code. Nó sẽ đoán, và cách đoán phổ biến nhất là thêm dấu `?.` cùng một giá trị mặc định.",
+        ["Bản vá làm lỗi im lặng"],
+        "Dòng `user.profile?.name ?? \"Khách\"` chạy êm, console sạch. Nhưng mở hồ sơ của ai cũng thấy chữ “Khách”. Lỗi vẫn còn nguyên, chỉ là giờ không ai báo cho bạn nữa.",
+        ["Bốn thứ nên dán kèm"],
+        "Thông báo lỗi đầy đủ, đoạn code quanh dòng bị lỗi và chỗ biến đó được tạo ra, giá trị thật khi in ra console, và điều bạn mong đợi. Chỉ cần in `user` là thấy một `Promise` chứ không phải thông tin người dùng: hàm `getUser` chạy bất đồng bộ mà code quên chờ.",
+        "DIFF",
+        ["Chỗ dễ sai"],
+        "Dấu `?.` không xấu. Nó hợp khi dữ liệu thật sự có thể vắng mặt, ví dụ người dùng chưa điền tiểu sử. Trước khi nhận một bản vá như vậy, hãy hỏi lại: “Vì sao giá trị này lại là undefined?”. Nếu câu trả lời chưa rõ, bạn chưa tìm thấy nguyên nhân. Nhớ xoá mật khẩu, token và dữ liệu khách hàng trước khi dán.",
+      ],
+      go: ["#tinh-nang", "Xem AI giải thích lỗi", 1],
+    },
+    {
+      date: "2026-12-09", tag: "Tái cấu trúc", title: "Đảo một điều kiện if, phí giao hàng đổi theo",
+      sum: "Bản viết lại gọn hơn, đọc cũng đúng, nhưng tính khác đi khi đơn hàng thiếu tổng tiền.",
+      file: "shipFee.js",
+      diff: `- if (order.total < 500000) {
+-   return order.express ? 45000 : 25000;
+- }
+- return 0;
++ if (order.total >= 500000) return 0;
++ return order.express ? 45000 : 25000;`,
+      body: [
+        "Đơn từ 500.000 ₫ được miễn phí giao, còn lại thu 25.000 ₫ hoặc 45.000 ₫ nếu giao nhanh. AI đề xuất đưa trường hợp miễn phí lên đầu để bớt lồng nhau. Nhìn qua, hai bản giống hệt nhau.",
+        "DIFF",
+        ["Chỗ khác nhau"],
+        "Với mọi đơn có tổng tiền, hai bản cho cùng kết quả. Nhưng khi `order.total` là `undefined`, mọi phép so sánh lớn hơn hay nhỏ hơn đều trả về `false`. Bản cũ đi xuống cuối và trả về 0. Bản mới bỏ qua dòng đầu và thu 25.000 ₫.",
+        "Bản nào đúng? Có thể là không bản nào: đơn thiếu tổng tiền nên báo lỗi. Điều quan trọng là hành vi đã đổi trong một thay đổi được gọi là “chỉ dọn code”.",
+        ["Cách làm an toàn hơn"],
+        "Trước khi nhờ tái cấu trúc, hãy nhờ AI viết test ghi lại kết quả hiện tại, gồm cả đầu vào thiếu hoặc lạ. Sau đó đổi từng bước nhỏ, mỗi bước chạy lại test và tạo một commit. Khi có gì đó đỏ, bạn biết ngay bước nào gây ra.",
+        ["Chỗ dễ sai"],
+        "Đừng để AI sửa code và sửa luôn test trong cùng một lượt. Nếu test được chỉnh theo code mới, nó không còn bảo vệ hành vi cũ nữa.",
+      ],
+      go: ["#tinh-nang", "Xem AI tái cấu trúc", 3],
+    },
+    {
+      date: "2026-12-02", tag: "Câu lệnh", title: "Câu lệnh để AI viết code: thêm ba dòng, bớt ba lượt sửa",
+      sum: "“Viết hàm định dạng tiền” có hàng chục cách hiểu. Bốn ý dưới đây giúp chỉ còn lại một.",
+      file: "câu lệnh", lang: "text",
+      diff: `- Viết hàm định dạng tiền.
++ Viết hàm formatVnd(n), n là số nguyên.
++ Kết quả giống "1.250.000 ₫".
++ Dùng Intl có sẵn, không thêm thư viện.
++ Thử với 0, 1250000 và -1250000.`,
+      body: [
+        "Câu lệnh ngắn không sai, chỉ là nó để AI tự điền phần còn thiếu. Tiền gì, có ký hiệu không, số âm hiện ra sao, có được cài thêm thư viện không? Mỗi chỗ trống là một lần bạn phải quay lại sửa.",
+        "DIFF",
+        ["Bốn ý nên có"],
+        "Một là mục tiêu, gồm tên hàm và kiểu dữ liệu đầu vào. Hai là một ví dụ kết quả, vì một ví dụ thật thường rõ hơn cả đoạn mô tả. Ba là giới hạn: thứ được dùng và thứ không được đụng tới. Bốn là cách kiểm tra, để cả bạn và AI đều biết khi nào thì xong.",
+        "Trong một dự án có sẵn, thêm ý thứ năm: chỉ cho AI một file viết đúng kiểu bạn muốn. Nó bắt chước cách đặt tên và cách xử lý lỗi tốt hơn nhiều so với khi bạn tả bằng lời.",
+        ["Chỗ dễ sai"],
+        "Câu lệnh dài không tự động là câu lệnh tốt. Nếu bạn phải viết tới hai chục yêu cầu, việc đó có lẽ nên chia thành vài phần nhỏ. Và dù câu lệnh kỹ đến đâu, hãy tự chạy ba giá trị thử ở dòng cuối trước khi dùng.",
+      ],
+      go: ["#demo", "Xem AI viết code từ yêu cầu"],
+    },
+  ];
+  const postMeta = (p) => {
+    const words = p.body.flat().join(" ").split(/\s+/).length;
+    return `<span class="post-tag">${p.tag}</span><time datetime="${p.date}">${p.date.split("-").reverse().join("/")}</time><span>${Math.ceil(words / 200)} phút đọc</span>`;
+  };
+  const diffPane = (p) => `<div class="pane diff"><div class="pane-head"><span>${p.file}</span></div><pre class="code"><code>${p.diff.split("\n").map((l) => {
+    const sign = l[0].trim(), text = l.slice(2);
+    return `<span class="ln${sign === "+" ? " add" : sign === "-" ? " del" : ""}" data-sign="${sign}">${p.lang === "text" ? escapeHtml(text) : highlight(text, "js").replace(/^<span class="ln">|<\/span>$/g, "")}</span>`;
+  }).join("")}</code></pre></div>`;
+  $("posts").innerHTML = POSTS.map((p, i) => `
+    <li class="post">
+      <p class="post-meta">${postMeta(p)}</p>
+      <h3><button class="post-open" type="button" aria-haspopup="dialog" data-post="${i}">${p.title}</button></h3>
+      <p class="post-sum">${p.sum}</p>
+      ${diffPane(p)}
+    </li>`).join("");
+
+  const reader = $("reader");
+  let postIndex = 0;
+  function showPost(i) {
+    postIndex = i;
+    const p = POSTS[i];
+    $("reader-meta").innerHTML = postMeta(p);
+    $("reader-title").textContent = p.title;
+    $("reader-body").innerHTML = p.body.map((b) => Array.isArray(b) ? `<h3>${b[0]}</h3>`
+      : b === "DIFF" ? diffPane(p)
+      : `<p>${escapeHtml(b).replace(/`([^`]+)`/g, "<code>$1</code>")}</p>`).join("");
+    $("reader-go").textContent = p.go[1];
+    $("reader-go").href = p.go[0];
+    if (!reader.open) reader.showModal();
+    reader.scrollTop = 0;
+    $("reader-title").focus({ preventScroll: true });
+  }
+  $("posts").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-post]");
+    if (b) showPost(+b.dataset.post);
+  });
+  $("reader-next").addEventListener("click", () => showPost((postIndex + 1) % POSTS.length));
+  $("reader-close").addEventListener("click", () => reader.close());
+  reader.addEventListener("click", (e) => { if (e.target === reader) reader.close(); });
+  // Đóng bài thì trả tiêu điểm về đúng thẻ của bài đang đọc
+  reader.addEventListener("close", () => {
+    if (!reader.dataset.jump) document.querySelector(`[data-post="${postIndex}"]`).focus();
+    delete reader.dataset.jump;
+  });
+  $("reader-go").addEventListener("click", (e) => {
+    e.preventDefault();
+    const [hash, , tab] = POSTS[postIndex].go;
+    if (tab !== undefined) selectTab(tab);
+    jumpTo(reader, hash);
+  });
 })();
 </script>
 </body>
