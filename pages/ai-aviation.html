@@ -165,7 +165,7 @@
   .fam-btn { display: inline-flex; align-items: center; gap: .5rem; }
   .fam-btn::after { content: ""; width: .5rem; height: .5rem; margin-top: -.4rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
   .fam-btn[aria-expanded="true"]::after { margin-top: .1rem; transform: rotate(225deg); }
-  .fam-list { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; display: grid; gap: .3rem; width: max-content; padding: .45rem; border: 2.5px solid var(--ink); border-radius: 12px; background: var(--card); box-shadow: 0 10px 24px rgba(10, 17, 36, .22); }
+  .fam-list { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; display: grid; gap: .3rem; width: max-content; max-width: calc(100vw - 2 * var(--gutter) - 26px); padding: .45rem; border: 2.5px solid var(--ink); border-radius: 12px; background: var(--card); box-shadow: 0 10px 24px rgba(10, 17, 36, .22); }
   .variant { display: grid; min-height: 48px; padding: .5rem .8rem .35rem; border: 0; border-radius: 7px; background: transparent; text-align: left; line-height: 1.3; cursor: pointer; }
   .variant small { font-size: .95rem; color: var(--muted); }
   .variant:hover { background: var(--tint); }
@@ -469,14 +469,15 @@
       <div class="head"><h2 id="faq-title">Hỏi thêm về Astra</h2></div>
       <div class="faq">
         <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-1">Số liệu lấy từ đâu?</button></h3><div class="faq-panel" id="faq-1" hidden>
-          <p>Từ tài liệu công khai của hai hãng, tra ngày 23/12/2026. Riêng 747-8 lấy từ Wikipedia.</p>
+          <p>Từ tài liệu công khai của hai hãng, tra ngày 23 và 24/12/2026. Riêng A340 và 747-8 lấy từ Wikipedia.</p>
           <ul>
-            <li>Airbus Facts and Figures: <a href="https://mediaassets.airbus.com/pm_38_914_914151-otwj0mvcnm.pdf?fileName=airbus-a220-facts-and-figures-june-2026-english.pdf">A220</a>, <a href="https://mediaassets.airbus.com/pm_38_914_914157-tlwvtuuhjj.pdf?fileName=airbus-a320-family-facts-and-figures-june-2026.pdf">A320</a>, <a href="https://mediaassets.airbus.com/pm_38_788_788340-gyrr8y4m44.pdf">A330</a>, <a href="https://mediaassets.airbus.com/pm_38_940_940404-6ruw3a8cv4.pdf?fileName=airbus-a350-family-facts-and-figures-october-2026.pdf">A350</a> và trang <a href="https://www.airbus.com/en/products-services/commercial-aircraft/passenger-aircraft/a380">A380</a></li>
+            <li>Airbus Facts and Figures: <a href="https://mediaassets.airbus.com/pm_38_914_914151-otwj0mvcnm.pdf?fileName=airbus-a220-facts-and-figures-june-2026-english.pdf">A220</a>, <a href="https://mediaassets.airbus.com/pm_38_914_914157-tlwvtuuhjj.pdf?fileName=airbus-a320-family-facts-and-figures-june-2026.pdf">A320</a>, <a href="https://mediaassets.airbus.com/pm_38_788_788340-gyrr8y4m44.pdf">A330</a>, <a href="https://mediaassets.airbus.com/pm_38_940_940404-6ruw3a8cv4.pdf?fileName=airbus-a350-family-facts-and-figures-october-2026.pdf">A350</a></li>
+            <li>Trang sản phẩm Airbus: <a href="https://www.airbus.com/en/products-services/commercial-aircraft/passenger-aircraft/a320-family">A320</a> (tầm bay, số ghế), <a href="https://www.airbus.com/en/products-services/commercial-aircraft/passenger-aircraft/a380">A380</a></li>
             <li>Boeing: <a href="https://www.boeing.com/commercial/737max">737 MAX</a>, <a href="https://www.boeing.com/commercial/787">787</a>, <a href="https://www.boeing.com/commercial/777">777</a>, <a href="https://www.boeing.com/commercial/777x">777X</a></li>
-            <li>Wikipedia: <a href="https://en.wikipedia.org/wiki/Boeing_747-8">747-8</a></li>
+            <li>Wikipedia: <a href="https://en.wikipedia.org/wiki/Airbus_A340">A340</a>, <a href="https://en.wikipedia.org/wiki/Boeing_747-8">747-8</a></li>
             <li>Đường bờ biển từ <a href="https://www.naturalearthdata.com/">Natural Earth</a>, toạ độ sân bay từ <a href="https://ourairports.com/data/">OurAirports</a></li>
           </ul></div></div>
-        <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-2">Vì sao Astra đôi khi đưa ra nhiều dòng cùng khớp?</button></h3><div class="faq-panel" id="faq-2" hidden><p>Vì nhiều dòng giống nhau thật. A320neo và A321XLR chỉ khác chủ yếu ở chiều dài thân, còn A350-900 và A350-1000 dễ phân biệt nhất ở số bánh càng chính. Khi đó Astra gợi ý dấu hiệu nên nhìn tiếp thay vì đoán bừa.</p></div></div>
+        <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-2">Vì sao Astra đôi khi đưa ra nhiều dòng cùng khớp?</button></h3><div class="faq-panel" id="faq-2" hidden><p>Vì nhiều dòng giống nhau thật. Các bản trong gia đình A320neo chỉ khác chủ yếu ở chiều dài thân, riêng A321neo và A321XLR còn dài bằng nhau. Hai bản A350-900 và A350-1000 thì dễ phân biệt nhất ở số bánh càng chính. Khi đó Astra gợi ý dấu hiệu nên nhìn tiếp thay vì đoán bừa.</p></div></div>
         <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-3">Hình vẽ có chính xác không?</button></h3><div class="faq-panel" id="faq-3" hidden><p>Chiều dài, sải cánh và chiều cao được vẽ theo số liệu thật. Đường nét thân, cánh và động cơ là hình giản lược để làm nổi bật dấu hiệu nhận diện, không phải bản vẽ kỹ thuật.</p></div></div>
         <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-4">Astra có liên kết với Boeing hay Airbus không?</button></h3><div class="faq-panel" id="faq-4" hidden><p>Không. Tên máy bay chỉ dùng để gọi đúng dòng. Astra là thương hiệu hư cấu, phần trả lời của AI là mô phỏng và chạy ngay trong trình duyệt của bạn.</p></div></div>
       </div>
@@ -549,15 +550,30 @@
     { id: 'a223', fam: 'A220', maker: 'Airbus', name: 'A220-300', len: 38.7, span: 35.1, h: 11.5, nm: 3400, seats: '120-150', cls: '2 hạng', dh: 3.7, dw: 3.5, eng: 2.1, belly: 1.6, axles: [1],
       engines: 2, wheels: 4, tip: ['up'], pane: ['4'], mask: 'no', rear: 'smooth', deck: 'one', since: 'Khai thác từ 2016, đang sản xuất',
       extra: ['nose', 'Mũi nhọn dần, kính buồng lái chỉ có 4 tấm lớn'], fact: 'A220 vốn là dòng CSeries của Bombardier trước khi về với Airbus.' },
-    { id: 'a20n', maker: 'Airbus', name: 'A320neo', len: 37.57, span: 35.8, h: 11.76, nm: 3450, seats: '150-180', cls: '2 hạng', dh: 4.14, dw: 3.95, eng: 2.5, belly: 1.75, axles: [1],
+    { id: 'a19n', fam: 'A320', maker: 'Airbus', name: 'A319neo', len: 33.84, span: 35.8, h: 11.76, nm: 3650, seats: '120-150', cls: '2 hạng', dh: 4.14, dw: 3.95, eng: 2.5, belly: 1.75, axles: [1],
+      engines: 2, wheels: 4, tip: ['up'], pane: ['cut'], mask: 'no', rear: 'smooth', deck: 'one', since: 'Được cấp chứng nhận cuối năm 2018, đang sản xuất',
+      extra: ['body', 'Thân ngắn nhất gia đình A320neo, ngắn hơn A320neo 3,7 mét'], fact: 'A319neo có sải cánh dài hơn thân gần 2 mét nên trông ngắn và mập hơn các anh em.' },
+    { id: 'a20n', fam: 'A320', maker: 'Airbus', name: 'A320neo', len: 37.57, span: 35.8, h: 11.76, nm: 3400, seats: '150-180', cls: '2 hạng', dh: 4.14, dw: 3.95, eng: 2.5, belly: 1.75, axles: [1],
       engines: 2, wheels: 4, tip: ['up'], pane: ['cut'], mask: 'no', rear: 'smooth', deck: 'one', since: 'Khai thác từ 2016, đang sản xuất',
       extra: ['nose', 'Mũi tròn đều, tấm kính cuối bị vát góc trên'], fact: 'Tấm kính buồng lái cuối cùng bị vát góc là cách nhanh nhất để tách A320 khỏi 737.' },
-    { id: 'a21x', maker: 'Airbus', name: 'A321XLR', len: 44.51, span: 35.8, h: 11.76, nm: 4700, seats: '180-220', cls: '2 hạng', dh: 4.14, dw: 3.95, eng: 2.5, belly: 1.75, axles: [1],
+    { id: 'a21n', fam: 'A320', maker: 'Airbus', name: 'A321neo', len: 44.51, span: 35.8, h: 11.76, nm: 4000, seats: '180-220', cls: '2 hạng', dh: 4.14, dw: 3.95, eng: 2.5, belly: 1.75, axles: [1],
+      engines: 2, wheels: 4, tip: ['up'], pane: ['cut'], mask: 'no', rear: 'smooth', deck: 'one', since: 'Khai thác từ 2017, đang sản xuất',
+      extra: ['body', 'Thân dài hơn A320neo gần 7 mét, cánh vẫn dài bằng nhau'], fact: 'Tầm bay tối đa này là của cấu hình A321LR, lắp thêm ba thùng nhiên liệu phụ.' },
+    { id: 'a21x', fam: 'A320', maker: 'Airbus', name: 'A321XLR', len: 44.51, span: 35.8, h: 11.76, nm: 4700, seats: '180-220', cls: '2 hạng', dh: 4.14, dw: 3.95, eng: 2.5, belly: 1.75, axles: [1],
       engines: 2, wheels: 4, tip: ['up'], pane: ['cut'], mask: 'no', rear: 'smooth', deck: 'one', since: 'Khai thác từ 2024, đang sản xuất',
-      extra: ['body', 'Thân dài hơn A320neo gần 7 mét, cánh vẫn dài bằng nhau'], fact: 'Thân hẹp nhưng bay được 4.700 hải lý, đủ để vượt Đại Tây Dương.' },
-    { id: 'a339', maker: 'Airbus', name: 'A330-900', len: 63.66, span: 64, h: 16.79, nm: 7350, seats: '287-303', cls: '3 hạng', dh: 5.64, dw: 5.64, eng: 3.4, belly: 2.1, axles: [2],
-      engines: 2, wheels: 8, tip: ['up'], pane: ['cut'], mask: 'yes', rear: 'smooth', deck: 'one', since: 'Khai thác từ 2018, đang sản xuất',
+      extra: ['body', 'Thân dài đúng bằng A321neo, nhìn từ ngoài rất khó tách hai bản'], fact: 'Thân hẹp nhưng bay được 4.700 hải lý, đủ để vượt Đại Tây Dương.' },
+    { id: 'a338', fam: 'A330', maker: 'Airbus', name: 'A330-800', len: 58.82, span: 64, h: 17.39, nm: 8100, seats: '257-271', cls: '3 hạng', dh: 5.64, dw: 5.64, eng: 3.4, belly: 2.1, axles: [2],
+      engines: 2, wheels: 8, tip: ['up'], pane: ['cut'], mask: 'yes', rear: 'smooth', deck: 'one', since: 'Khai thác từ 2020, đang sản xuất',
+      extra: ['body', 'Thân ngắn hơn A330-900 4,8 mét, cánh vẫn dài bằng nhau'], fact: 'Thân ngắn hơn nhưng A330-800 lại cao hơn A330-900 0,6 mét nhờ đuôi đứng lớn hơn.' },
+    { id: 'a339', fam: 'A330', maker: 'Airbus', name: 'A330-900', len: 63.66, span: 64, h: 16.79, nm: 7350, seats: '287-303', cls: '3 hạng', dh: 5.64, dw: 5.64, eng: 3.4, belly: 2.1, axles: [2],
+      engines: 2, wheels: 8, tip: ['up'], pane: ['cut'], mask: 'yes', rear: 'smooth', deck: 'one', since: 'Khai thác từ 2018, đang sản xuất. Tầm bay ghi ở đây là của bản dự kiến có từ 2027, bản hiện nay bay 13.240 km',
       extra: ['nose', 'Viền đen quanh kính buồng lái, tấm kính cuối vát góc'], fact: 'A330-900 có sải cánh dài hơn cả chiều dài thân, dù chỉ chênh vài chục xăng-ti-mét.' },
+    { id: 'a343', fam: 'A340', maker: 'Airbus', name: 'A340-300', len: 63.69, span: 60.3, h: 16.99, nm: 7300, seats: '250-290', cls: '3 hạng', dh: 5.64, dw: 5.64, eng: 2.4, belly: 2.1, axles: [2, 1],
+      engines: 4, wheels: 10, tip: ['up'], pane: ['cut'], mask: 'no', rear: 'smooth', deck: 'one', since: 'Khai thác từ 1993, dòng A340 ngừng sản xuất năm 2011, chỉ còn ít hãng bay',
+      extra: ['body', 'Thân dài gần như bằng A330-900, khác ở bốn động cơ'], fact: 'Ngoài hai cụm càng dưới cánh, A340-300 có thêm một cụm 2 bánh ở giữa bụng.' },
+    { id: 'a346', fam: 'A340', maker: 'Airbus', name: 'A340-600', len: 75.36, span: 63.45, h: 17.93, nm: 7800, seats: '320-370', cls: '3 hạng', dh: 5.64, dw: 5.64, eng: 3, belly: 2.1, axles: [2, 2],
+      engines: 4, wheels: 12, tip: ['up'], pane: ['cut'], mask: 'no', rear: 'smooth', deck: 'one', since: 'Khai thác từ 2002, dòng A340 ngừng sản xuất năm 2011, chỉ còn ít hãng bay',
+      extra: ['body', 'Thân rất dài và thon, hơn A340-300 gần 12 mét'], fact: 'A340-600 từng là máy bay chở khách dài nhất thế giới, cho tới khi 747-8 cất cánh lần đầu năm 2010.' },
     { id: 'a359', maker: 'Airbus', name: 'A350-900', len: 66.8, span: 64.75, h: 17.05, nm: 8600, seats: '332-352', cls: '3 hạng', dh: 6.09, dw: 5.96, eng: 3.7, belly: 2.1, axles: [2],
       engines: 2, wheels: 8, tip: ['up'], pane: ['six'], mask: 'yes', rear: 'smooth', deck: 'one', since: 'Khai thác từ 2015, đang sản xuất',
       extra: ['nose', 'Viền đen quanh kính buồng lái như đeo kính râm'], fact: 'A350-900 có 8 bánh càng chính, bản A350-1000 có 12. Đếm bánh là cách chắc nhất để tách hai anh em.' },
@@ -591,7 +607,7 @@
   const QUESTIONS = [
     { key: 'engines', q: 'Có mấy động cơ?', opts: [[2, '2 động cơ'], [4, '4 động cơ']] },
     { key: 'deck', q: 'Thân có mấy tầng cửa sổ?', opts: [['one', 'Một tầng'], ['hump', 'Phần đầu gù lên'], ['two', 'Hai tầng suốt thân']] },
-    { key: 'wheels', q: 'Càng chính có tổng cộng bao nhiêu bánh?', note: 'Đếm cả hai bên, không tính càng mũi.', opts: [[4, '4 bánh'], [8, '8 bánh'], [12, '12 bánh'], [16, '16 bánh'], [20, '20 bánh']] },
+    { key: 'wheels', q: 'Càng chính có tổng cộng bao nhiêu bánh?', note: 'Đếm cả hai bên, không tính càng mũi.', opts: [[4, '4 bánh'], [8, '8 bánh'], [10, '10 bánh'], [12, '12 bánh'], [16, '16 bánh'], [20, '20 bánh']] },
     { key: 'tip', q: 'Đầu cánh trông thế nào?', opts: [['up', 'Cong lên'], ['split', 'Xẻ đôi lên và xuống'], ['raked', 'Vuốt dài, không dựng'], ['fold', 'Gập lên ở mặt đất'], ['fence', 'Vây nhỏ hình mũi tên']] },
     { key: 'rear', q: 'Mép sau vỏ động cơ?', opts: [['chevron', 'Răng cưa'], ['smooth', 'Trơn']] },
     { key: 'pane', q: 'Kính buồng lái?', opts: [['4', '4 tấm lớn'], ['cut', '6 tấm, tấm cuối vát góc'], ['six', '6 tấm, không vát']] },
@@ -727,12 +743,18 @@
 
   /* ---------- Thẻ xem từng dòng ---------- */
   const picks = $('#picks');
-  const famHtml = f => `<div class="fam"><button class="pick fam-btn" type="button" data-fam="${f}" aria-expanded="false" aria-controls="fam-${f}">${f}</button><div class="fam-list" id="fam-${f}" role="group" aria-label="Các biến thể ${f}" hidden>${PLANES.filter(p => p.fam === f).map(p => `<button class="variant" type="button" data-id="${p.id}" aria-pressed="false"><b>${p.name}</b><small>Dài ${fmt(p.len, 1)} m, ${p.seats} ghế</small></button>`).join('')}</div></div>`;
+  const famHtml = f => `<div class="fam"><button class="pick fam-btn" type="button" data-fam="${f}" aria-expanded="false" aria-controls="fam-${f}">${f}</button><div class="fam-list" id="fam-${f}" role="group" aria-label="Các biến thể ${f}" hidden>${PLANES.filter(p => p.fam === f).map(p => `<button class="variant" type="button" data-id="${p.id}" aria-pressed="false"><b>${p.name}</b><small>Dài ${fmt(p.len, 1)} m, ${p.seats} ghế, bay ${kmText(p)}&nbsp;km</small></button>`).join('')}</div></div>`;
   const pickHtml = (p, i, all) => !p.fam ? `<button class="pick" type="button" data-id="${p.id}" aria-pressed="false">${p.name}</button>`
     : all.findIndex(o => o.fam === p.fam) === i ? famHtml(p.fam) : '';
   picks.innerHTML = ['Airbus', 'Boeing'].map(m => `<div class="pick-row" role="group" aria-label="Các dòng ${m}"><b>${m}</b>${PLANES.filter(p => p.maker === m).map(pickHtml).join('')}</div>`).join('');
   // Mỗi lúc chỉ mở một danh sách biến thể; gọi không tham số để đóng hết
-  const openFam = btn => $$('.fam-btn', picks).forEach(b => { b.setAttribute('aria-expanded', String(b === btn)); b.nextElementSibling.hidden = b !== btn; });
+  const openFam = btn => {
+    $$('.fam-btn', picks).forEach(b => { b.setAttribute('aria-expanded', String(b === btn)); b.nextElementSibling.hidden = b !== btn; });
+    if (!btn) return;
+    // Nút nằm gần mép phải thì kéo danh sách sang trái cho khỏi bị khung cắt
+    const list = btn.nextElementSibling, room = picks.getBoundingClientRect().right - 10 - btn.getBoundingClientRect().left;
+    list.style.left = `${Math.min(0, room - list.offsetWidth)}px`;
+  };
   const showPlane = id => {
     const p = byId[id], s = side(p);
     $$('[data-id]', picks).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
@@ -785,9 +807,10 @@
       return;
     }
     const best = pool[0], single = perfect && pool.length === 1;
+    const twins = pool.filter(p => pool.some(o => o !== p && o.len === p.len)).map(p => p.name);
     const lead = !perfect ? `Không dòng nào khớp cả ${n} dấu hiệu. Gần nhất là ${pool.slice(0, 3).map(p => p.name).join(', ')}. Bạn thử xem lại dấu hiệu bị lệch bên dưới.`
       : single ? `Chỉ còn một dòng khớp cả ${n} dấu hiệu.`
-      : `Còn ${pool.length} dòng khớp cả ${n} dấu hiệu. ${next ? 'Để tách chúng, hãy trả lời câu được tô vàng.' : `Các dấu hiệu ở đây không tách được chúng. Hãy so chiều dài thân: ${pool.map(p => `${p.name} dài ${fmt(p.len, 1)} m`).join(', ')}.`}`;
+      : `Còn ${pool.length} dòng khớp cả ${n} dấu hiệu. ${next ? 'Để tách chúng, hãy trả lời câu được tô vàng.' : `Các dấu hiệu ở đây không tách được chúng. Hãy so chiều dài thân: ${pool.map(p => `${p.name} dài ${fmt(p.len, 1)} m`).join(', ')}.${twins.length ? ` Riêng ${twins.join(' và ')} dài bằng nhau, khó tách bằng mắt thường.` : ''}`}`;
     box.innerHTML = `<p>${lead}</p><div class="answer-main">${sideSvg(best, { name: '' })}<h3>${single ? 'Đây là' : perfect ? 'Có thể là' : 'Gần nhất:'} ${best.maker} ${best.name}</h3><ul class="why">${seen.map(([k, v]) => has(best, k, v) ? `<li class="yes">${say(k, v)}</li>` : `<li class="no">${say(k, Array.isArray(best[k]) ? best[k][0] : best[k])}, khác với điều bạn chọn</li>`).join('')}</ul>${single ? `<p>${best.fact}</p>` : ''}</div>
       <ul class="others" aria-label="Các dòng khác">${ranked.slice(1, 5).map(r => `<li><b>${r.p.maker} ${r.p.name}</b><span>khớp ${r.hits}/${n}</span></li>`).join('')}</ul>`;
   };
