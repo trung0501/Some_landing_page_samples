@@ -22,6 +22,14 @@
     color-scheme: light;
     --vest: #ffc52e;         /* vàng áo phao */
     --on-vest: #14213d;
+    --hero: var(--vest);     /* nền đầu trang: vàng ban ngày, navy ban đêm */
+    --on-hero: #14213d;
+    --cta: #14213d;
+    --cta-hover: #26396a;
+    --on-cta: #ffffff;
+    --rule: #14213d;         /* đường kẻ dưới header và quanh khung xem máy bay */
+    --on: var(--ink);        /* dòng máy bay đang chọn */
+    --on-on: var(--card);
     --page: #ffffff;
     --tint: #edf2f8;
     --card: #ffffff;
@@ -42,7 +50,9 @@
     --m-shade: #d5deea;
     --m-line: #14213d;
     --m-glass: #8fc3ea;
-    --m-tail: #f07a2b;
+    --m-tail: #ee5f2e;
+    --m-edge: #14213d;       /* viền các phần nằm ngoài thân: đuôi, càng */
+    --m-tire: none;
     --sea: #e3ecf6;
     --land: #b9c7da;
 
@@ -73,6 +83,16 @@
     --m-body: #dfe7f3;
     --m-shade: #a9b8d0;
     --m-line: #0b1226;
+    --m-edge: #eef3fb;
+    --m-tire: #eef3fb;
+    --hero: #0b1226;
+    --on-hero: #f8f3e7;
+    --cta: var(--vest);
+    --cta-hover: #ffd870;
+    --on-cta: #14213d;
+    --rule: #35476f;
+    --on: var(--vest);
+    --on-on: #14213d;
     --sea: #14213f;
     --land: #3b5080;
   }
@@ -109,7 +129,7 @@
   .topbar { display: block; padding: .5rem 1rem; text-align: center; font-size: .98rem; background: #14213d; color: #fff; text-decoration: none; }
   .topbar:hover { text-decoration: underline; }
   .topbar:focus-visible { outline-color: var(--vest); outline-offset: -4px; }
-  .site-header { position: sticky; top: 0; z-index: 30; background: var(--page); border-bottom: 2.5px solid var(--ink); }
+  .site-header { position: sticky; top: 0; z-index: 30; background: var(--page); border-bottom: 2.5px solid var(--rule); }
   .header-row { --ctl: 42px; display: flex; align-items: center; gap: .8rem; min-height: 4.2rem; }
   .logo { flex: none; display: inline-flex; align-items: center; gap: .45rem; font-family: var(--font-head); font-stretch: 75%; font-weight: 800; font-size: 1.7rem; color: var(--ink); text-decoration: none; }
   .logo svg { width: 30px; height: 30px; }
@@ -134,32 +154,32 @@
   .menu-btn[aria-expanded="true"] span::before { transform: translateY(6px) rotate(45deg); }
   .menu-btn[aria-expanded="true"] span::after { transform: translateY(-6px) rotate(-45deg); }
   @media (max-width: 1023px) {
-    .nav.open { display: flex; flex-direction: column; gap: 0; position: absolute; left: 0; right: 0; top: 100%; padding: .4rem var(--gutter) 1rem; background: var(--page); border-bottom: 2.5px solid var(--ink); }
+    .nav.open { display: flex; flex-direction: column; gap: 0; position: absolute; left: 0; right: 0; top: 100%; padding: .4rem var(--gutter) 1rem; background: var(--page); border-bottom: 2.5px solid var(--rule); }
     .nav.open a { padding: .8rem 0; border-bottom: 1px solid var(--line); }
   }
   @media (min-width: 1024px) { .menu-btn { display: none; } .nav { display: flex; } .clock { margin-left: .6rem; } }
   @media (max-width: 599px), (min-width: 1024px) and (max-width: 1159px) { .chip-local { display: none; } }
   @media (max-width: 379px) { .header-row { gap: .5rem; } .chip-clock { padding-inline: .55rem; } }
 
-  /* ---------- Hero: thẻ hướng dẫn trên nền vàng ---------- */
-  .hero { background: var(--vest); color: var(--on-vest); padding: clamp(2.2rem, 5vw, 3.8rem) 0 clamp(2.6rem, 6vw, 4.4rem); }
-  .hero :focus-visible { outline-color: #14213d; }
+  /* ---------- Hero ---------- */
+  .hero { background: var(--hero); color: var(--on-hero); padding: clamp(2.2rem, 5vw, 3.8rem) 0 clamp(2.6rem, 6vw, 4.4rem); }
+  .hero :focus-visible { outline-color: var(--on-hero); }
   .hero-top { display: grid; gap: 1.2rem var(--gap); align-items: end; }
   .hero h1 { font-size: clamp(2.5rem, 7.4vw, 4.9rem); line-height: 1.02; }
   .hero-side p { font-size: clamp(1.1rem, 2vw, 1.25rem); max-width: 34rem; }
   .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.3rem; margin-top: 1.2rem; }
-  .hero .btn { background: #14213d; border-color: #14213d; color: #fff; }
-  .hero .btn:hover { background: #26396a; border-color: #26396a; }
+  .hero .btn { background: var(--cta); border-color: var(--cta); color: var(--on-cta); }
+  .hero .btn:hover { background: var(--cta-hover); border-color: var(--cta-hover); }
   @media (min-width: 960px) { .hero-top { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 
   .frame { border: 2.5px solid var(--ink); border-radius: var(--frame); background: var(--card); color: var(--ink); }
-  .viewer { margin-top: clamp(1.6rem, 4vw, 2.6rem); overflow: hidden; border-color: #14213d; }
-  .viewer-pick { display: grid; gap: .5rem; padding: 1rem clamp(.9rem, 3vw, 1.5rem); border-bottom: 2.5px solid #14213d; }
+  .viewer { margin-top: clamp(1.6rem, 4vw, 2.6rem); overflow: hidden; border-color: var(--rule); }
+  .viewer-pick { display: grid; gap: .5rem; padding: 1rem clamp(.9rem, 3vw, 1.5rem); border-bottom: 2.5px solid var(--rule); }
   .pick-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
   .pick-row > b { flex: none; width: 4.2rem; }
   .pick { min-height: 40px; padding: .3rem .75rem .15rem; border: 2px solid var(--line); border-radius: 8px; background: transparent; font-weight: 600; cursor: pointer; }
   .pick:hover { border-color: var(--ink); }
-  .pick[aria-pressed="true"], .pick.on { background: var(--ink); border-color: var(--ink); color: var(--card); }
+  .pick[aria-pressed="true"], .pick.on { background: var(--on); border-color: var(--on); color: var(--on-on); }
   /* Dòng có nhiều biến thể: nút mở danh sách đổ xuống */
   .fam { position: relative; }
   .fam-btn { display: inline-flex; align-items: center; gap: .5rem; }
@@ -169,7 +189,7 @@
   .variant { display: grid; min-height: 48px; padding: .5rem .8rem .35rem; border: 0; border-radius: 7px; background: transparent; text-align: left; line-height: 1.3; cursor: pointer; }
   .variant small { font-size: .95rem; color: var(--muted); }
   .variant:hover { background: var(--tint); }
-  .variant[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+  .variant[aria-pressed="true"] { background: var(--on); color: var(--on-on); }
   .variant[aria-pressed="true"] small { color: inherit; }
   .viewer :focus-visible { outline-color: var(--p2); }
   .viewer-art { padding: 1.2rem clamp(.6rem, 2vw, 1.5rem) .6rem; background: var(--tint); }
@@ -179,7 +199,7 @@
   .status { margin-top: .2rem; color: var(--muted); }
   .marks { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem 1.4rem; }
   .marks li { display: grid; grid-template-columns: 1.9rem 1fr; gap: .7rem; align-items: start; line-height: 1.4; }
-  .marks i { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; padding-top: .15rem; border-radius: 50%; background: #f07a2b; color: #14213d; font-style: normal; font-weight: 800; }
+  .marks i { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; padding-top: .15rem; border-radius: 50%; background: var(--m-tail); color: #14213d; font-style: normal; font-weight: 800; }
   .marks span { padding-top: .22rem; }
   @media (min-width: 700px) { .marks { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 960px) { .viewer-info { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
@@ -191,8 +211,11 @@
   .ac .w { fill: var(--m-shade); stroke: var(--m-line); stroke-width: 1.8; stroke-linejoin: round; }
   .ac .t { fill: var(--m-tail); stroke: var(--m-line); stroke-width: 2; stroke-linejoin: round; }
   .ac .g { fill: var(--m-glass); stroke: var(--m-line); stroke-width: 1.4; stroke-linejoin: round; }
+  .ac .fin { stroke: var(--m-edge); }
   .ac .k { fill: var(--m-line); }
+  .ac .tire { stroke: var(--m-tire); stroke-width: 1.8; }
   .ac .n { fill: none; stroke: var(--m-line); stroke-width: 2; }
+  .ac .strut { stroke: var(--m-edge); }
   .ac .win { fill: none; stroke: var(--m-line); stroke-dasharray: 3 6; vector-effect: none; opacity: .75; }
   .ac .fold { fill: none; stroke: var(--m-line); stroke-width: 2; stroke-dasharray: 4 3; }
   .ac .ruler { stroke: var(--ink); stroke-width: 2; }
@@ -715,8 +738,8 @@
     // Càng
     const R = p.wheels === 4 ? 5.5 : 6.4, step = 2 * R + 2;
     const mains = p.axles.length > 1 ? [.475 * L, .55 * L] : [.515 * L];
-    const wheel = x => `<circle class="k" cx="${n1(x)}" cy="${n1(-R)}" r="${R}"/><circle class="b" cx="${n1(x)}" cy="${n1(-R)}" r="${n1(R * .38)}"/>`;
-    const gear = mains.map((x, i) => `<path class="n" d="M${P([x, R], [x, g + 4])}"/>` + Array.from({ length: p.axles[i] }, (_, j) => wheel(x + (j - (p.axles[i] - 1) / 2) * step)).join('')).join('') + `<path class="n" d="M${P([.1 * L, R], [.1 * L, g + (hu ? 10 : wide ? 7 : 4)])}"/>${wheel(.1 * L)}`;
+    const wheel = x => `<circle class="k tire" cx="${n1(x)}" cy="${n1(-R)}" r="${R}"/><circle class="b" cx="${n1(x)}" cy="${n1(-R)}" r="${n1(R * .38)}"/>`;
+    const gear = mains.map((x, i) => `<path class="n strut" d="M${P([x, R], [x, g + 4])}"/>` + Array.from({ length: p.axles[i] }, (_, j) => wheel(x + (j - (p.axles[i] - 1) / 2) * step)).join('')).join('') + `<path class="n strut" d="M${P([.1 * L, R], [.1 * L, g + (hu ? 10 : wide ? 7 : 4)])}"/>${wheel(.1 * L)}`;
     // Kính buồng lái
     let cab = [[.25, .735], [.34, .79], [.82, .79], [.84, .68], [.23, .665]].map(([a, b]) => [a * D, y(b)]);
     if (hu) cab = [[.73, 1.013], [.84, 1.1], [1.02, 1.105], [1.015, 1.008], [.86, 1.022]].map(([a, b]) => [a * D, y(b)]);
@@ -740,7 +763,7 @@
     // Bản chở hàng: cửa hàng ở thân sau thay cho dãy cửa sổ
     const dx = (tri ? .71 : .665) * L, dl = tri ? 37 : 43, door = `<path class="n" d="M${P([dx, y(.4)], [dx, y(.9)], [dx + dl, y(.9)], [dx + dl, y(.4)])}Z"/>`;
     const wins = p.deck === 'none' ? door : p.deck === 'two' ? row(.95 * D, L - 2.9 * D, y(.47)) + row(1.48 * D, L - 2.8 * D, y(.785)) : row((hu ? .42 : slim ? 1.7 : bus ? 1.55 : wide ? 1.3 : 1.35) * D, L - 2.9 * D, y(hu ? .59 : slim || bus || wide ? .66 : .6)) + (hu ? row(1.45 * D, he + .02 * L, top + hu * .35) : '');
-    const svg = `<g><path class="t" d="${fin}"/><path class="o" d="${body}"/>${hump ? `<path class="o" d="${hump}"/>` : ''}<path class="b" d="${body}"/>${hump ? `<path class="b" d="${hump}"/>` : ''}${wins}${mask}<path class="g" d="M${P(...pts)}Z"/>${bars}<path class="w" d="${stab}"/>${gear}<path class="w" d="${wing}"/>${tip}${engs}</g>`;
+    const svg = `<g><path class="t fin" d="${fin}"/><path class="o" d="${body}"/>${hump ? `<path class="o" d="${hump}"/>` : ''}<path class="b" d="${body}"/>${hump ? `<path class="b" d="${hump}"/>` : ''}${wins}${mask}<path class="g" d="M${P(...pts)}Z"/>${bars}<path class="w" d="${stab}"/>${gear}<path class="w" d="${wing}"/>${tip}${engs}</g>`;
     // Mỗi dấu hiệu: điểm trên máy bay rồi tới chỗ đặt vòng số, để vòng số không che chi tiết
     const u = L / 740, over = top + hu + 72 * u, tipX = tx + tc * .9, bx = hu ? .2 * L : .24 * L;
     return { svg, L, at: {
@@ -772,6 +795,7 @@
   const root = document.documentElement, themeBtn = $('#theme-toggle');
   const applyTheme = t => {
     root.dataset.theme = t;
+    $('meta[name="theme-color"]').content = t === 'dark' ? '#0f1830' : '#ffc52e';
     const label = t === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
     themeBtn.setAttribute('aria-label', label); themeBtn.title = label;
   };
@@ -829,7 +853,7 @@
     $$('[data-id]', picks).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
     $$('.fam-btn', picks).forEach(b => b.classList.toggle('on', b.dataset.fam === p.fam));
     const rows = [p.extra, ['engine', `${p.engines} động cơ, ${p.rear === 'chevron' ? 'mép sau răng cưa' : 'mép sau trơn'}`], ['tip', TIP[p.tip[0]]], ['gear', `${p.wheels} bánh càng chính`]];
-    const marks = rows.map(([k], i) => { const [[x1, y1], [x, y]] = s.at[k]; return `<line class="lead" x1="${n1(x1)}" y1="${n1(-y1)}" x2="${n1(x)}" y2="${n1(-y)}"/><circle cx="${n1(x1)}" cy="${n1(-y1)}" r="${n1(4 * s.L / 740)}" fill="#f07a2b" stroke="#14213d" stroke-width="1.5"/><g transform="translate(${n1(x)} ${n1(-y)}) scale(${(s.L / 740).toFixed(2)})"><g class="mk"><circle r="17" fill="#f07a2b" stroke="#14213d" stroke-width="2.5"/><text text-anchor="middle" y="8" font-size="23" style="fill:#14213d;font-weight:800">${i + 1}</text></g></g>`; }).join('');
+    const marks = rows.map(([k], i) => { const [[x1, y1], [x, y]] = s.at[k]; return `<line class="lead" x1="${n1(x1)}" y1="${n1(-y1)}" x2="${n1(x)}" y2="${n1(-y)}"/><circle cx="${n1(x1)}" cy="${n1(-y1)}" r="${n1(4 * s.L / 740)}" fill="#ee5f2e" stroke="#14213d" stroke-width="1.5"/><g transform="translate(${n1(x)} ${n1(-y)}) scale(${(s.L / 740).toFixed(2)})"><g class="mk"><circle r="17" fill="#ee5f2e" stroke="#14213d" stroke-width="2.5"/><text text-anchor="middle" y="8" font-size="23" style="fill:#14213d;font-weight:800">${i + 1}</text></g></g>`; }).join('');
     $('#viewer-art').innerHTML = sideSvg(p, { marks });
     $('#viewer-info').innerHTML = `<div><h2>${p.maker} ${p.name}</h2><p class="status">${p.since}.</p><p style="margin-top:.6rem">Dài ${fmt(p.len, 1)} m, sải cánh ${fmt(p.span, 1)} m, tầm bay tối đa ${kmText(p)} km.</p></div>
       <div><ol class="marks">${rows.map(([, t], i) => `<li><i>${i + 1}</i><span>${t}</span></li>`).join('')}</ol><p class="hint" style="margin-top:1rem">${p.fact}</p></div>`;
