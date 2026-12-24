@@ -469,12 +469,12 @@
       <div class="head"><h2 id="faq-title">Hỏi thêm về Astra</h2></div>
       <div class="faq">
         <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-1">Số liệu lấy từ đâu?</button></h3><div class="faq-panel" id="faq-1" hidden>
-          <p>Từ tài liệu công khai của hai hãng, tra ngày 23 và 24/12/2026. Riêng A340 và 747-8 lấy từ Wikipedia.</p>
+          <p>Từ tài liệu công khai của hai hãng, tra ngày 23 và 24/12/2026. Riêng A340 và 747 lấy từ Wikipedia.</p>
           <ul>
             <li>Airbus Facts and Figures: <a href="https://mediaassets.airbus.com/pm_38_914_914151-otwj0mvcnm.pdf?fileName=airbus-a220-facts-and-figures-june-2026-english.pdf">A220</a>, <a href="https://mediaassets.airbus.com/pm_38_914_914157-tlwvtuuhjj.pdf?fileName=airbus-a320-family-facts-and-figures-june-2026.pdf">A320</a>, <a href="https://mediaassets.airbus.com/pm_38_788_788340-gyrr8y4m44.pdf">A330</a>, <a href="https://mediaassets.airbus.com/pm_38_940_940404-6ruw3a8cv4.pdf?fileName=airbus-a350-family-facts-and-figures-october-2026.pdf">A350</a></li>
-            <li>Trang sản phẩm Airbus: <a href="https://www.airbus.com/en/products-services/commercial-aircraft/passenger-aircraft/a320-family">A320</a> (tầm bay, số ghế), <a href="https://www.airbus.com/en/products-services/commercial-aircraft/passenger-aircraft/a380">A380</a></li>
+            <li>Trang sản phẩm Airbus: <a href="https://www.airbus.com/en/products-services/commercial-aircraft/passenger-aircraft/a320-family">A320</a> (tầm bay, số ghế), <a href="https://aircraft.airbus.com/en/aircraft/freighters/a350f">A350F</a>, <a href="https://www.airbus.com/en/products-services/commercial-aircraft/passenger-aircraft/a380">A380</a></li>
             <li>Boeing: <a href="https://www.boeing.com/commercial/737max">737 MAX</a>, <a href="https://www.boeing.com/commercial/787">787</a>, <a href="https://www.boeing.com/commercial/777">777</a>, <a href="https://www.boeing.com/commercial/777x">777X</a></li>
-            <li>Wikipedia: <a href="https://en.wikipedia.org/wiki/Airbus_A340">A340</a>, <a href="https://en.wikipedia.org/wiki/Boeing_747-8">747-8</a></li>
+            <li>Wikipedia: <a href="https://en.wikipedia.org/wiki/Airbus_A340">A340</a>, <a href="https://en.wikipedia.org/wiki/Boeing_747-400">747-400</a>, <a href="https://en.wikipedia.org/wiki/Boeing_747-8">747-8</a></li>
             <li>Đường bờ biển từ <a href="https://www.naturalearthdata.com/">Natural Earth</a>, toạ độ sân bay từ <a href="https://ourairports.com/data/">OurAirports</a></li>
           </ul></div></div>
         <div class="faq-item"><h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-2">Vì sao Astra đôi khi đưa ra nhiều dòng cùng khớp?</button></h3><div class="faq-panel" id="faq-2" hidden><p>Vì nhiều dòng giống nhau thật. Các bản trong gia đình A320neo chỉ khác chủ yếu ở chiều dài thân, riêng A321neo và A321XLR còn dài bằng nhau. Hai bản A350-900 và A350-1000 thì dễ phân biệt nhất ở số bánh càng chính. Khi đó Astra gợi ý dấu hiệu nên nhìn tiếp thay vì đoán bừa.</p></div></div>
@@ -541,6 +541,8 @@
   /* ---------- Dữ liệu máy bay ----------
      len, span, h: mét. nm: tầm bay tối đa, hải lý (nguồn ghi ở phần hỏi đáp).
      dh, dw: cao và rộng thân, eng: đường kính vỏ động cơ, belly: bụng cách đất. Bốn số này gần đúng, chỉ dùng để vẽ.
+     hump, humpEnd: chiều cao phần gù và vị trí gù bắt đầu hạ xuống, tính theo tỉ lệ thân (chỉ 747).
+     load: tải trọng của bản chở hàng, dùng thay cho seats và cls.
      fam: tên dòng chung, các biến thể cùng fam được gộp vào một nút ở thẻ đầu trang.
      axles: số trục bánh nhìn từ một bên. tip, pane có thể nhận nhiều giá trị. */
   const PLANES = [
@@ -574,18 +576,33 @@
     { id: 'a346', fam: 'A340', maker: 'Airbus', name: 'A340-600', len: 75.36, span: 63.45, h: 17.93, nm: 7800, seats: '320-370', cls: '3 hạng', dh: 5.64, dw: 5.64, eng: 3, belly: 2.1, axles: [2, 2],
       engines: 4, wheels: 12, tip: ['up'], pane: ['cut'], mask: 'no', rear: 'smooth', deck: 'one', since: 'Khai thác từ 2002, dòng A340 ngừng sản xuất năm 2011, chỉ còn ít hãng bay',
       extra: ['body', 'Thân rất dài và thon, hơn A340-300 gần 12 mét'], fact: 'A340-600 từng là máy bay chở khách dài nhất thế giới, cho tới khi 747-8 cất cánh lần đầu năm 2010.' },
-    { id: 'a359', maker: 'Airbus', name: 'A350-900', len: 66.8, span: 64.75, h: 17.05, nm: 8600, seats: '332-352', cls: '3 hạng', dh: 6.09, dw: 5.96, eng: 3.7, belly: 2.1, axles: [2],
+    { id: 'a359', fam: 'A350', maker: 'Airbus', name: 'A350-900', len: 66.8, span: 64.75, h: 17.05, nm: 8600, seats: '332-352', cls: '3 hạng', dh: 6.09, dw: 5.96, eng: 3.7, belly: 2.1, axles: [2],
       engines: 2, wheels: 8, tip: ['up'], pane: ['six'], mask: 'yes', rear: 'smooth', deck: 'one', since: 'Khai thác từ 2015, đang sản xuất',
       extra: ['nose', 'Viền đen quanh kính buồng lái như đeo kính râm'], fact: 'A350-900 có 8 bánh càng chính, bản A350-1000 có 12. Đếm bánh là cách chắc nhất để tách hai anh em.' },
-    { id: 'a35k', maker: 'Airbus', name: 'A350-1000', len: 73.78, span: 64.75, h: 17.08, nm: 8100, seats: '375-400', cls: '3 hạng', dh: 6.09, dw: 5.96, eng: 3.7, belly: 2.1, axles: [3],
+    { id: 'a35k', fam: 'A350', maker: 'Airbus', name: 'A350-1000', len: 73.78, span: 64.75, h: 17.08, nm: 8100, seats: '375-400', cls: '3 hạng', dh: 6.09, dw: 5.96, eng: 3.7, belly: 2.1, axles: [3],
       engines: 2, wheels: 12, tip: ['up'], pane: ['six'], mask: 'yes', rear: 'smooth', deck: 'one', since: 'Khai thác từ 2018, đang sản xuất. Bản tầm bay 9.100 hải lý dự kiến có từ 2030',
       extra: ['nose', 'Viền đen quanh kính buồng lái như đeo kính râm'], fact: 'Cùng có 12 bánh càng chính như 777, nhưng đầu cánh A350-1000 cong lên còn 777 thì không.' },
-    { id: 'a388', maker: 'Airbus', name: 'A380-800', len: 72.73, span: 79.8, h: 24.1, nm: 8000, seats: '545', cls: '4 hạng', dh: 8.4, dw: 7.14, eng: 3.4, belly: 2.1, axles: [2, 3],
+    { id: 'a35f', fam: 'A350', maker: 'Airbus', name: 'A350F', len: 70.8, span: 64.75, h: 17.08, nm: 4700, load: '111 tấn hàng', dh: 6.09, dw: 5.96, eng: 3.7, belly: 2.1, axles: [3], future: true,
+      engines: 2, wheels: 12, tip: ['up'], pane: ['six'], mask: 'yes', rear: 'smooth', deck: 'none', since: 'Bản chở hàng, đang bay thử từ tháng 9/2026, dự kiến giao chiếc đầu tiên nửa cuối 2027',
+      extra: ['door', 'Cửa hàng rộng 4,3 mét ở thân sau, thân không có cửa sổ khách'], fact: 'A350F chở được tới 111 tấn. Airbus giới thiệu cửa hàng này là rộng nhất trong ngành, đưa vừa cả động cơ máy bay cỡ lớn.' },
+    { id: 'a388', fam: 'A380', maker: 'Airbus', name: 'A380-800', len: 72.73, span: 79.8, h: 24.1, nm: 8000, seats: '545', cls: '4 hạng', dh: 8.4, dw: 7.14, eng: 3.4, belly: 2.1, axles: [2, 3],
       engines: 4, wheels: 20, tip: ['fence'], pane: ['six'], mask: 'no', rear: 'smooth', deck: 'two', since: 'Khai thác từ 2007, giao chiếc cuối năm 2021, vẫn đang bay',
       extra: ['body', 'Hai tầng cửa sổ chạy suốt chiều dài thân'], fact: 'A380 có sải cánh gần 80 mét, dài hơn thân của chính nó khoảng 7 mét.' },
-    { id: 'b38m', maker: 'Boeing', name: '737 MAX 8', len: 39.5, span: 35.9, h: 12.3, nm: 3500, seats: '160-180', cls: '2 hạng', dh: 4.01, dw: 3.76, eng: 2.2, belly: 1.35, axles: [1],
+    { id: 'b38m', fam: '737', maker: 'Boeing', name: '737 MAX 8', len: 39.5, span: 35.9, h: 12.3, nm: 3500, seats: '160-180', cls: '2 hạng', dh: 4.01, dw: 3.76, eng: 2.2, belly: 1.35, axles: [1],
       engines: 2, wheels: 4, tip: ['split'], pane: ['six'], mask: 'no', rear: 'chevron', deck: 'one', dorsal: true, since: 'Khai thác từ 2017, đang sản xuất',
       extra: ['tail', 'Chân đuôi đứng có gờ thoai thoải nối vào lưng'], fact: 'Dáng 737 thấp vì đời đầu cần để khách và hành lý lên xuống dễ ở sân bay nhỏ.' },
+    { id: 'b39m', fam: '737', maker: 'Boeing', name: '737 MAX 9', len: 42.1, span: 35.9, h: 12.3, nm: 3300, seats: '175-195', cls: '2 hạng', dh: 4.01, dw: 3.76, eng: 2.2, belly: 1.35, axles: [1],
+      engines: 2, wheels: 4, tip: ['split'], pane: ['six'], mask: 'no', rear: 'chevron', deck: 'one', dorsal: true, since: 'Khai thác từ 2018, đang sản xuất',
+      extra: ['body', 'Thân dài thêm 2,6 mét so với MAX 8, cánh vẫn dài bằng nhau'], fact: 'Sau cánh MAX 9 có thêm một cặp cửa thoát hiểm. Hãng xếp ít ghế thường bịt lại, ngồi bên trong chỉ thấy như một ô cửa sổ.' },
+    { id: 'b3xm', fam: '737', maker: 'Boeing', name: '737 MAX 10', len: 43.8, span: 35.9, h: 12.3, nm: 3100, seats: '185-210', cls: '2 hạng', dh: 4.01, dw: 3.76, eng: 2.2, belly: 1.35, axles: [1], future: true,
+      engines: 2, wheels: 4, tip: ['split'], pane: ['six'], mask: 'no', rear: 'chevron', deck: 'one', dorsal: true, since: 'Được Mỹ cấp chứng nhận tháng 10/2026, dự kiến giao chiếc đầu tiên năm 2027',
+      extra: ['body', 'Thân dài nhất dòng 737, thêm 4,3 mét so với MAX 8'], fact: 'Càng chính của MAX 10 duỗi dài thêm lúc cất cánh để phần đuôi dài không chạm đường băng.' },
+    { id: 'b744', fam: '747', maker: 'Boeing', name: '747-400', len: 70.66, span: 64.4, h: 19.4, nm: 7285, seats: '416', cls: '3 hạng', dh: 6.5, dw: 6.5, eng: 2.8, belly: 2.1, axles: [2, 2], hump: 1.75, humpEnd: .25,
+      engines: 4, wheels: 16, tip: ['up'], pane: ['six'], mask: 'no', rear: 'smooth', deck: 'hump', since: 'Khai thác từ 1989, ngừng sản xuất năm 2009, nay chủ yếu chở hàng',
+      extra: ['body', 'Phần đầu gù lên, gù và thân đều ngắn hơn 747-8'], fact: '747 được gọi là “Nữ hoàng bầu trời”. Muốn tách hai bản, nhìn đầu cánh: 747-400 dựng lên, 747-8 vuốt dài.' },
+    { id: 'b748', fam: '747', maker: 'Boeing', name: '747-8', len: 76.25, span: 68.4, h: 19.4, nm: 7730, seats: '410', cls: '3 hạng', dh: 6.5, dw: 6.5, eng: 3.1, belly: 2.1, axles: [2, 2], hump: 1.75, humpEnd: .29,
+      engines: 4, wheels: 16, tip: ['raked'], pane: ['six'], mask: 'no', rear: 'chevron', deck: 'hump', since: 'Khai thác từ 2012, giao chiếc cuối tháng 1/2023, vẫn đang bay',
+      extra: ['body', 'Phần đầu gù lên vì có tầng trên ngắn'], fact: 'Buồng lái 747 nằm ở tầng trên để bản chở hàng có thể mở cả mũi ra mà chất hàng.' },
     { id: 'b789', maker: 'Boeing', name: '787-9', len: 62.8, span: 60.1, h: 17, nm: 8300, seats: '250-325', cls: '2 hạng', dh: 5.94, dw: 5.77, eng: 3.5, belly: 1.9, axles: [2],
       engines: 2, wheels: 8, tip: ['raked'], pane: ['4'], mask: 'no', rear: 'chevron', deck: 'one', since: 'Khai thác từ 2014, đang sản xuất',
       extra: ['nose', 'Kính buồng lái chỉ có 4 tấm lớn, mũi liền một đường cong'], fact: 'Mép răng cưa ở đuôi động cơ 787 giúp luồng khí nóng và lạnh hoà vào nhau êm hơn, nhờ đó bớt ồn.' },
@@ -595,9 +612,6 @@
     { id: 'b779', maker: 'Boeing', name: '777-9', len: 76.7, span: 71.8, h: 19.5, nm: 8000, seats: '375-450', cls: '2 hạng', dh: 6.2, dw: 6.2, eng: 4.3, belly: 2.3, axles: [3], folded: 64.8, future: true,
       engines: 2, wheels: 12, tip: ['fold', 'raked'], pane: ['six'], mask: 'no', rear: 'smooth', deck: 'one', since: 'Đang bay thử, dự kiến giao chiếc đầu tiên năm 2027',
       extra: ['body', 'Dài nhất trong các dòng ở đây: 76,7 mét'], fact: 'Đầu cánh gập lên giúp sải cánh thu từ 71,8 còn 64,8 mét, vừa với chỗ đỗ của 777 hiện nay.' },
-    { id: 'b748', maker: 'Boeing', name: '747-8', len: 76.25, span: 68.4, h: 19.4, nm: 7730, seats: '410', cls: '3 hạng', dh: 6.5, dw: 6.5, eng: 3.1, belly: 2.1, axles: [2, 2], hump: 1.75,
-      engines: 4, wheels: 16, tip: ['raked'], pane: ['six'], mask: 'no', rear: 'chevron', deck: 'hump', since: 'Khai thác từ 2012, giao chiếc cuối tháng 1/2023, vẫn đang bay',
-      extra: ['body', 'Phần đầu gù lên vì có tầng trên ngắn'], fact: 'Buồng lái 747 nằm ở tầng trên để bản chở hàng có thể mở cả mũi ra mà chất hàng.' },
   ];
   const byId = Object.fromEntries(PLANES.map(p => [p.id, p]));
   const km = p => p.nm * NM;
@@ -606,7 +620,7 @@
   /* Câu hỏi nhận diện. key là tên thuộc tính của máy bay */
   const QUESTIONS = [
     { key: 'engines', q: 'Có mấy động cơ?', opts: [[2, '2 động cơ'], [4, '4 động cơ']] },
-    { key: 'deck', q: 'Thân có mấy tầng cửa sổ?', opts: [['one', 'Một tầng'], ['hump', 'Phần đầu gù lên'], ['two', 'Hai tầng suốt thân']] },
+    { key: 'deck', q: 'Thân có mấy tầng cửa sổ?', opts: [['one', 'Một tầng'], ['hump', 'Phần đầu gù lên'], ['two', 'Hai tầng suốt thân'], ['none', 'Không có cửa sổ khách']] },
     { key: 'wheels', q: 'Càng chính có tổng cộng bao nhiêu bánh?', note: 'Đếm cả hai bên, không tính càng mũi.', opts: [[4, '4 bánh'], [8, '8 bánh'], [10, '10 bánh'], [12, '12 bánh'], [16, '16 bánh'], [20, '20 bánh']] },
     { key: 'tip', q: 'Đầu cánh trông thế nào?', opts: [['up', 'Cong lên'], ['split', 'Xẻ đôi lên và xuống'], ['raked', 'Vuốt dài, không dựng'], ['fold', 'Gập lên ở mặt đất'], ['fence', 'Vây nhỏ hình mũi tên']] },
     { key: 'rear', q: 'Mép sau vỏ động cơ?', opts: [['chevron', 'Răng cưa'], ['smooth', 'Trơn']] },
@@ -618,7 +632,7 @@
   // Diễn đạt một thuộc tính thành câu ngắn
   const say = (key, v) => ({
     engines: () => `${v} động cơ`, wheels: () => `${v} bánh càng chính`, tip: () => TIP[v],
-    deck: () => ({ one: 'Một tầng cửa sổ', hump: 'Phần đầu gù lên', two: 'Hai tầng cửa sổ suốt thân' })[v],
+    deck: () => ({ one: 'Một tầng cửa sổ', hump: 'Phần đầu gù lên', two: 'Hai tầng cửa sổ suốt thân', none: 'Không có cửa sổ khách, đây là bản chở hàng' })[v],
     rear: () => v === 'chevron' ? 'Mép sau động cơ răng cưa' : 'Mép sau động cơ trơn',
     pane: () => ({ 4: 'Kính buồng lái 4 tấm lớn', cut: 'Kính buồng lái 6 tấm, tấm cuối vát góc', six: 'Kính buồng lái 6 tấm, không vát góc' })[v],
     mask: () => v === 'yes' ? 'Có viền đen quanh kính buồng lái' : 'Không có viền đen quanh kính buồng lái',
@@ -631,8 +645,17 @@
   function side(p) {
     const L = p.len * 10, D = p.dh * 10, H = p.h * 10, g = p.belly * 10, top = g + D, half = p.span * 5, E = p.eng * 10, hu = (p.hump || 0) * 10;
     const y = f => g + f * D;
-    const body = `M${P([0, y(.42)])}${C([.05 * D, y(.72)], [.55 * D, top], [1.25 * D, top])}L${P([L - 2.6 * D, top])}${C([L - 1.4 * D, top], [L - .5 * D, y(.96)], [L - .12 * D, y(.8)])}L${P([L, y(.68)])}${C([L - .6 * D, y(.44)], [L - 2.1 * D, g], [L - 3.2 * D, g])}L${P([1.2 * D, g])}${C([.5 * D, g], [.02 * D, y(.14)], [0, y(.42)])}Z`;
-    const hump = hu ? `M${P([.16 * D, y(.68)])}${C([.34 * D, y(.98)], [.75 * D, top + hu], [1.4 * D, top + hu])}L${P([.29 * L, top + hu])}${C([.35 * L, top + hu], [.37 * L, top], [.43 * L, top])}L${P([1.2 * D, y(.8)])}Z` : '';
+    // Mũi 737 nhọn, kính chắn gió dựng dốc tạo góc gãy; các dòng khác mũi tròn đều
+    const sharp = p.fam === '737', tipY = y(sharp ? .39 : hu ? .53 : .42);
+    // Sống mũi 747: chóp bo nhẹ, đi gần thẳng lên chân kính buồng lái
+    const prow = hu ? C([0, y(.6)], [.07 * D, y(.655)], [.14 * D, y(.7)]) + C([.3 * D, y(.81)], [.48 * D, y(.905)], [.655 * D, y(.977)]) : '';
+    const crown = sharp ? `${C([.03 * D, y(.5)], [.2 * D, y(.61)], [.43 * D, y(.69)])}L${P([.65 * D, y(.885)])}${C([.82 * D, y(.97)], [1.1 * D, top], [1.5 * D, top])}` : hu ? `${prow}L${P([.7 * D, top], [1.6 * D, top])}` : C([.05 * D, y(.72)], [.55 * D, top], [1.25 * D, top]);
+    const chin = hu ? C([1.35 * D, g], [.75 * D, y(.13)], [.3 * D, y(.285)]) + C([.14 * D, y(.34)], [0, y(.42)], [0, tipY])
+      : sharp ? C([.75 * D, g], [.16 * D, y(.12)], [0, tipY]) : C([.5 * D, g], [.02 * D, y(.14)], [0, tipY]);
+    const body = `M${P([0, tipY])}${crown}L${P([L - 2.6 * D, top])}${C([L - 1.4 * D, top], [L - .5 * D, y(.96)], [L - .12 * D, y(.8)])}L${P([L, y(.68)])}${C([L - .6 * D, y(.44)], [L - 2.1 * D, g], [L - 3.2 * D, g])}L${P([(hu ? 1.9 : 1.2) * D, g])}${chin}Z`;
+    // 747: kính buồng lái dựng dốc hơn sống mũi rồi lượn vào phần gù
+    const he = (p.humpEnd || 0) * L;
+    const hump = hu ? `M${P([0, tipY])}${prow}L${P([.697 * D, y(1.008)], [.814 * D, y(1.1)])}${C([.97 * D, y(1.215)], [1.15 * D, top + hu], [1.65 * D, top + hu])}L${P([he, top + hu])}${C([he + .06 * L, top + hu], [he + .08 * L, top], [he + .14 * L, top])}L${P([1.2 * D, y(.8)])}Z` : '';
     // Đuôi đứng và đuôi ngang
     const fh = H - top, tl = L - 2 - fh * .36, bl = tl - fh * .9;
     const fin = `M${P([bl, top - .15 * D], ...(p.dorsal ? [[bl - fh * .5, top - 2], [bl + fh * .2, top + fh * .24]] : [[bl, top]]), [tl, H], [L - 2, H], [L - fh * .26, y(.8)])}Z`;
@@ -663,23 +686,28 @@
     const R = p.wheels === 4 ? 5.5 : 6.4, step = 2 * R + 2;
     const mains = p.axles.length > 1 ? [.475 * L, .55 * L] : [.515 * L];
     const wheel = x => `<circle class="k" cx="${n1(x)}" cy="${n1(-R)}" r="${R}"/><circle class="b" cx="${n1(x)}" cy="${n1(-R)}" r="${n1(R * .38)}"/>`;
-    const gear = mains.map((x, i) => `<path class="n" d="M${P([x, R], [x, g + 4])}"/>` + Array.from({ length: p.axles[i] }, (_, j) => wheel(x + (j - (p.axles[i] - 1) / 2) * step)).join('')).join('') + `<path class="n" d="M${P([.1 * L, R], [.1 * L, g + 4])}"/>${wheel(.1 * L)}`;
+    const gear = mains.map((x, i) => `<path class="n" d="M${P([x, R], [x, g + 4])}"/>` + Array.from({ length: p.axles[i] }, (_, j) => wheel(x + (j - (p.axles[i] - 1) / 2) * step)).join('')).join('') + `<path class="n" d="M${P([.1 * L, R], [.1 * L, g + (hu ? 10 : 4)])}"/>${wheel(.1 * L)}`;
     // Kính buồng lái
     let cab = [[.25, .735], [.34, .79], [.82, .79], [.84, .68], [.23, .665]].map(([a, b]) => [a * D, y(b)]);
-    if (hu) cab = [[.65, .32], [.88, .7], [1.24, .7], [1.26, .15], [.63, .15]].map(([a, b]) => [a * D, top + b * hu]);
+    if (hu) cab = [[.73, 1.013], [.84, 1.1], [1.02, 1.105], [1.015, 1.008], [.86, 1.022]].map(([a, b]) => [a * D, y(b)]);
     if (p.deck === 'two') cab = [[.09, .59], [.16, .66], [.5, .66], [.52, .565], [.085, .565]].map(([a, b]) => [a * D, y(b)]);
+    // Kính 737: cạnh dưới trũng xuống hình chữ V
+    if (sharp) cab = [[.455, .7], [.645, .87], [1.06, .85], [1.02, .745], [.74, .655]].map(([a, b]) => [a * D, y(b)]);
     const [a, b, c1, d, e] = cab, glassH = b[1] - e[1];
     const pts = p.pane[0] === 'cut' ? [a, b, [c1[0] - glassH * .8, c1[1]], [c1[0], c1[1] - glassH * .55], d, e] : cab;
-    const bars = (p.pane[0] === '4' ? [.52] : [.4, .7]).map(f => { const x = b[0] + (c1[0] - b[0]) * f; return `<path class="n" style="stroke-width:1.4" d="M${P([x - 1, b[1]], [x, e[1]])}"/>`; }).join('');
+    const bars = sharp ? `<path class="n" style="stroke-width:1.4" d="M${P([.74 * D, y(.866)], [.74 * D, y(.655)])}M${P([.9 * D, y(.858)], [.89 * D, y(.703)])}"/>` : hu ? `<path class="n" style="stroke-width:1.4" d="M${P([.9 * D, y(1.102)], [.865 * D, y(1.022)])}M${P([.96 * D, y(1.103)], [.955 * D, y(1.014)])}"/>` : (p.pane[0] === '4' ? [.52] : [.4, .7]).map(f => { const x = b[0] + (c1[0] - b[0]) * f; return `<path class="n" style="stroke-width:1.4" d="M${P([x - 1, b[1]], [x, e[1]])}"/>`; }).join('');
     const m = D * .035, mask = p.mask === 'yes' ? `<path class="k" d="M${P([a[0] - m * .7, a[1] + m * .3], [b[0], b[1] + m * .8], [c1[0] + m, c1[1] + m], [d[0] + m * 2.2, d[1] - m], [e[0] - m * .8, e[1] - m])}Z"/>` : '';
     const row = (x1, x2, yy) => `<path class="win" style="stroke-width:${n1(D * .055)}" d="M${P([x1, yy], [x2, yy])}"/>`;
-    const wins = p.deck === 'two' ? row(1.1 * D, L - 2.9 * D, y(.45)) + row(1 * D, L - 2.8 * D, y(.77)) : row(1.35 * D, L - 2.9 * D, y(hu ? .56 : .6)) + (hu ? row(1.45 * D, .31 * L, top + hu * .35) : '');
+    // Bản chở hàng: cửa hàng ở thân sau thay cho dãy cửa sổ
+    const dx = .665 * L, door = `<path class="n" d="M${P([dx, y(.4)], [dx, y(.9)], [dx + 43, y(.9)], [dx + 43, y(.4)])}Z"/>`;
+    const wins = p.deck === 'none' ? door : p.deck === 'two' ? row(1.1 * D, L - 2.9 * D, y(.45)) + row(1 * D, L - 2.8 * D, y(.77)) : row((hu ? .42 : 1.35) * D, L - 2.9 * D, y(hu ? .59 : .6)) + (hu ? row(1.45 * D, he + .02 * L, top + hu * .35) : '');
     const svg = `<g><path class="t" d="${fin}"/><path class="o" d="${body}"/>${hump ? `<path class="o" d="${hump}"/>` : ''}<path class="b" d="${body}"/>${hump ? `<path class="b" d="${hump}"/>` : ''}${wins}${mask}<path class="g" d="M${P(...pts)}Z"/>${bars}<path class="w" d="${stab}"/>${gear}<path class="w" d="${wing}"/>${tip}${engs}</g>`;
     // Mỗi dấu hiệu: điểm trên máy bay rồi tới chỗ đặt vòng số, để vòng số không che chi tiết
     const u = L / 740, over = top + hu + 72 * u, tipX = tx + tc * .9, bx = hu ? .2 * L : .24 * L;
     return { svg, L, at: {
       tip: [[tipX, ty + (k === 'up' || k === 'split' ? w * 1.2 : 2)], [tipX, over]],
       engine: [[e1 + .75 * E, cy - .3 * E], [e1 + .4 * E, -50 * u]],
+      door: [[dx + 24, y(.72)], [dx + 62, over]],
       gear: [[mains.at(-1), R], [mains.at(-1) + 14 * u, -50 * u]],
       nose: [[(b[0] + c1[0]) / 2, (b[1] + e[1]) / 2], [c1[0] + 10 * u, over]],
       tail: p.dorsal ? [[bl, top + fh * .1], [bl - 30 * u, over]] : [[L - .15 * D, y(.72)], [L - 20 * u, 5 * u]],
@@ -743,7 +771,7 @@
 
   /* ---------- Thẻ xem từng dòng ---------- */
   const picks = $('#picks');
-  const famHtml = f => `<div class="fam"><button class="pick fam-btn" type="button" data-fam="${f}" aria-expanded="false" aria-controls="fam-${f}">${f}</button><div class="fam-list" id="fam-${f}" role="group" aria-label="Các biến thể ${f}" hidden>${PLANES.filter(p => p.fam === f).map(p => `<button class="variant" type="button" data-id="${p.id}" aria-pressed="false"><b>${p.name}</b><small>Dài ${fmt(p.len, 1)} m, ${p.seats} ghế, bay ${kmText(p)}&nbsp;km</small></button>`).join('')}</div></div>`;
+  const famHtml = f => `<div class="fam"><button class="pick fam-btn" type="button" data-fam="${f}" aria-expanded="false" aria-controls="fam-${f}">${f}</button><div class="fam-list" id="fam-${f}" role="group" aria-label="Các biến thể ${f}" hidden>${PLANES.filter(p => p.fam === f).map(p => `<button class="variant" type="button" data-id="${p.id}" aria-pressed="false"><b>${p.name}</b><small>Dài ${fmt(p.len, 1)} m, ${p.load || `${p.seats} ghế`}, bay ${kmText(p)}&nbsp;km</small></button>`).join('')}</div></div>`;
   const pickHtml = (p, i, all) => !p.fam ? `<button class="pick" type="button" data-id="${p.id}" aria-pressed="false">${p.name}</button>`
     : all.findIndex(o => o.fam === p.fam) === i ? famHtml(p.fam) : '';
   picks.innerHTML = ['Airbus', 'Boeing'].map(m => `<div class="pick-row" role="group" aria-label="Các dòng ${m}"><b>${m}</b>${PLANES.filter(p => p.maker === m).map(pickHtml).join('')}</div>`).join('');
@@ -809,7 +837,7 @@
     const best = pool[0], single = perfect && pool.length === 1;
     const twins = pool.filter(p => pool.some(o => o !== p && o.len === p.len)).map(p => p.name);
     const lead = !perfect ? `Không dòng nào khớp cả ${n} dấu hiệu. Gần nhất là ${pool.slice(0, 3).map(p => p.name).join(', ')}. Bạn thử xem lại dấu hiệu bị lệch bên dưới.`
-      : single ? `Chỉ còn một dòng khớp cả ${n} dấu hiệu.`
+      : single ? `Chỉ còn một dòng khớp ${n > 1 ? `cả ${n} dấu hiệu` : 'dấu hiệu này'}.`
       : `Còn ${pool.length} dòng khớp cả ${n} dấu hiệu. ${next ? 'Để tách chúng, hãy trả lời câu được tô vàng.' : `Các dấu hiệu ở đây không tách được chúng. Hãy so chiều dài thân: ${pool.map(p => `${p.name} dài ${fmt(p.len, 1)} m`).join(', ')}.${twins.length ? ` Riêng ${twins.join(' và ')} dài bằng nhau, khó tách bằng mắt thường.` : ''}`}`;
     box.innerHTML = `<p>${lead}</p><div class="answer-main">${sideSvg(best, { name: '' })}<h3>${single ? 'Đây là' : perfect ? 'Có thể là' : 'Gần nhất:'} ${best.maker} ${best.name}</h3><ul class="why">${seen.map(([k, v]) => has(best, k, v) ? `<li class="yes">${say(k, v)}</li>` : `<li class="no">${say(k, Array.isArray(best[k]) ? best[k][0] : best[k])}, khác với điều bạn chọn</li>`).join('')}</ul>${single ? `<p>${best.fact}</p>` : ''}</div>
       <ul class="others" aria-label="Các dòng khác">${ranked.slice(1, 5).map(r => `<li><b>${r.p.maker} ${r.p.name}</b><span>khớp ${r.hits}/${n}</span></li>`).join('')}</ul>`;
@@ -819,7 +847,7 @@
   ask.addEventListener('reset', () => setTimeout(renderAnswer));
   $('#ask-sample').addEventListener('click', () => {
     ask.reset();
-    [['engines', 2], ['wheels', 12], ['tip', 'up']].forEach(([k, v]) => { $(`input[name="q-${k}"][value="${v}"]`, ask).checked = true; });
+    [['engines', 2], ['wheels', 12], ['tip', 'up'], ['deck', 'one']].forEach(([k, v]) => { $(`input[name="q-${k}"][value="${v}"]`, ask).checked = true; });
   });
   renderAnswer();
 
@@ -861,7 +889,7 @@
     ];
     $('#cmp-out').innerHTML = `<table class="cmp-table"><caption class="sr-only">Thông số các máy bay đã chọn</caption><thead><tr><td></td>${list.map(({ p, i }) => `<th scope="col"><span class="sw c${i}" aria-hidden="true"></span>${p.maker} ${p.name}</th>`).join('')}</tr></thead><tbody>
       ${row('Chiều dài', p => p.len, p => `${fmt(p.len, 1)} m`)}${row('Sải cánh', p => p.span, p => `${fmt(p.span, 1)} m${p.folded ? `, gập còn ${fmt(p.folded, 1)} m` : ''}`)}${row('Chiều cao', p => p.h, p => `${fmt(p.h, 1)} m`)}
-      ${row('Tầm bay tối đa', p => p.nm, p => `${kmText(p)} km`)}${row('Số ghế thường gặp', null, p => `${p.seats}, ${p.cls}`)}${row('Nhóm chỗ đỗ', null, p => p.folded ? `${gate(p.folded)} khi gập, ${gate(p.span)} khi mở` : gate(p.span))}${row('Tình trạng', null, p => p.since)}</tbody></table>
+      ${row('Tầm bay tối đa', p => p.nm, p => `${kmText(p)} km`)}${row('Số ghế thường gặp', null, p => p.load ? `Không chở khách, ${p.load}` : `${p.seats}, ${p.cls}`)}${row('Nhóm chỗ đỗ', null, p => p.folded ? `${gate(p.folded)} khi gập, ${gate(p.span)} khi mở` : gate(p.span))}${row('Tình trạng', null, p => p.since)}</tbody></table>
       <div class="says"><h3>Astra nhận xét</h3><ul>${notes.map(t => `<li>${t}</li>`).join('')}</ul></div>
       <p class="hint" style="margin-top:1rem">Số ghế không so trực tiếp được khi cách chia hạng khác nhau. Nhóm chỗ đỗ từ C tới F xếp theo sải cánh, chữ càng về sau thì cần chỗ càng rộng.</p>`;
   }
