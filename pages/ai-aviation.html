@@ -975,31 +975,36 @@
   const vec = p => [Math.cos(rad(p.lat)) * Math.cos(rad(p.lon)), Math.cos(rad(p.lat)) * Math.sin(rad(p.lon)), Math.sin(rad(p.lat))];
   const angle = (a, b) => 2 * Math.asin(Math.sqrt(Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lon - a.lon) / 2) ** 2));
   const xy = p => [(p.lon + 180) * 2.5, (84 - p.lat) * 2.5];
-  // Đường bay ngắn nhất, ngắt nét khi vượt kinh tuyến 180
+  // Bản đồ thường bắt đầu ở kinh tuyến 180. Khi đường bay vượt kinh tuyến này, bản đồ bắt đầu ở 30 độ Tây,
+  // giữa Đại Tây Dương, để Thái Bình Dương nằm giữa và đường bay liền một nét
+  const PACIFIC = 375;
+  const shift = (x, off) => x < off ? x + 900 : x;
+  // Đường bay ngắn nhất. Trả về nét vẽ, mép trái của bản đồ, và lời giải thích nếu chặng vượt mép.
+  // Phần quá gần hai cực nằm ngoài bản đồ nên được vẽ chạy dọc mép trên hoặc mép dưới
   const arc = (a, b) => {
     const w = angle(a, b), va = vec(a), vb = vec(b);
-    let d = '', prev = null;
+    const pts = [];
     for (let i = 0; i <= 96; i++) {
       const t = i / 96, k1 = Math.sin((1 - t) * w) / Math.sin(w), k2 = Math.sin(t * w) / Math.sin(w), v = va.map((n, j) => n * k1 + vb[j] * k2);
       const [x, y] = xy({ lat: Math.asin(v[2]) * 180 / Math.PI, lon: Math.atan2(v[1], v[0]) * 180 / Math.PI });
-      if (prev !== null && Math.abs(x - prev) > 450) d += prev > 450 ? `L900 ${n1(y)}M0 ${n1(y)}` : `L0 ${n1(y)}M900 ${n1(y)}`;
-      d += `${prev === null ? 'M' : 'L'}${n1(x)} ${n1(y)}`;
-      prev = x;
+      pts.push([x, y]);
     }
-    return d;
+    const off = pts.some(([x], i) => i && Math.abs(x - pts[i - 1][0]) > 450) ? PACIFIC : 0;
+    return { off, polar: pts.some(([, y]) => y < 0) ? ' Chặng này đi sát Bắc Cực, nên trên bản đồ đường bay chạy dọc mép trên.' : pts.some(([, y]) => y > 360) ? ' Chặng này vòng xuống gần Nam Cực, nên trên bản đồ đường bay chạy dọc mép dưới.' : '', d: 'M' + pts.map(([x, y]) => `${n1(shift(x, off))} ${n1(Math.min(355, Math.max(5, y)))}`).join('L') };
   };
   function renderRoute() {
     const a = port(fromSel.value), b = port(toSel.value);
     [[fromSel, b], [toSel, a]].forEach(([s, other]) => $$('option', s).forEach(o => { o.disabled = o.value === other.code; }));
-    const dist = angle(a, b) * 6371, north = a.lat >= b.lat;
-    const tag = (p, up) => { const [x, y] = xy(p); return `<circle class="end" cx="${n1(x)}" cy="${n1(y)}" r="7"/><text x="${n1(Math.min(870, Math.max(30, x)))}" y="${n1(y + (up ? -14 : 13))}" text-anchor="middle"${up ? '' : ' dominant-baseline="hanging"'}>${p.code}</text>`; };
-    $('#map').innerHTML = `<svg viewBox="0 0 900 360" role="img" aria-label="Bản đồ đường bay từ ${a.city} tới ${b.city}"><path class="land" d="${LAND}"/>${PORTS.map(p => { const [x, y] = xy(p); return `<circle class="dot" cx="${n1(x)}" cy="${n1(y)}" r="2.5"/>`; }).join('')}<path class="path" d="${arc(a, b)}"/>${tag(a, north)}${tag(b, !north)}</svg>`;
+    const dist = angle(a, b) * 6371, north = a.lat >= b.lat, { off, d, polar } = arc(a, b);
+    const at = p => { const [x, y] = xy(p); return [shift(x, off), y]; };
+    const tag = (p, up) => { const [x, y] = at(p); return `<circle class="end" cx="${n1(x)}" cy="${n1(y)}" r="7"/><text x="${n1(Math.min(off + 870, Math.max(off + 30, x)))}" y="${n1(y + (up ? -14 : 13))}" text-anchor="middle"${up ? '' : ' dominant-baseline="hanging"'}>${p.code}</text>`; };
+    $('#map').innerHTML = `<svg viewBox="${off} 0 900 360" role="img" aria-label="Bản đồ đường bay từ ${a.city} tới ${b.city}"><path class="land" d="${LAND}"/>${off ? `<path class="land" transform="translate(900)" d="${LAND}"/>` : ''}${PORTS.map(p => { const [x, y] = at(p); return `<circle class="dot" cx="${n1(x)}" cy="${n1(y)}" r="2.5"/>`; }).join('')}<path class="path" d="${d}"/>${tag(a, north)}${tag(b, !north)}</svg>`;
     const scale = Math.max(dist * 1.03, 16500);
     const list = [...PLANES].sort((p, q) => q.nm - p.nm).map(p => { const r = dist / km(p); return { p, v: r <= .85 ? 'ok' : r <= 1 ? 'edge' : 'no' }; });
     const count = v => list.filter(x => x.v === v).length, ok = count('ok'), edge = count('edge');
     // Vận tốc trung bình 880 km/h, cộng nửa giờ lên và xuống, làm tròn 5 phút
     const mins = Math.round((dist / 880 + .5) * 12) * 5, h = Math.floor(mins / 60), mi = mins % 60;
-    $('#route-out').innerHTML = `<p class="route-sum"><b>${fmt(Math.round(dist / 10) * 10)} km</b> từ ${a.city} tới ${b.city}, bay khoảng ${h} giờ${mi ? ` ${mi} phút` : ''}. ${ok ? `Có ${ok} dòng bay thoải mái` : 'Không dòng nào bay thoải mái'}${edge ? `, ${edge} dòng sát giới hạn` : ''}.</p>`;
+    $('#route-out').innerHTML = `<p class="route-sum"><b>${fmt(Math.round(dist / 10) * 10)} km</b> từ ${a.city} tới ${b.city}, bay khoảng ${h} giờ${mi ? ` ${mi} phút` : ''}. ${ok ? `Có ${ok} dòng bay thoải mái` : 'Không dòng nào bay thoải mái'}${edge ? `, ${edge} dòng sát giới hạn` : ''}.${polar}</p>`;
     const text = { ok: '✓ Thoải mái', edge: '! Sát giới hạn', no: '✕ Không tới' };
     $('#ranges').innerHTML = list.map(({ p, v }) => `<li class="v-${v}"><span class="name">${p.maker} ${p.name} <small>${kmText(p)}&nbsp;km${p.future ? ', chưa khai thác' : ''}</small></span><span class="verdict">${text[v]}</span><span class="track" style="--v:${(km(p) / scale).toFixed(4)};--d:${(dist / scale).toFixed(4)}" aria-hidden="true"><i></i></span></li>`).join('');
   }
