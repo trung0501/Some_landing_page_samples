@@ -514,6 +514,40 @@
   input[type="range"].slider { width: 100%; accent-color: var(--blue); min-height: 32px; }
   @media (min-width: 960px) { .plans { grid-template-columns: repeat(3, 1fr); } }
 
+  /* ---------- Bài viết nổi bật ---------- */
+  .posts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gap); }
+  .post {
+    position: relative; display: flex; flex-direction: column; overflow: hidden;
+    border: 2px solid var(--ink); border-radius: var(--radius); background: var(--card);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .post:hover { transform: translate(-3px, -3px); box-shadow: 7px 7px 0 var(--ink); }
+  .post:has(:focus-visible) { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
+  .post-thumb { height: clamp(180px, 24vw, 280px); overflow: hidden; border-bottom: 2px solid var(--ink); }
+  .post-thumb svg { width: 100%; height: 100%; }
+  .post-text { display: grid; gap: .7rem; padding: clamp(1.1rem, 3vw, 1.6rem); align-content: start; }
+  .post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; font-size: .88rem; color: var(--muted); }
+  .post-tag { padding: .15rem .7rem; border-radius: 999px; background: var(--tag); color: var(--tag-ink); border: 1.5px solid var(--dark); font-weight: 600; }
+  .post h3 { font-size: clamp(1.35rem, 2.6vw, 1.75rem); text-wrap: balance; }
+  .post-open { padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+  .post-open::after { content: ""; position: absolute; inset: 0; }
+  .post-open:focus-visible { outline: none; }
+  .post-sum { color: var(--muted); }
+  @media (min-width: 720px) { .posts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* Màn rộng: hai hàng so le, thẻ rộng đổi bên */
+  @media (min-width: 1000px) {
+    .posts { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .post { grid-column: span 5; }
+    .post:nth-child(4n + 1), .post:nth-child(4n) { grid-column: span 7; }
+  }
+  .guide.reader { width: min(100% - 2rem, 720px); }
+  .reader .post-thumb { height: clamp(150px, 30vw, 240px); }
+  .reader > .guide-close { position: sticky; top: .8rem; z-index: 2; float: right; margin: .8rem .8rem -3.6rem 0; }
+  .reader h2 { margin: .8rem 0 1.2rem; font-size: clamp(1.7rem, 5vw, 2.4rem); text-wrap: balance; }
+  .reader h2:focus-visible { outline: none; }
+  .reader-body p { margin: 0 0 1rem; max-width: 66ch; }
+  .reader-foot { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.5rem; }
+
   /* ---------- Hỏi đáp ---------- */
   .faq { display: grid; gap: .7rem; max-width: 52rem; }
   .faq-item { border: 2px solid var(--ink); border-radius: 16px; background: var(--card); overflow: hidden; }
@@ -622,7 +656,7 @@
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     .swash path { stroke-dashoffset: 0; }
     .cursor { animation: none !important; }
-    .btn:hover { transform: none; }
+    .btn:hover, .post:hover { transform: none; }
   }
 </style>
 </head>
@@ -649,6 +683,7 @@
         <li><a href="#bang-mau">Bảng màu</a></li>
         <li><a href="#phac-thao">Phác → Wireframe</a></li>
         <li><a href="#bang-gia">Bảng giá</a></li>
+        <li><a href="#bai-viet">Bài viết</a></li>
         <li><a href="#hoi-dap">Hỏi đáp</a></li>
         <li class="nav-cta-mobile"><a class="btn btn-primary" href="#dang-ky">Dùng thử miễn phí</a></li>
       </ul>
@@ -1128,8 +1163,20 @@
     </div>
   </section>
 
+  <!-- ========== BÀI VIẾT NỔI BẬT ========== -->
+  <section class="section" id="bai-viet" aria-labelledby="posts-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Góc nghề</span>
+        <h2 id="posts-title">Bài viết nổi bật</h2>
+        <p>Bốn bài ngắn về màu, chữ, bố cục và cách làm việc cùng AI.</p>
+      </div>
+      <ul class="posts" id="posts"></ul>
+    </div>
+  </section>
+
   <!-- ========== HỎI ĐÁP ========== -->
-  <section class="section" id="hoi-dap" aria-labelledby="faq-title">
+  <section class="section" id="hoi-dap" aria-labelledby="faq-title" style="padding-top:0">
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">Hỏi đáp</span>
@@ -1217,13 +1264,14 @@
       <h2 id="guide-title">Hướng dẫn sử dụng</h2>
       <button class="guide-close" type="button" id="guide-close" aria-label="Đóng hướng dẫn">×</button>
     </div>
-    <p class="guide-intro">Trang có năm phần bạn có thể tự thử. Mọi kết quả đều là mô phỏng ngay trên trình duyệt, không gửi dữ liệu đi đâu. Bấm vào một phần để tới thẳng chỗ đó.</p>
+    <p class="guide-intro">Trang có sáu phần bạn có thể tự khám phá. Mọi kết quả đều là mô phỏng ngay trên trình duyệt, không gửi dữ liệu đi đâu. Bấm vào một phần để tới thẳng chỗ đó.</p>
     <ul class="guide-list">
       <li><a href="#demo"><span class="g-num" aria-hidden="true">01</span><b>Moodboard từ brief</b><span>Gõ vài từ về dự án hoặc chọn một brief mẫu, rồi xem bảng màu, cặp font và moodboard gợi ý.</span></a></li>
       <li><a href="#vai-tro"><span class="g-num" aria-hidden="true">02</span><b>Theo vai trò</b><span>Chọn UI/UX, Graphic hoặc Creative lead để xem Zen giúp được gì.</span></a></li>
       <li><a href="#bang-mau"><span class="g-num" aria-hidden="true">03</span><b>Xưởng bảng màu</b><span>Tạo bảng màu, khoá màu muốn giữ, sao chép mã và kiểm tra tương phản.</span></a></li>
       <li><a href="#phac-thao"><span class="g-num" aria-hidden="true">04</span><b>Phác → Wireframe</b><span>Kéo thanh trượt để so sánh bản phác tay với wireframe.</span></a></li>
       <li><a href="#bang-gia"><span class="g-num" aria-hidden="true">05</span><b>Bảng giá</b><span>Đổi chu kỳ thanh toán và số thành viên để xem giá.</span></a></li>
+      <li><a href="#bai-viet"><span class="g-num" aria-hidden="true">06</span><b>Bài viết nổi bật</b><span>Bấm vào một thẻ để đọc trọn bài ngay trên trang.</span></a></li>
     </ul>
     <h3>Mẹo nhỏ</h3>
     <ul class="keys">
@@ -1231,8 +1279,22 @@
       <li><kbd>Space</kbd> tạo bảng màu mới khi bạn đang xem Xưởng bảng màu.</li>
       <li><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd> di chuyển giữa các nút và ô nhập.</li>
       <li><span class="key-pair"><kbd>←</kbd> <kbd>→</kbd></span> đổi vai trò, chu kỳ thanh toán hoặc chỉnh thanh trượt.</li>
-      <li><kbd>Esc</kbd> đóng bảng này hoặc menu trên điện thoại.</li>
+      <li><kbd>Esc</kbd> đóng bảng này, bài đang đọc hoặc menu trên điện thoại.</li>
     </ul>
+  </div>
+</dialog>
+
+<dialog class="guide reader" id="reader" aria-labelledby="reader-title">
+  <button class="guide-close" type="button" id="reader-close" aria-label="Đóng bài viết">×</button>
+  <div class="post-thumb" id="reader-thumb" aria-hidden="true"></div>
+  <div class="guide-inner">
+    <p class="post-meta" id="reader-meta"></p>
+    <h2 id="reader-title" tabindex="-1"></h2>
+    <div class="reader-body" id="reader-body"></div>
+    <div class="reader-foot">
+      <a class="btn btn-primary" id="reader-go" href="#demo"></a>
+      <button class="btn" type="button" id="reader-next">Bài tiếp theo</button>
+    </div>
   </div>
 </dialog>
 
@@ -1341,17 +1403,161 @@
     delete guide.dataset.jump;
   });
   // Bấm vào một phần: đóng bảng, cuộn tới đó và đưa tiêu điểm vào tiêu đề (hoặc khung demo)
-  $$(".guide-list a", guide).forEach((a) => a.addEventListener("click", (e) => {
-    e.preventDefault();
-    const target = $(a.getAttribute("href"));
-    guide.dataset.jump = "1";
-    guide.close();
+  const jumpTo = (dialog, hash) => {
+    const target = $(hash);
+    dialog.dataset.jump = "1";
+    dialog.close();
     const focusEl = $("h2", target) || target;
     focusEl.tabIndex = -1;
     target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
     focusEl.focus({ preventScroll: true });
-    history.replaceState(null, "", a.getAttribute("href"));
+    history.replaceState(null, "", hash);
+  };
+  $$(".guide-list a", guide).forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    jumpTo(guide, a.getAttribute("href"));
   }));
+
+  /* ---------- Bài viết nổi bật ----------
+     art: khung 640x260, hai mép có thể bị cắt nên phần chính nằm trong khoảng x 100-540.
+     body: chuỗi là đoạn văn, mảng một phần tử là tiêu đề nhỏ. Tỉ lệ tương phản tính theo công thức WCAG. */
+  const POSTS = [
+    {
+      date: "2026-12-21", tag: "Màu sắc", color: "#ff6a2b", ink: "#16140f",
+      title: "Nút cam chữ trắng: đẹp trong file, khó đọc ngoài nắng",
+      sum: "Cặp màu quen mắt này chỉ đạt 2,86 : 1. Có hai cách cứu mà không phải bỏ màu cam.",
+      art: `<rect width="640" height="260" fill="#ff6a2b"/><circle cx="320" cy="262" r="190" fill="#ffd23f"/>
+        <g font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="104" text-anchor="middle">
+        <rect x="112" y="56" width="196" height="148" rx="30" fill="#ff6a2b" stroke="#16140f" stroke-width="4"/><text x="210" y="166" fill="#ffffff">Aa</text>
+        <rect x="332" y="56" width="196" height="148" rx="30" fill="#16140f"/><text x="430" y="166" fill="#ff6a2b">Aa</text></g>`,
+      body: [
+        "Màu cam tươi làm nút bấm nổi bật, và phản xạ tự nhiên là đặt chữ trắng lên trên. Trong file thiết kế, trên màn hình sáng rõ, trông rất ổn. Ra ngoài nắng, hoặc với người có thị lực kém, dòng chữ nhoè vào nền.",
+        ["Con số nói gì"],
+        "Chữ trắng trên cam #ff6a2b chỉ đạt 2,86 : 1. Chuẩn WCAG mức AA cần 4,5 : 1 cho chữ thường và 3 : 1 cho chữ lớn, nên cặp này trượt cả hai.",
+        ["Cách một: giữ cam, đổi chữ"],
+        "Thay chữ trắng bằng màu mực #16140f, tỉ lệ lên 6,44 : 1. Màu thương hiệu giữ nguyên, nút lại có cá tính hơn. Zen dùng đúng cặp này ở khu đăng ký cuối trang.",
+        ["Cách hai: giữ chữ trắng, hạ cam"],
+        "Nếu bắt buộc dùng chữ trắng, hãy tạo một sắc cam đậm riêng cho nút, ví dụ #c2410c, đạt 5,18 : 1. Màu cam tươi vẫn dành cho mảng lớn và hình minh hoạ.",
+        ["Nhớ khi nhờ AI phối màu"],
+        "Đừng chỉ xin “bảng màu ấm áp”. Hãy nói rõ màu nào làm nền, màu nào làm chữ và tỉ lệ tối thiểu cần đạt. Rồi tự đo lại, vì AI có thể nói một cặp màu đạt chuẩn trong khi nó không đạt.",
+      ],
+      go: ["#bang-mau", "Kiểm tra một cặp màu"],
+    },
+    {
+      date: "2026-12-14", tag: "Chữ", color: "#ffa6c9", ink: "#16140f",
+      title: "Chọn font tiếng Việt: thử chữ “Ệ” trước chữ “A”",
+      sum: "Dấu mũ, dấu nặng và dòng chữ khít là nơi một font đẹp lộ điểm yếu.",
+      art: `<rect width="640" height="260" fill="#ffa6c9"/>
+        <path d="M0 82H640M0 196H640" stroke="#16140f" stroke-width="2" stroke-dasharray="7 7"/>
+        <circle cx="478" cy="138" r="58" fill="#2f3cff"/><circle cx="162" cy="138" r="58" fill="#ffd23f"/>
+        <g font-family="Bricolage Grotesque, sans-serif" font-weight="800" text-anchor="middle" fill="#16140f"><text x="320" y="196" font-size="162">Ệ</text>
+        <text x="162" y="160" font-size="62">ỗ</text><text x="478" y="160" font-size="62" fill="#ffffff">ữ</text></g>`,
+      body: [
+        "Trang giới thiệu font thường khoe chữ A, chữ g và một câu tiếng Anh. Tới lúc gõ tên khách hàng là Nguyễn hay Huệ, dấu mới bắt đầu lệch, dính vào nhau, hoặc nhảy sang một font khác hẳn.",
+        ["Ba chỗ cần nhìn"],
+        "Một là chữ chồng hai dấu như Ế, Ậ, Ỗ, Ễ: dấu phải tách bạch và không đè lên thân chữ. Hai là ư và ơ: phần móc phải dính liền tự nhiên, không giống dấu phẩy gắn thêm. Ba là chữ đậm, vì nhiều font có dấu đẹp ở nét thường nhưng bết lại ở nét đậm.",
+        ["Chừa chỗ cho dấu"],
+        "Tiêu đề viết hoa với khoảng cách dòng quá khít sẽ khiến dấu của dòng dưới chạm chân dòng trên. Hãy thử tiêu đề hai dòng có dấu ở cả hai dòng trước khi chốt khoảng cách, đừng lấy thông số từ mẫu tiếng Anh.",
+        ["Câu thử nhanh"],
+        "Gõ “Huệ Nguyễn đặt chỗ ở Mỹ Đức, ưỡn ngực ngắm Ỷ Lan” bằng ba độ đậm, một lần chữ thường và một lần viết hoa. Nếu có chữ nào trông như lấy từ font khác, font đó thiếu ký tự và trình duyệt đang thay thế.",
+        ["Nhớ khi nhờ AI gợi ý font"],
+        "AI có thể gợi ý một font rất hợp không khí nhưng không hỗ trợ tiếng Việt. Coi danh sách đó là điểm bắt đầu, rồi thử từng font bằng câu trên.",
+      ],
+      go: ["#demo", "Xem cặp font gợi ý"],
+    },
+    {
+      date: "2026-12-07", tag: "Bố cục", color: "#2f3cff", ink: "#ffffff",
+      title: "Vẽ ba khung bố\u00a0cục trước khi mở AI",
+      sum: "Năm phút với bút chì giúp bạn biết mình đang chọn, chứ không chỉ gật đầu.",
+      art: `<rect width="640" height="260" fill="#2f3cff"/>
+        <g stroke="#16140f" stroke-width="4" stroke-linejoin="round">
+        <g transform="rotate(-6 185 130)"><rect x="116" y="46" width="138" height="168" rx="10" fill="#fbf9f4"/><rect x="132" y="62" width="106" height="62" fill="#ffd23f"/><path d="M132 146h106M132 166h76M132 186h90" fill="none"/></g>
+        <g transform="rotate(5 455 130)"><rect x="386" y="46" width="138" height="168" rx="10" fill="#fbf9f4"/><rect x="402" y="62" width="46" height="136" fill="#a8e6cf"/><path d="M464 74h44M464 98h44M464 122h30" fill="none"/><rect x="464" y="150" width="44" height="48" fill="#ff6a2b"/></g>
+        <rect x="246" y="30" width="148" height="184" rx="10" fill="#fbf9f4"/><path d="M264 56h112M264 78h76" fill="none"/><rect x="264" y="98" width="50" height="50" fill="#ffa6c9"/><rect x="326" y="98" width="50" height="50" fill="#ffd23f"/><rect x="264" y="160" width="112" height="36" fill="#ff6a2b"/></g>`,
+      body: [
+        "Khi AI đưa ra một bố cục gọn gàng, rất dễ gật đầu. Nhưng nếu chưa từng nghĩ tới phương án nào khác, bạn không có gì để so, và “ổn rồi” dễ bị nhầm với “đúng rồi”.",
+        ["Ba khung, năm phút"],
+        "Vẽ ba khung chữ nhật nhỏ trên giấy. Khung đầu ưu tiên hình ảnh, khung hai ưu tiên chữ, khung ba ưu tiên hành động bạn muốn người xem làm. Chỉ dùng ô vuông và gạch ngang. Khung càng nhỏ, bạn càng khó sa vào chi tiết.",
+        ["Chọn bằng một câu hỏi"],
+        "Người xem cần thấy gì trong ba giây đầu? Khung nào trả lời được câu đó thì giữ lại. Hai khung còn lại đừng vứt, chúng là lý do để bạn giải thích lựa chọn của mình với khách.",
+        ["Lúc này mới tới AI"],
+        "Đưa khung đã chọn cho AI kèm thứ tự ưu tiên: “giữ khối ảnh lớn bên trái, nút đặt bàn phải thấy ngay khi mở trang”. AI lo phần căn lề, khoảng cách và các biến thể. Ý tưởng chính vẫn đến từ bản vẽ của bạn.",
+        ["Chỗ dễ sai"],
+        "Đừng quên khung điện thoại. Bố cục hai cột đẹp trên màn rộng sẽ xếp chồng lên nhau ở màn hẹp, và thứ tự lúc đó mới là điều người xem thật sự thấy.",
+      ],
+      go: ["#phac-thao", "Xem bản phác thành wireframe"],
+    },
+    {
+      date: "2026-11-30", tag: "Quy trình", color: "#a8e6cf", ink: "#16140f",
+      title: "Moodboard không phải album ảnh đẹp",
+      sum: "Mỗi hình trên bảng cần một lý do. Không nói được lý do thì gỡ xuống.",
+      art: `<rect width="640" height="260" fill="#a8e6cf"/>
+        <g stroke="#16140f" stroke-width="4">
+        <rect x="106" y="40" width="128" height="180" rx="12" fill="#ff6a2b"/><circle cx="170" cy="112" r="40" fill="#ffd23f"/><path d="M106 178q32 -34 64 0t64 0v30a12 12 0 0 1 -12 12h-104a12 12 0 0 1 -12 -12z" fill="#2f3cff"/>
+        <rect x="250" y="40" width="148" height="82" rx="12" fill="#ffa6c9"/><path d="M272 100l30 -38 26 30 18 -20 30 28z" fill="#16140f"/>
+        <rect x="250" y="138" width="66" height="82" rx="12" fill="#ffd23f"/><rect x="332" y="138" width="66" height="82" rx="12" fill="#fbf9f4"/>
+        <rect x="414" y="40" width="120" height="110" rx="12" fill="#2f3cff"/><path d="M414 95h120M474 40v110" fill="none"/><circle cx="474" cy="95" r="26" fill="#ffa6c9"/>
+        <rect x="414" y="166" width="120" height="54" rx="27" fill="#16140f"/></g>
+        <text x="365" y="194" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="40" fill="#16140f">Aa</text>`,
+      body: [
+        "Có AI, bạn gom được ba mươi hình đẹp trong vài phút. Vấn đề là ba mươi hình đẹp thường kể ba mươi câu chuyện, và khách sẽ chỉ vào đúng hình bạn không định dùng.",
+        ["Bắt đầu bằng ba tính từ"],
+        "Viết ba từ mô tả cảm giác cần có, và một từ mô tả điều cần tránh. Ví dụ với một tiệm trà: tĩnh, thủ công, gần gũi, và không hoài cổ. Từ cần tránh thường hữu ích nhất, vì nó loại được nhiều hình nhất.",
+        ["Mỗi hình một nhiệm vụ"],
+        "Ghi chú ngắn dưới từng hình: lấy màu, lấy chất liệu, lấy cách bố trí hay lấy kiểu chữ. Hình nào chỉ có ghi chú “đẹp” thì gỡ xuống. Còn lại tám đến mười hình là đủ để nói chuyện.",
+        ["Trình hai hướng, không phải một"],
+        "Đưa khách hai bảng khác nhau rõ rệt, cùng trả lời một brief. Khách so sánh dễ hơn nhiều so với việc nhận xét một bảng duy nhất, và bạn hiểu được điều họ thật sự muốn.",
+        ["Chỗ dễ sai"],
+        "Hình do AI tạo hay hình tìm trên mạng chỉ nên dùng để định hướng. Trước khi đưa bất kỳ hình nào vào sản phẩm cuối, hãy kiểm tra quyền sử dụng.",
+      ],
+      go: ["#demo", "Dựng thử một moodboard"],
+    },
+  ];
+  const postThumb = (p) => `<svg viewBox="0 0 640 260" preserveAspectRatio="xMidYMid slice">${p.art}</svg>`;
+  const postMeta = (p) => {
+    const words = p.body.flat().join(" ").split(/\s+/).length;
+    return `<span class="post-tag" style="--tag:${p.color};--tag-ink:${p.ink}">${p.tag}</span><time datetime="${p.date}">${p.date.split("-").reverse().join("/")}</time><span>${Math.ceil(words / 200)} phút đọc</span>`;
+  };
+  $("#posts").innerHTML = POSTS.map((p, i) => `<li class="post">
+      <div class="post-thumb" aria-hidden="true">${postThumb(p)}</div>
+      <div class="post-text">
+        <p class="post-meta">${postMeta(p)}</p>
+        <h3><button class="post-open" type="button" aria-haspopup="dialog" data-post="${i}">${p.title}</button></h3>
+        <p class="post-sum">${p.sum}</p>
+      </div>
+    </li>`).join("");
+
+  const reader = $("#reader");
+  let postIndex = 0;
+  const showPost = (i) => {
+    postIndex = i;
+    const p = POSTS[i];
+    $("#reader-thumb").innerHTML = postThumb(p);
+    $("#reader-meta").innerHTML = postMeta(p);
+    $("#reader-title").textContent = p.title;
+    $("#reader-body").innerHTML = p.body.map((b) => Array.isArray(b) ? `<h3>${b[0]}</h3>` : `<p>${b}</p>`).join("");
+    $("#reader-go").textContent = p.go[1];
+    $("#reader-go").href = p.go[0];
+    if (!reader.open) reader.showModal();
+    reader.scrollTop = 0;
+    $("#reader-title").focus({ preventScroll: true });
+  };
+  $("#posts").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-post]");
+    if (b) showPost(+b.dataset.post);
+  });
+  $("#reader-next").addEventListener("click", () => showPost((postIndex + 1) % POSTS.length));
+  $("#reader-close").addEventListener("click", () => reader.close());
+  reader.addEventListener("click", (e) => { if (e.target === reader) reader.close(); });
+  // Đóng bài thì trả tiêu điểm về đúng thẻ của bài đang đọc
+  reader.addEventListener("close", () => {
+    if (!reader.dataset.jump) $(`[data-post="${postIndex}"]`).focus();
+    delete reader.dataset.jump;
+  });
+  $("#reader-go").addEventListener("click", (e) => {
+    e.preventDefault();
+    jumpTo(reader, POSTS[postIndex].go[0]);
+  });
 
   /* ---------- Hero: brief → moodboard ---------- */
   const normalize = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
@@ -1560,7 +1766,7 @@
   let studioVisible = false;
   new IntersectionObserver(([entry]) => { studioVisible = entry.isIntersecting; }, { threshold: 0.4 }).observe(studio);
   document.addEventListener("keydown", (e) => {
-    if (e.code !== "Space" || !studioVisible || guide.open) return;
+    if (e.code !== "Space" || !studioVisible || guide.open || reader.open) return;
     const el = document.activeElement;
     // Tiêu đề được focus khi tới từ bảng hướng dẫn, không phải ô điều khiển
     if (el && el !== document.body && el.id !== "studio-title") return;
