@@ -37,7 +37,7 @@
     --red-deep: #a50c25;
     --on-violet: #ffffff;   /* chữ đặt trên nền mực tím */
     --on-red: #ffffff;
-    --bar-bg: #1d1b2e;      /* thanh về mục lục, toast */
+    --bar-bg: #1d1b2e;      /* toast */
     --bar-ink: #ffffff;
     --shadow: 29, 27, 46;
 
@@ -103,9 +103,7 @@
   .btn-red { background: var(--red); border-color: var(--red); color: var(--on-red); }
   .btn-red:hover { background: var(--red-deep); border-color: var(--red-deep); }
 
-  /* ---------- Liên kết về mục lục & header ---------- */
-  .backlink { display: block; background: var(--bar-bg); color: var(--bar-ink); text-align: center; font-size: .9rem; padding: .55rem 1rem; text-decoration: none; }
-  .backlink:hover { text-decoration: underline; }
+  /* ---------- Header ---------- */
   .site-header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
   /* Mọi điều khiển trên header cao bằng nhau để hàng thẳng */
   .header-row { --ctl-h: 42px; display: flex; align-items: center; gap: 1rem; min-height: 4.25rem; }
@@ -481,7 +479,6 @@
 </style>
 </head>
 <body>
-<a class="backlink" href="../index.html">← Về trang mục lục</a>
 
 <header class="site-header">
   <div class="wrap header-row">

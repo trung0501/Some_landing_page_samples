@@ -126,9 +126,6 @@
   .link-btn { min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
   /* ---------- Header ---------- */
-  .topbar { display: block; padding: .5rem 1rem; text-align: center; font-size: .98rem; background: #14213d; color: #fff; text-decoration: none; }
-  .topbar:hover { text-decoration: underline; }
-  .topbar:focus-visible { outline-color: var(--vest); outline-offset: -4px; }
   .site-header { position: sticky; top: 0; z-index: 30; background: var(--page); border-bottom: 2.5px solid var(--rule); }
   .header-row { --ctl: 42px; display: flex; align-items: center; gap: .8rem; min-height: 4.2rem; }
   .logo { flex: none; display: inline-flex; align-items: center; gap: .45rem; font-family: var(--font-head); font-stretch: 75%; font-weight: 800; font-size: 1.7rem; color: var(--ink); text-decoration: none; }
@@ -265,7 +262,6 @@
   .next-tag { display: none; font-weight: 600; }
   .next .next-tag { display: inline; }
   .answer { padding: clamp(1.1rem, 3vw, 1.6rem); display: grid; gap: 1.1rem; }
-  @media (min-width: 940px) { .answer { position: sticky; top: 5.6rem; } }
   .answer > p { max-width: 60ch; }
   .answer-main svg { width: 100%; height: auto; max-height: 200px; }
   .answer-main { display: grid; gap: .7rem; padding: 1rem; border-radius: 14px; background: var(--tint); }
@@ -383,7 +379,6 @@
 </head>
 <body>
 <a class="skip" href="#main">Bỏ qua tới nội dung chính</a>
-<a class="topbar" href="../index.html">← Về trang mục lục</a>
 
 <header class="site-header">
   <div class="wrap header-row">

@@ -40,9 +40,6 @@
     --grid: rgba(236,232,220,.035);
     --header-bg: rgba(13,15,12,.78);
     --shadow: 0 30px 80px -30px rgba(0,0,0,.8);
-    --backlink-bg: #d4ff3a;
-    --backlink-ink: #11140c;
-    --backlink-line: transparent;
   }
   :root { --on-accent: #11140c; }
 
@@ -61,9 +58,6 @@
     --grid: rgba(22,26,19,.05);
     --header-bg: rgba(246,244,236,.82);
     --shadow: 0 30px 70px -35px rgba(40,45,30,.45);
-    --backlink-bg: #e8efcf;
-    --backlink-ink: #3a5200;
-    --backlink-line: #d3ddb0;
   }
   :root {
     --font-body: "Be Vietnam Pro", system-ui, sans-serif;
@@ -128,16 +122,7 @@
   .btn-primary { background: var(--lime); color: var(--on-accent); border-color: var(--lime); }
   .btn-primary:hover { background: #e4ff7a; border-color: #e4ff7a; }
 
-  /* ---------- Back link & header ---------- */
-  .backlink {
-    display: block;
-    font-family: var(--font-mono); font-size: .78rem;
-    text-align: center; padding: .45rem;
-    background: var(--backlink-bg); color: var(--backlink-ink); text-decoration: none;
-    border-bottom: 1px solid var(--backlink-line);
-  }
-  .backlink:hover { text-decoration: underline; }
-
+  /* ---------- Header ---------- */
   header.site {
     position: sticky; top: 0; z-index: 50;
     backdrop-filter: blur(12px);
@@ -607,8 +592,6 @@
 </style>
 </head>
 <body>
-
-<a class="backlink" href="../index.html">← Về trang mục lục</a>
 
 <header class="site">
   <nav class="nav wrap" aria-label="Điều hướng chính">
