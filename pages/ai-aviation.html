@@ -60,7 +60,7 @@
     --font-body: "Overpass", "Segoe UI", system-ui, sans-serif;
     --gutter: clamp(1rem, 4vw, 2.5rem);
     --gap: clamp(1.2rem, 3vw, 2.2rem);
-    --section: clamp(3.6rem, 8vw, 6.5rem);
+    --section: clamp(2.25rem, 4vw, 3rem);
     --frame: 22px;
   }
   [data-theme="dark"] {
@@ -162,7 +162,7 @@
   @media (max-width: 379px) { .header-row { gap: .5rem; } .chip-clock { padding-inline: .55rem; } }
 
   /* ---------- Hero ---------- */
-  .hero { background: var(--hero); color: var(--on-hero); padding: clamp(2.2rem, 5vw, 3.8rem) 0 clamp(2.6rem, 6vw, 4.4rem); }
+  .hero { background: var(--hero); color: var(--on-hero); padding: clamp(2.2rem, 5vw, 3.8rem) 0 var(--section); }
   .hero :focus-visible { outline-color: var(--on-hero); }
   .hero-top { display: grid; gap: 1.2rem var(--gap); align-items: end; }
   .hero h1 { font-size: clamp(2.5rem, 7.4vw, 4.9rem); line-height: 1.02; }
