@@ -46,7 +46,7 @@
 
     --row: 2rem;            /* một dòng ô ly */
     --gutter: clamp(1.25rem, 4vw, 2.5rem);
-    --section: clamp(4rem, 10vw, 7.5rem);
+    --section: clamp(2.25rem, 4vw, 3rem);
     --radius: 10px;
   }
 
@@ -181,7 +181,7 @@
   @media (max-width: 339px) { .clock { display: none; } }
 
   /* ---------- Hero: cuốn vở mở ---------- */
-  .hero { padding-block: clamp(2rem, 6vw, 4.5rem) var(--section); }
+  .hero { padding-block: clamp(2rem, 4vw, 3rem) var(--section); overflow: clip; } /* clip: bóng cuốn vở không lem xuống phần dưới */
   .spread { display: grid; filter: drop-shadow(0 24px 36px rgba(var(--shadow), .12)); }
   .page {
     position: relative; background-color: var(--sheet);
