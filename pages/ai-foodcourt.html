@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelo - AI chốt quán ăn trong trung tâm thương mại</title>
+<meta name="description" content="Kelo giúp bạn chọn quán ăn trong trung tâm thương mại theo số người, ngân sách, tâm trạng và món thèm: 2-3 quán hợp nhất, kèm tầng, đường đi và tổng bill đã gồm VAT.">
+<meta name="theme-color" content="#ffdccb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..700&display=swap" rel="stylesheet">
+<script>
+  // Đặt giao diện trước khi vẽ trang để không bị nháy màu
+  (() => {
+    let t = null;
+    try { t = localStorage.getItem('kelo-theme'); } catch {}
+    document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+  })();
+</script>
+<style>
+  :root {
+    --peach: #ffdccb;
+    --peach-deep: #fff4ee;
+    --peach-line: #dc9f84;
+    --on-peach: #46190c;
+    --on-peach-soft: #6f4435;
+    --mark: #46190c;
+    --lamp: #ffc861;
+    --route: #a8431f;
+
+    --page: #ffffff;
+    --card: #ffffff;
+    --tint: #fff0e8;
+    --ink: #3a170d;
+    --muted: #735245;
+    --line: #efd3c6;
+    --field: #a07a6a;
+    --clay: #b04a25;
+    --clay-hover: #94391a;
+    --clay-ink: #a8431f;
+    --focus: #b04a25;
+
+    --gap: clamp(1rem, 2.5vw, 1.75rem);
+    --section: clamp(2.4rem, 5vw, 3.75rem);
+  }
+  [data-theme="dark"] {
+    --peach: #40231a;
+    --peach-deep: #291510;
+    --peach-line: #8a5643;
+    --on-peach: #fdf1ea;
+    --on-peach-soft: #e6c6b7;
+    --mark: #40231a;
+    --route: #f4a67f;
+    --page: #1a0f0b;
+    --card: #2a1a14;
+    --tint: #351f17;
+    --ink: #f8ebe4;
+    --muted: #cfb0a3;
+    --line: #573a2e;
+    --field: #a58373;
+    --clay-ink: #f4a67f;
+    --focus: #f4a67f;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { margin: 0; font-family: Lexend, system-ui, sans-serif; font-weight: 350; line-height: 1.6; color: var(--ink); background: var(--page); }
+  h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; }
+  fieldset { border: 0; min-width: 0; }
+  h1, h2, h3 { line-height: 1.2; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
+  h2 { font-size: clamp(1.6rem, 3.6vw, 2.4rem); }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; }
+  svg { display: block; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  main:focus { outline: none; }
+  .wrap { width: min(100% - 2.25rem, 1160px); margin-inline: auto; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .icon { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .on-peach { background: var(--peach); color: var(--on-peach); }
+
+  .btn { border: 0; border-radius: 10px; background: var(--clay); color: #fff; font-weight: 600; padding: .85rem 1.5rem; min-height: 48px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .btn:hover { background: var(--clay-hover); }
+  .link-btn { border: 0; background: none; padding: .5rem 0; min-height: 44px; font-weight: 500; text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+  .link-btn:hover { text-decoration-thickness: 2px; }
+  .icon-btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: inherit; font-size: 1.6rem; line-height: 1; }
+  .icon-btn:hover { background: rgb(176 74 37 / .16); }
+
+  /* Đầu trang */
+  .site-header { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--peach-line); }
+  .header-row { display: flex; align-items: center; gap: .4rem; min-height: 64px; }
+  .logo { font-size: 1.5rem; font-weight: 700; letter-spacing: -.05em; text-decoration: none; margin-right: auto; padding: .3rem 0; }
+  .nav { display: flex; gap: 1.5rem; margin-right: .8rem; }
+  .nav a { text-decoration: none; padding: .6rem 0; font-size: .95rem; }
+  .nav a:hover { text-decoration: underline; text-underline-offset: .35em; }
+  .clock { display: flex; align-items: center; min-height: 40px; margin-right: .4rem; padding: 0 .9rem; border-radius: 10px; background: var(--card); color: var(--ink); font-size: 1rem; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .clock-date { margin-left: .75rem; padding-left: .75rem; border-left: 1px solid var(--field); }
+  @media (max-width: 939px) {
+    .clock { flex-direction: column; justify-content: center; min-height: 44px; margin-right: 0; padding: 0 .7rem; font-size: .88rem; }
+    .clock-date { margin: 0; padding: 0; border: 0; }
+  }
+  [data-theme="light"] .i-sun, [data-theme="dark"] .i-moon { display: none; }
+  .menu-btn { display: none; }
+  @media (max-width: 760px) {
+    .menu-btn { display: grid; }
+    .nav { display: none; position: absolute; inset: 100% 0 auto; margin: 0; flex-direction: column; gap: 0; background: var(--peach-deep); padding: .5rem 1.125rem 1rem; }
+    .nav.open { display: flex; }
+    .nav a { padding: .8rem 0; border-bottom: 1px solid var(--peach-line); }
+  }
+
+  /* Mở đầu */
+  .hero { padding: clamp(2.2rem, 6vw, 4.5rem) 0 clamp(2rem, 5vw, 3.5rem); }
+  .hero .wrap { display: grid; gap: 2rem; align-items: center; }
+  .hero h1 { font-size: clamp(2.1rem, 5.4vw, 3.9rem); line-height: 1.12; letter-spacing: -.035em; }
+  .hero p { color: var(--on-peach-soft); max-width: 46ch; margin: 1.2rem 0 1.5rem; font-size: 1.08rem; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; align-items: center; }
+  .hero-art { width: 100%; height: auto; }
+  .wander { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  @media (min-width: 900px) { .hero .wrap { grid-template-columns: 1.1fr 1fr; gap: 3.5rem; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .wander-mask { stroke-dasharray: 1; animation: draw 3.2s ease-in-out both; }
+    .route-mask.run { stroke-dasharray: 1; animation: draw .8s ease-out both; }
+    @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  }
+
+  /* Công cụ */
+  .tool { padding: 0 0 var(--section); }
+  .tool-grid { display: grid; gap: var(--gap); align-items: start; }
+  .tool-grid > * { min-width: 0; }
+  @media (min-width: 940px) { .tool-grid { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 2.5rem; } }
+  .panel { background: var(--card); color: var(--ink); border-radius: 18px; padding: clamp(1.1rem, 3vw, 1.7rem); display: grid; gap: 1.35rem; }
+  .panel h2 { font-size: 1.5rem; }
+  .panel label, .panel legend, .lbl { font-weight: 600; font-size: .97rem; display: block; padding: 0; }
+  .hint { color: var(--muted); font-size: .88rem; font-weight: 350; }
+  .say { display: flex; gap: .5rem; margin-top: .45rem; }
+  .say input, .panel select { flex: 1; min-width: 0; width: 100%; min-height: 48px; padding: .6rem .8rem; border: 1px solid var(--field); border-radius: 10px; background: var(--page); }
+  .say button { border: 1px solid var(--ink); background: transparent; border-radius: 10px; padding: 0 1rem; font-weight: 600; }
+  .say button:hover { background: var(--tint); }
+  #say-out { min-height: 1.5em; margin-top: .35rem; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .stepper { display: flex; align-items: center; border: 1px solid var(--field); border-radius: 10px; }
+  .stepper output { min-width: 2.6ch; text-align: center; font-weight: 600; font-size: 1.15rem; }
+  .big { font-size: 1.5rem; font-weight: 600; color: var(--clay-ink); white-space: nowrap; }
+  input[type="range"] { width: 100%; height: 32px; margin: .2rem 0 0; accent-color: var(--clay); }
+  .check { display: flex; gap: .6rem; align-items: center; min-height: 40px; }
+  .panel .check { display: flex; font-weight: 350; }
+  .panel .chip { font-weight: 400; }
+  .check input { width: 1.25rem; height: 1.25rem; accent-color: var(--clay); }
+  .chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .55rem; }
+  .chip { position: relative; }
+  .chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .chip span { display: flex; align-items: center; gap: .35rem; min-height: 42px; padding: .35rem .85rem; border: 1px solid var(--field); border-radius: 999px; font-size: .92rem; font-weight: 400; }
+  .chip .icon { width: 1.2rem; height: 1.2rem; }
+  .chip:hover span { background: var(--tint); }
+  .chip input:checked + span { background: var(--on-peach); border-color: var(--on-peach); color: var(--peach-deep); }
+  .chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .panel .btn { width: 100%; font-size: 1.08rem; }
+  #stale { text-align: center; }
+
+  /* Mặt cắt TTTM */
+  .mall { position: relative; background: var(--peach-deep); border: 1px solid var(--peach-line); border-radius: 18px 18px 0 0; padding: .9rem clamp(.6rem, 2vw, 1.2rem) 0; }
+  .floor { border-bottom: 3px solid var(--peach-line); }
+  .floor:last-of-type { border-bottom: 0; }
+  .floor-name { font-size: .85rem; color: var(--on-peach-soft); padding: .55rem 0 .35rem; }
+  .floor-name b { color: var(--on-peach); font-weight: 600; margin-right: .5rem; }
+  .units { display: grid; grid-template-columns: repeat(3, 1fr) clamp(20px, 6%, 44px) repeat(3, 1fr); gap: 5px; }
+  .unit { grid-row: 1; min-width: 0; height: clamp(62px, 9vw, 78px); padding: .3rem 0; display: grid; place-items: center; align-content: center; gap: .15rem; border: 1px solid var(--peach-line); border-radius: 6px 6px 0 0; background: var(--peach); color: var(--on-peach-soft); font-size: .8rem; font-weight: 500; transition: background-color .35s, color .35s; }
+  .unit:hover { border-color: var(--on-peach); color: var(--on-peach); }
+  .unit.lit { background: var(--lamp); border-color: var(--lamp); color: #2b2113; font-weight: 700; }
+  .unit.active { box-shadow: 0 0 0 3px var(--route); }
+  .escalator { grid-column: 4; grid-row: 1; background: repeating-linear-gradient(0deg, transparent 0 7px, var(--peach-line) 7px 8px); opacity: .7; }
+  .corridor { height: 26px; }
+  .route { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .door { text-align: center; font-size: .8rem; color: var(--on-peach-soft); padding-bottom: .5rem; }
+  .spot { background: var(--peach-deep); border: 1px solid var(--peach-line); border-top: 0; border-radius: 0 0 18px 18px; padding: 1rem clamp(.9rem, 2vw, 1.3rem) 1.1rem; min-height: 6.6rem; }
+  .spot h3 { font-size: 1.1rem; margin-bottom: .2rem; }
+  .spot p { color: var(--on-peach-soft); font-size: .95rem; }
+
+  /* Kết quả */
+  .results-head { margin: 1.6rem 0 .3rem; font-size: 1.4rem; }
+  .results-head:focus { outline: none; }
+  .results-sub { color: var(--on-peach-soft); }
+  .notice { margin-top: .9rem; padding: .9rem 1rem; background: var(--peach-deep); border-radius: 10px; display: grid; gap: .2rem; justify-items: start; }
+  .picks { list-style: none; }
+  .pick { display: grid; grid-template-columns: auto 1fr; gap: .2rem 1rem; padding: 1.2rem 0; border-bottom: 1px solid var(--peach-line); }
+  .pick-code { grid-row: span 2; align-self: start; background: var(--lamp); color: #2b2113; border-radius: 8px; padding: .5rem .65rem; text-align: center; font-weight: 700; font-size: 1.25rem; line-height: 1.15; }
+  .pick-code small { display: block; font-size: .76rem; font-weight: 500; }
+  .pick-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; align-items: baseline; }
+  .pick h3 { font-size: 1.15rem; }
+  .price { font-weight: 600; font-size: 1.1rem; color: var(--route); }
+  .pick .dish { color: var(--on-peach-soft); font-size: .95rem; }
+  .pick-body { display: grid; gap: .4rem; }
+  .pick-actions { display: flex; flex-wrap: wrap; gap: 0 1.3rem; align-items: start; }
+  .pick details { flex: 1 1 13rem; }
+  .pick summary { cursor: pointer; padding: .55rem 0; font-weight: 500; width: fit-content; }
+  .bill { width: 100%; max-width: 26rem; border-collapse: collapse; font-size: .93rem; font-variant-numeric: tabular-nums; }
+  .bill th { text-align: left; font-weight: 350; }
+  .bill td { text-align: right; }
+  .bill th, .bill td { padding: .28rem 0; }
+  .bill tr:last-child > * { border-top: 1px solid var(--peach-line); font-weight: 600; }
+  .after { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-top: .6rem; }
+  .fine { font-size: .87rem; color: var(--on-peach-soft); margin-top: .6rem; }
+
+  /* Bản đồ vị giác */
+  .section { padding: var(--section) 0; }
+  .section-head { display: grid; gap: .7rem; margin-bottom: 1.6rem; }
+  .section-head p { color: var(--muted); max-width: 60ch; }
+  .tastes { list-style: none; display: grid; column-gap: 3rem; border-top: 2px solid var(--ink); }
+  .tastes li { border-bottom: 1px solid var(--line); }
+  .taste { width: 100%; text-align: left; background: none; border: 0; display: grid; grid-template-columns: 56px 1fr auto; gap: .2rem 1rem; align-items: center; padding: 1.1rem 0; }
+  .taste .mark { width: 56px; height: 56px; border-radius: 12px; display: grid; place-items: center; background: var(--mark); color: var(--lamp); }
+  .taste .mark .icon { width: 1.9rem; height: 1.9rem; }
+  .taste b { display: block; font-size: 1.15rem; font-weight: 600; }
+  .taste:hover b { text-decoration: underline; text-underline-offset: .25em; }
+  .taste .who { display: block; color: var(--muted); font-size: .93rem; }
+  .taste .from { text-align: right; font-size: .85rem; color: var(--muted); }
+  .taste .from strong { display: block; font-size: 1.1rem; font-weight: 600; color: var(--clay-ink); }
+  .tastes li.dim { display: none; }
+  @media (min-width: 860px) { .tastes { grid-template-columns: 1fr 1fr; } }
+
+  /* Lợi ích */
+  .gains-band { background: var(--tint); }
+  .gains { display: grid; gap: 2rem 3.5rem; }
+  .gains h3 { font-size: 1.2rem; margin-bottom: .45rem; }
+  .gains p { color: var(--muted); max-width: 52ch; }
+  .gain-eg { margin-top: .75rem; font-weight: 500; }
+  .gain-eg s { color: var(--muted); font-weight: 350; margin-right: .5rem; }
+  .gain-eg em { font-style: normal; color: var(--clay-ink); }
+  @media (min-width: 760px) { .gains { grid-template-columns: 1fr 1fr; } }
+
+  /* Cẩm nang */
+  .posts { list-style: none; display: grid; gap: var(--gap); }
+  @media (min-width: 700px) { .posts { grid-template-columns: 1fr 1fr; } }
+  .post { width: 100%; height: 100%; text-align: left; border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 1.3rem 1.4rem; display: grid; gap: .5rem; align-content: start; }
+  .post:hover { border-color: var(--ink); }
+  .post b { font-size: 1.15rem; font-weight: 600; line-height: 1.35; }
+  .post span { color: var(--muted); font-size: .95rem; }
+
+  .site-footer { padding: 1.8rem 0; }
+  .footer-row { display: flex; flex-wrap: wrap; gap: .6rem 2rem; justify-content: space-between; align-items: center; }
+  .footer-row p { color: var(--on-peach-soft); font-size: .92rem; max-width: 62ch; }
+
+  /* Hộp thoại */
+  dialog { width: min(100% - 1.5rem, 680px); max-height: 88dvh; padding: 0; border: 0; border-radius: 18px; background: var(--card); color: var(--ink); overflow: auto; }
+  dialog::backdrop { background: rgb(38 14 6 / .6); }
+  .dlg-bar { position: sticky; top: 0; background: var(--card); display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem .8rem .8rem 1.4rem; border-bottom: 1px solid var(--line); }
+  .dlg-bar h2 { font-size: 1.25rem; }
+  .dlg-in { padding: 1.3rem 1.4rem 1.8rem; display: grid; gap: 1rem; }
+  .dlg-in ul, .dlg-in ol { padding-left: 1.2rem; display: grid; gap: .5rem; }
+  .dlg-in table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .95rem; }
+  .dlg-in :is(th, td) { text-align: left; padding: .5rem .5rem .5rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .dlg-in :is(th, td):last-child { text-align: right; padding-right: 0; }
+  .dlg-in .prompt { background: var(--tint); border-radius: 10px; padding: 1rem; }
+  .bars { display: grid; gap: .35rem; }
+  .bars div { display: grid; grid-template-columns: 3.4rem 1fr 4.6rem; gap: .6rem; align-items: center; font-size: .92rem; }
+  .bars i { height: 16px; border-radius: 3px; background: var(--clay); }
+  .toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); background: var(--ink); color: var(--page); padding: .7rem 1.1rem; border-radius: 10px; z-index: 30; max-width: calc(100% - 2rem); }
+  .toast:empty { display: none; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lau" viewBox="0 0 24 24"><path d="M4 11h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6zM2 11h20M9 8c-1.500-1.500 1.500-2.500 0-4M14 8c-1.500-1.500 1.500-2.500 0-4"/></symbol>
+  <symbol id="i-viet" viewBox="0 0 24 24"><path d="M3 12h18a9 8 0 0 1-6 7.500V21H9v-1.500A9 8 0 0 1 3 12zM6 12a6 5 0 0 1 12 0M14 5l5-3M15.500 7.500l5.500-3"/></symbol>
+  <symbol id="i-nhat" viewBox="0 0 24 24"><path d="M4 14h16v3a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM2.500 14c0-5 4-8 9.500-8s9.500 3 9.500 8M8 7l2 7M13 6l2 8"/></symbol>
+  <symbol id="i-han" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.500"/><path d="M10 12h4M12 10v4"/></symbol>
+  <symbol id="i-healthy" viewBox="0 0 24 24"><path d="M5 19C4 10 9 4 20 4c0 11-6 16-15 15zM5 19c2-5 5-8 9-10"/></symbol>
+  <symbol id="i-au" viewBox="0 0 24 24"><path d="M3 7c5-4 13-4 18 0l-9 14zM5 10c4-2.500 10-2.500 14 0"/><path d="M10 13h.01M14 12.500h.01M12 16.500h.01"/></symbol>
+</svg>
+
+<header class="site-header on-peach">
+  <div class="wrap header-row">
+    <a class="logo" href="#main" aria-label="Kelo, về đầu trang">Kelo</a>
+    <nav class="nav" id="site-nav" aria-label="Điều hướng chính">
+      <a href="#chot-quan">Chốt quán</a>
+      <a href="#vi-giac">Bản đồ vị giác</a>
+      <a href="#loi-ich">Kelo giúp gì</a>
+      <a href="#cam-nang">Cẩm nang</a>
+    </nav>
+    <div class="clock" role="group" aria-label="Giờ và ngày hiện tại"><time id="clock-time">--:--:--</time><time class="clock-date" id="clock-date">--</time></div>
+    <button class="icon-btn" id="theme-toggle" type="button">
+      <svg class="icon i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></svg>
+      <svg class="icon i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/></svg>
+    </button>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Mở menu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="hero on-peach">
+    <div class="wrap">
+      <div>
+        <h1>Đi hết 3 tầng lầu, vẫn hỏi <span style="white-space:nowrap">“Hôm nay ăn gì?”</span></h1>
+        <p>Cho Kelo biết đi mấy người, mỗi người chi bao nhiêu và đang thèm món gì. Bạn nhận lại 2–3 quán hợp nhất, kèm tầng và lối đi.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#chot-quan">Chốt quán ngay</a>
+          <button class="link-btn" type="button" id="open-guide" aria-haspopup="dialog">Xem hướng dẫn sử dụng</button>
+        </div>
+      </div>
+      <svg class="hero-art" viewBox="0 0 520 380" role="img" aria-label="Hình minh họa: đường đi lòng vòng qua ba tầng trung tâm thương mại rồi dừng lại ở một dấu hỏi">
+        <defs><mask id="wander-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="520" height="380"><path class="wander-mask" pathLength="1" d="M60 335H430C475 335 475 300 430 300H300L220 215H80C40 215 40 180 80 180H440C480 180 480 215 440 215H310L230 95H90C50 95 50 62 90 62H380" fill="none" stroke="#fff" stroke-width="16"/></mask></defs>
+        <g fill="none" style="stroke:var(--peach-line)" stroke-width="3"><path d="M20 118h480M20 238h480M20 358h480M20 358V20h480v338"/></g>
+        <g style="fill:var(--peach-deep)"><path d="M36 38h62v68H36zM112 38h62v68h-62zM346 38h62v68h-62zM422 38h62v68h-62zM36 158h62v68H36zM112 158h62v68h-62zM346 158h62v68h-62zM422 158h62v68h-62zM36 278h62v68H36zM112 278h62v68h-62zM346 278h62v68h-62zM422 278h62v68h-62z"/></g>
+        <g style="stroke:var(--peach-line)" stroke-width="10"><path d="M222 236l78 120M232 116l78 120" opacity=".55"/></g>
+        <path mask="url(#wander-reveal)" d="M60 335H430C475 335 475 300 430 300H300L220 215H80C40 215 40 180 80 180H440C480 180 480 215 440 215H310L230 95H90C50 95 50 62 90 62H380" fill="none" style="stroke:var(--route)" stroke-width="4" stroke-dasharray="3 10" stroke-linecap="round"/>
+        <circle cx="60" cy="335" r="8" style="fill:var(--route)"/>
+        <circle cx="404" cy="62" r="24" style="fill:var(--lamp)"/><text x="404" y="73" text-anchor="middle" font-family="Lexend, sans-serif" font-size="30" font-weight="700" fill="#2b2113">?</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="tool on-peach" id="chot-quan" aria-labelledby="tool-title">
+    <div class="wrap tool-grid">
+      <form class="panel" id="form">
+        <h2 id="tool-title">Bữa này thế nào?</h2>
+        <div>
+          <label for="say">Nói nhanh một câu</label>
+          <div class="say"><input id="say" type="text" maxlength="160" autocomplete="off" placeholder="4 người, 200k, thèm lẩu"><button type="button" id="say-btn">Điền</button></div>
+          <p class="hint" id="say-out" role="status">Hoặc chọn từng mục bên dưới.</p>
+        </div>
+        <div class="row">
+          <span class="lbl" id="people-lbl">Số người</span>
+          <div class="stepper" role="group" aria-labelledby="people-lbl">
+            <button class="icon-btn" type="button" id="less" aria-label="Bớt một người">−</button>
+            <output id="people" aria-live="polite">4</output>
+            <button class="icon-btn" type="button" id="more" aria-label="Thêm một người">+</button>
+          </div>
+        </div>
+        <div>
+          <div class="row"><label for="budget">Tối đa mỗi người</label><output class="big" id="budget-out" for="budget">200k</output></div>
+          <input type="range" id="budget" min="80" max="500" step="10" value="200">
+          <label class="check"><input type="checkbox" id="drink" checked> Tính cả một phần nước mỗi người</label>
+        </div>
+        <fieldset><legend>Cả nhóm thèm gì?</legend><p class="hint">Mỗi người một ý cũng được, cứ chọn hết.</p><div class="chips" id="cravings"></div></fieldset>
+        <fieldset><legend>Tâm trạng lúc này</legend><div class="chips" id="moods"></div></fieldset>
+        <div><label for="time">Giờ ăn</label><select id="time" style="margin-top:.45rem"><option value="off">Giờ vắng</option><option value="lunch">Trưa, 11:30 đến 13:00</option><option value="dinner">Tối, 18:00 đến 20:00</option></select></div>
+        <div><button class="btn" type="submit">Chốt quán</button><p class="hint" id="stale" role="status"></p></div>
+      </form>
+
+      <div>
+        <div class="mall" id="mall" role="group" aria-label="Sơ đồ quán ăn ba tầng, bấm vào một gian để xem quán"></div>
+        <div class="spot" id="spot" aria-live="polite"></div>
+        <h2 class="results-head" id="results-head" tabindex="-1"></h2>
+        <p class="results-sub" id="results-sub"></p>
+        <div id="notice"></div>
+        <ol class="picks" id="picks"></ol>
+        <div class="after" id="after">
+          <button class="link-btn" type="button" id="again">Gợi ý quán khác</button>
+          <button class="link-btn" type="button" id="copy">Sao chép gửi cả nhóm</button>
+        </div>
+        <p class="fine">Trung tâm thương mại Vòm Xanh, các quán, giá và thời gian đợi đều là dữ liệu minh họa. VAT giả định 10%.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="vi-giac" aria-labelledby="taste-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="taste-title">Bản đồ vị giác</h2>
+        <p>Chưa nghĩ ra món cụ thể thì bắt đầu từ người đi cùng. Bấm vào một nhóm, Kelo chốt quán theo số người và ngân sách bạn đã chọn.</p>
+        <fieldset><legend class="lbl">Bạn đi với ai?</legend><div class="chips" id="audience"></div></fieldset>
+      </div>
+      <ul class="tastes" id="tastes"></ul>
+      <p class="sr" id="taste-status" role="status"></p>
+    </div>
+  </section>
+
+  <section class="section gains-band" id="loi-ich" aria-labelledby="gain-title">
+    <div class="wrap">
+      <div class="section-head"><h2 id="gain-title">Bốn chuyện Kelo lo giúp bạn</h2></div>
+      <div class="gains">
+        <div><h3>Tính đúng số tiền sẽ trả</h3><p>Giá trên menu thường chưa có nước và VAT. Kelo cộng đủ rồi mới so với ngân sách của bạn.</p><p class="gain-eg"><s>Menu 199k</s> <em>Thực trả 251k mỗi người</em></p></div>
+        <div><h3>Chỉ tới tận gian</h3><p>Mỗi gợi ý có mã gian, tầng và lối đi từ thang cuốn, nên không phải dò bảng chỉ dẫn.</p><p class="gain-eg">Gian 301: lên tầng 3, rẽ trái, gian thứ 3</p></div>
+        <div><h3>Chọn theo tâm trạng</h3><p>Ngày mệt cần tô nước nóng, ngày vội cần có món nhanh. Cùng một mức tiền, câu trả lời sẽ khác nhau.</p><p class="gain-eg">Đang vội: ưu tiên quán ít phải đợi</p></div>
+        <div><h3>Hòa giải cả nhóm</h3><p>Người đòi lẩu, người đòi món Hàn. Kelo tìm quán chiều được nhiều ý nhất thay vì bắt ai đó nhịn.</p><p class="gain-eg">Lẩu và món Hàn: thử gian 306</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="cam-nang" aria-labelledby="post-title">
+    <div class="wrap">
+      <div class="section-head"><h2 id="post-title">Cẩm nang ăn uống cùng AI</h2></div>
+      <ul class="posts" id="posts"></ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer on-peach"><div class="wrap footer-row">
+  <p>© 2026 Kelo.</p>
+  <a href="../index.html">← Về trang mục lục</a>
+</div></footer>
+
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="dlg-bar"><h2 id="guide-title">Hướng dẫn sử dụng</h2><button class="icon-btn" type="button" data-close aria-label="Đóng hướng dẫn">×</button></div>
+  <div class="dlg-in">
+    <ol>
+      <li>Gõ một câu như “4 người, 200k, thèm lẩu” rồi bấm Điền, hoặc tự chọn từng mục. Gõ không dấu cũng được.</li>
+      <li>Bấm Chốt quán. Các gian được chọn sẽ sáng đèn trên sơ đồ.</li>
+      <li>Bấm Chỉ đường ở từng quán để xem lối đi, hoặc mở Xem bill để biết tổng tiền cả nhóm.</li>
+      <li>Chưa ưng thì bấm Gợi ý quán khác. Ưng rồi thì sao chép gửi cả nhóm.</li>
+    </ol>
+    <p class="hint">Bạn có thể dùng phím Tab để di chuyển, phím mũi tên để đổi ngân sách và tâm trạng, phím Esc để đóng bảng này. Kelo là bản mô phỏng, chạy hoàn toàn trên trình duyệt và không gửi dữ liệu đi đâu.</p>
+  </div>
+</dialog>
+
+<dialog id="reader" aria-labelledby="reader-title">
+  <div class="dlg-bar"><h2 id="reader-title"></h2><button class="icon-btn" type="button" data-close aria-label="Đóng bài viết">×</button></div>
+  <article class="dlg-in" id="reader-body"></article>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const VAT = 0.1;
+  const icon = c => `<svg class="icon" aria-hidden="true"><use href="#i-${c}"/></svg>`;
+  const vnd = k => `${Math.round(k * 1000).toLocaleString('vi-VN')}đ`;
+
+  /* ---------- Dữ liệu minh họa ---------- */
+  const CATS = {
+    lau:     { name: 'Lẩu nướng', who: 'Nhóm bạn, liên hoan', aud: ['friends', 'family'] },
+    viet:    { name: 'Cơm Việt',  who: 'Gia đình có ông bà, trẻ nhỏ', aud: ['family', 'office'] },
+    nhat:    { name: 'Đồ Nhật',   who: 'Cặp đôi, người đi một mình', aud: ['couple', 'solo'] },
+    han:     { name: 'Đồ Hàn',    who: 'Học sinh, sinh viên, nhóm bạn', aud: ['friends', 'solo'] },
+    healthy: { name: 'Healthy',   who: 'Dân văn phòng, người tập luyện', aud: ['office', 'solo'] },
+    au:      { name: 'Món Âu',    who: 'Hẹn hò, gia đình cuối tuần', aud: ['couple', 'family'] }
+  };
+  const MOODS = {
+    any:    { name: 'Sao cũng được' },
+    fun:    { name: 'Vui, muốn tụ tập', why: 'không khí hợp để ngồi lâu nói chuyện' },
+    tired:  { name: 'Mệt, cần đồ ấm', why: 'có món nóng, dễ ăn khi mệt' },
+    rush:   { name: 'Đang vội', why: 'ra món nhanh' },
+    date:   { name: 'Hẹn hò', why: 'chỗ ngồi riêng tư, đèn dịu' },
+    light:  { name: 'Muốn nhẹ bụng', why: 'nhiều rau, ít dầu mỡ' },
+    family: { name: 'Có trẻ nhỏ', why: 'có ghế trẻ em và món không cay' }
+  };
+  const AUD = { all: 'Tất cả', family: 'Gia đình', couple: 'Người yêu', friends: 'Bạn bè', office: 'Đồng nghiệp', solo: 'Một mình' };
+  const FLOORS = { 3: 'Lẩu, nướng', 2: 'Gia đình', 1: 'Ăn nhanh' };
+  const TIME = { off: .2, lunch: .7, dinner: 1 };
+
+  // Mã gian = tầng + vị trí từ trái sang; food, drink: nghìn đồng/người chưa VAT; wait: phút đợi lúc tối
+  const SHOPS = [
+    [101, 'Bếp Nhà Mận', 'viet', [], 'Cơm niêu, cá kho tộ', 95, 15, ['family', 'tired'], 10, 15],
+    [102, 'Phở Gánh Sương', 'viet', [], 'Phở bò tái nạm', 75, 10, ['rush', 'tired'], 6, 5],
+    [103, 'Lá và Hạt', 'healthy', [], 'Salad ức gà, ngũ cốc', 99, 35, ['light', 'rush'], 4, 5],
+    [104, 'Mì Ý Góc Phố', 'au', [], 'Mì Ý bò bằm', 129, 29, ['date', 'family'], 6, 15],
+    [105, 'Cuốn Xanh', 'healthy', ['viet'], 'Gỏi cuốn, bún trộn', 69, 15, ['light', 'rush'], 6, 5],
+    [106, 'Kimbap Chị Đậu', 'han', [], 'Kimbap, tokbokki', 79, 15, ['rush', 'fun'], 6, 10],
+    [201, 'Ramen Khói', 'nhat', [], 'Ramen xương hầm', 119, 20, ['tired', 'rush'], 4, 15],
+    [202, 'Sushi Vòng Quay', 'nhat', [], 'Sushi băng chuyền', 189, 25, ['fun', 'family'], 8, 25],
+    [203, 'Cơm Đá Nóng Sori', 'han', [], 'Cơm trộn thố đá', 109, 15, ['tired', 'rush'], 6, 10],
+    [204, 'Pizza Lò Củi Nắng', 'au', [], 'Pizza lò củi chia phần', 169, 29, ['family', 'fun', 'date'], 10, 20],
+    [205, 'Bếp Chay Mầm', 'healthy', ['viet'], 'Cơm gạo lứt, nấm kho', 119, 20, ['light', 'tired'], 8, 5],
+    [206, 'Mâm Quê Ba Miền', 'viet', ['lau'], 'Mâm cơm, lẩu cua đồng', 149, 15, ['family', 'fun'], 12, 20],
+    [301, 'Lẩu Ùng Ục', 'lau', [], 'Buffet lẩu', 199, 29, ['fun', 'tired', 'family'], 12, 35],
+    [302, 'Than Hồng Lửa', 'lau', ['han'], 'Buffet nướng than', 259, 35, ['fun'], 10, 40],
+    [303, 'Lẩu Tí Tách', 'lau', [], 'Lẩu nồi nhỏ từng người', 109, 15, ['tired', 'rush'], 4, 10],
+    [304, 'Quán Đèn Lồng', 'nhat', ['lau'], 'Xiên nướng, sashimi', 229, 45, ['date', 'fun'], 8, 25],
+    [305, 'Steak Bơ Tỏi', 'au', [], 'Bò áp chảo sốt bơ', 279, 45, ['date'], 6, 15],
+    [306, 'Hàn Tầng Mây', 'han', ['lau'], 'Thịt nướng, lẩu kimchi', 199, 25, ['fun', 'date', 'family'], 10, 30]
+  ].map(([id, name, cat, also, dish, food, drink, moods, seats, wait]) =>
+    ({ id, name, cat, also, dish, food, drink, moods, seats, wait, floor: Math.floor(id / 100), pos: id % 100 }));
+  const lower = c => CATS[c].name[0].toLowerCase() + CATS[c].name.slice(1); // giữ hoa "Nhật", "Hàn", "Âu"
+  const shop = id => SHOPS.find(s => s.id === id);
+
+  /* ---------- Giao diện, menu, hộp thoại ---------- */
+  const root = document.documentElement, themeBtn = $('#theme-toggle');
+  const applyTheme = t => {
+    root.dataset.theme = t;
+    themeBtn.setAttribute('aria-label', t === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối');
+    $('meta[name="theme-color"]').content = t === 'dark' ? '#40231a' : '#ffdccb';
+  };
+  applyTheme(root.dataset.theme);
+  themeBtn.addEventListener('click', () => {
+    const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(t);
+    try { localStorage.setItem('kelo-theme', t); } catch {}
+  });
+  const tick = () => {
+    const d = new Date();
+    $('#clock-time').textContent = d.toLocaleTimeString('vi-VN', { hour12: false });
+    $('#clock-date').textContent = d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  };
+  tick();
+  setInterval(tick, 1000);
+  const nav = $('#site-nav'), menuBtn = $('#menu-btn');
+  const setMenu = open => {
+    nav.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', open);
+    menuBtn.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
+  };
+  menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menuBtn.focus(); }
+  });
+  $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
+  $('#open-guide').addEventListener('click', () => $('#guide').showModal());
+
+  let toastTimer;
+  const toast = msg => {
+    $('#toast').textContent = msg;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { $('#toast').textContent = ''; }, 2600);
+  };
+  const copyText = async (text, done) => {
+    try { await navigator.clipboard.writeText(text); toast(done); }
+    catch { toast('Trình duyệt chặn sao chép. Bạn hãy bôi đen và chép tay nhé.'); }
+  };
+
+  /* ---------- Biểu mẫu ---------- */
+  $('#cravings').innerHTML = Object.entries(CATS).map(([k, c]) =>
+    `<label class="chip"><input type="checkbox" name="crave" value="${k}"${k === 'lau' ? ' checked' : ''}><span>${icon(k)}${c.name}</span></label>`).join('');
+  $('#moods').innerHTML = Object.entries(MOODS).map(([k, m]) =>
+    `<label class="chip"><input type="radio" name="mood" value="${k}"${k === 'any' ? ' checked' : ''}><span>${m.name}</span></label>`).join('');
+  const now = new Date(), hour = now.getHours() + now.getMinutes() / 60;
+  $('#time').value = hour >= 11.5 && hour < 13 ? 'lunch' : hour >= 18 && hour < 20 ? 'dinner' : 'off';
+
+  let people = 4;
+  const setPeople = n => {
+    people = Math.min(12, Math.max(1, n));
+    $('#people').textContent = people;
+    $('#less').disabled = people === 1;
+    $('#more').disabled = people === 12;
+  };
+  const setBudget = k => {
+    $('#budget').value = k;
+    const v = $('#budget').value;
+    $('#budget-out').textContent = `${v}k`;
+    $('#budget').setAttribute('aria-valuetext', `${v} nghìn đồng mỗi người`);
+  };
+  const setCravings = list => $$('[name="crave"]').forEach(i => { i.checked = list.includes(i.value); });
+  const read = () => ({
+    people, budget: +$('#budget').value, drink: $('#drink').checked, time: $('#time').value,
+    mood: $('[name="mood"]:checked').value, crave: $$('[name="crave"]:checked').map(i => i.value)
+  });
+  const markStale = () => { $('#stale').textContent = 'Bạn vừa đổi lựa chọn, bấm Chốt quán để cập nhật.'; };
+  $('#less').addEventListener('click', () => { setPeople(people - 1); markStale(); });
+  $('#more').addEventListener('click', () => { setPeople(people + 1); markStale(); });
+  $('#budget').addEventListener('input', e => setBudget(e.target.value));
+  $('#form').addEventListener('input', e => { if (e.target.id !== 'say') markStale(); });
+
+  /* ---------- Hiểu câu gõ tự do (có dấu hoặc không dấu) ---------- */
+  const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  const CAT_WORDS = {
+    lau: /\b(lau|nuong|bbq)\b/, viet: /\b(com nha|com viet|com nieu|mon viet|do viet|pho|bun)\b/,
+    nhat: /\b(do nhat|mon nhat|sushi|sashimi|ramen|udon)\b/, han: /\b(do han|mon han|kimbap|tokbokki|kimchi|com tron)\b/,
+    healthy: /\b(healthy|salad|rau|an chay|do chay|eat clean)\b/, au: /\b(mon au|do au|pizza|mi y|pasta|steak|bit tet|bo ap chao)\b/
+  };
+  const MOOD_WORDS = {
+    family: /\b(tre nho|tre em|em be|con nho|gia dinh)\b/, date: /\b(hen ho|nguoi yeu|lang man|ky niem)\b/,
+    rush: /\b(dang voi|voi qua|voi lam|gap|an nhanh)\b/, light: /\b(nhe bung|giam can|thanh dam|it dau)\b/,
+    tired: /\b(met|lanh|do am|buon)\b/, fun: /\b(vui|tu tap|sinh nhat|lien hoan|ban be)\b/
+  };
+  const NUM = { mot: 1, hai: 2, ba: 3, bon: 4, nam: 5, sau: 6, bay: 7, tam: 8, chin: 9, muoi: 10 };
+  const parse = raw => {
+    // Xử lý "lâu", "lầu", "vội" trước khi bỏ dấu để không nhầm với "lẩu" và "với"
+    let t = plain(raw.normalize('NFC').toLowerCase().replace(/lâu|lầu/g, ' ').replace(/vội/g, ' gap '))
+      .replace(/(\d{2,3})[.,]000\s*(dong|vnd|d)?/g, '$1k ')
+      .replace(/\b(khong (an|thich|them|muon)|ngan|tru|dung)\s+(do |mon )?\w+/g, ' ');
+    const out = {};
+    const money = /(\d+(?:[.,]\d+)?)\s*(k|nghin|ngan|trieu|tr)\b(\s*(\/|mot|moi|1)\s*(nguoi|ng))?/;
+    const m = t.match(money);
+    t = t.replace(money, ' ');
+    const p = t.match(/\b(\d+|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi)\s*(nguoi|ng|dua|ban|khach)\b/);
+    if (p) out.people = NUM[p[1]] || +p[1];
+    if (m) {
+      let k = parseFloat(m[1].replace(',', '.')) * (m[2].startsWith('tr') ? 1000 : 1);
+      if (!m[3] && /\b(tong|ca nhom|ca ban|tat ca)\b/.test(t)) k /= out.people || people;
+      out.budget = Math.floor(k / 10) * 10;
+    }
+    out.crave = Object.keys(CAT_WORDS).filter(c => CAT_WORDS[c].test(t));
+    out.mood = Object.keys(MOOD_WORDS).find(k => MOOD_WORDS[k].test(t));
+    return out;
+  };
+  const fillFromText = () => {
+    const r = parse($('#say').value), got = [];
+    if (r.people) { setPeople(r.people); got.push(`${people} người${r.people > 12 ? ' (tối đa 12)' : ''}`); }
+    if (r.budget !== undefined) {
+      setBudget(r.budget);
+      const v = +$('#budget').value;
+      got.push(`${v}k mỗi người${v !== r.budget ? ' (mức gần nhất)' : ''}`);
+    }
+    if (r.crave.length) { setCravings(r.crave); got.push(r.crave.map(lower).join(', ')); }
+    if (r.mood) { $(`[name="mood"][value="${r.mood}"]`).checked = true; got.push(MOODS[r.mood].name.toLowerCase()); }
+    $('#say-out').textContent = got.length ? `Đã điền: ${got.join('; ')}.` : 'Chưa nhận ra thông tin nào. Thử viết như “2 người, 150k, thèm sushi”.';
+    return got.length > 0;
+  };
+  $('#say-btn').addEventListener('click', () => { if (fillFromText()) markStale(); });
+  $('#say').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); if (fillFromText()) choose(true); }
+  });
+
+  /* ---------- Chọn quán ---------- */
+  const cost = (s, q) => Math.round((s.food + (q.drink ? s.drink : 0)) * (1 + VAT));
+  const covers = (s, q) => q.crave.filter(c => c === s.cat || s.also.includes(c));
+  const waitOf = (s, q) => Math.round(s.wait * TIME[q.time] / 5) * 5;
+  const waitText = w => w ? `đợi khoảng ${w} phút` : 'gần như có bàn ngay';
+  const score = (s, q) => {
+    const c = q.crave.length ? covers(s, q).length / q.crave.length * 80 : 0;
+    const main = q.crave.includes(s.cat) ? 8 : 0;
+    const mood = s.moods.includes(q.mood) ? 25 : 0;
+    const fit = cost(s, q) / q.budget * 10; // dùng gần hết ngân sách thường được phần ăn đầy đặn hơn
+    return c + main + mood + fit - waitOf(s, q) * (q.mood === 'rush' ? 1 : .25);
+  };
+  const names = list => list.map(lower).join(' và ');
+  let seen = new Set(), last = null;
+
+  const pick = q => {
+    const seated = SHOPS.filter(s => s.seats >= q.people);
+    const rank = list => list.sort((a, b) => score(b, q) - score(a, q));
+    const fits = seated.filter(s => cost(s, q) <= q.budget);
+    const hits = q.crave.length ? fits.filter(s => covers(s, q).length) : fits;
+    const fresh = list => list.filter(s => !seen.has(s.id));
+    const list = rank(fresh(hits)).slice(0, 3);
+    if (list.length < 2) list.push(...rank(fresh(fits).filter(s => !list.includes(s))).slice(0, 2 - list.length));
+
+    let notice = null;
+    if (!hits.length) {
+      const wanted = seated.filter(s => !q.crave.length || covers(s, q).length).sort((a, b) => cost(a, q) - cost(b, q))[0];
+      const what = q.crave.length ? ` ${names(q.crave)}` : '';
+      notice = wanted
+        ? { text: `Chưa có quán${what} nào vừa ${q.budget}k cho ${q.people} người. Rẻ nhất là ${wanted.name}, ${cost(wanted, q)}k mỗi người.`, raise: Math.ceil(cost(wanted, q) / 10) * 10 }
+        : { text: `Chưa có quán${what} nào đủ chỗ cho ${q.people} người ngồi chung. Bạn thử tách bàn hoặc đổi món.` };
+    }
+    return { list, notice };
+  };
+  const reason = (s, q) => {
+    const c = covers(s, q), bits = [];
+    if (c.length) bits.push(q.crave.length > 1 ? `Chiều được ${c.length}/${q.crave.length} ý của nhóm: ${names(c)}` : `Có ${names(c)} như bạn đang thèm`);
+    else if (q.crave.length) bits.push(`Không phải ${names(q.crave)}, nhưng vừa túi tiền`);
+    if (s.moods.includes(q.mood)) bits.push(MOODS[q.mood].why);
+    const left = q.budget - cost(s, q);
+    bits.push(left ? `còn dư ${left}k mỗi người` : 'vừa khít ngân sách', waitText(waitOf(s, q)));
+    const text = bits.join(', ');
+    return `${text[0].toUpperCase()}${text.slice(1)}.`;
+  };
+  const way = s => {
+    const left = s.pos <= 3, nth = left ? 4 - s.pos : s.pos - 3;
+    return `${s.floor === 1 ? 'Từ cửa chính' : `Từ cửa chính đi thang cuốn lên tầng ${s.floor}`}, rẽ ${left ? 'trái' : 'phải'}, gian thứ ${nth}.`;
+  };
+
+  const render = (q, moveFocus) => {
+    const { list, notice } = pick(q);
+    last = { q, list };
+    list.forEach(s => seen.add(s.id));
+    $('#stale').textContent = '';
+    $('#results-head').textContent = list.length ? `Kelo chốt ${list.length} quán` : 'Chưa chốt được quán nào';
+    $('#results-sub').textContent = `${q.people} người, tối đa ${q.budget}k mỗi người${q.crave.length ? `, thèm ${names(q.crave)}` : ''}${q.mood !== 'any' ? `, ${MOODS[q.mood].name.toLowerCase()}` : ''}`;
+    $('#notice').innerHTML = notice ? `<div class="notice"><p>${notice.text}</p>${notice.raise ? `<button class="link-btn" type="button" data-raise="${notice.raise}">Nâng lên ${notice.raise}k và chốt lại</button>` : ''}</div>` : '';
+    $('#picks').innerHTML = list.map(s => {
+      const food = s.food * q.people, drink = q.drink ? s.drink * q.people : 0, vat = (food + drink) * VAT;
+      return `<li class="pick">
+        <div class="pick-code">${s.id}<small>Tầng ${s.floor}</small></div>
+        <div class="pick-body">
+          <div><div class="pick-top"><h3>${s.name}</h3><span class="price">${cost(s, q)}k/người</span></div><p class="dish">${s.dish}</p></div>
+          <p>${reason(s, q)}</p>
+          <div class="pick-actions">
+            <button class="link-btn" type="button" data-way="${s.id}" aria-label="Chỉ đường tới ${s.name}">Chỉ đường</button>
+            <details><summary>Xem bill ${q.people} người</summary><table class="bill"><tbody>
+              <tr><th scope="row">Món ăn</th><td>${vnd(food)}</td></tr>
+              ${q.drink ? `<tr><th scope="row">Nước uống</th><td>${vnd(drink)}</td></tr>` : ''}
+              <tr><th scope="row">VAT 10%</th><td>${vnd(vat)}</td></tr>
+              <tr><th scope="row">Tổng cộng</th><td>${vnd(food + drink + vat)}</td></tr>
+            </tbody></table></details>
+          </div>
+        </div></li>`;
+    }).join('');
+    $('#after').hidden = !list.length;
+    $('#after').style.display = list.length ? '' : 'none';
+    $$('.unit').forEach(u => {
+      const on = list.some(s => s.id === +u.dataset.id);
+      u.classList.toggle('lit', on);
+    });
+    list.length ? show(list[0].id) : clearSpot();
+    if (moveFocus) {
+      $('#results-head').focus({ preventScroll: true });
+      $('#mall').scrollIntoView({ block: 'start' });
+    }
+  };
+  const choose = moveFocus => { seen = new Set(); render(read(), moveFocus); };
+
+  $('#form').addEventListener('submit', e => { e.preventDefault(); choose(true); });
+  $('#again').addEventListener('click', () => {
+    const q = last.q;
+    const remain = SHOPS.some(s => !seen.has(s.id) && s.seats >= q.people && cost(s, q) <= q.budget);
+    if (!remain) { seen = new Set(); toast('Đã hết quán vừa ngân sách, Kelo quay lại từ đầu.'); }
+    render(q, true);
+  });
+  $('#notice').addEventListener('click', e => {
+    const b = e.target.closest('[data-raise]');
+    if (b) { setBudget(b.dataset.raise); choose(true); }
+  });
+  $('#picks').addEventListener('click', e => {
+    const b = e.target.closest('[data-way]');
+    if (b) { show(+b.dataset.way); $('#mall').scrollIntoView({ block: 'start' }); }
+  });
+  $('#copy').addEventListener('click', () => {
+    const { q, list } = last;
+    copyText([`Kelo chốt cho ${q.people} người:`, ...list.map((s, i) => `${i + 1}. ${s.name} (${s.dish}), gian ${s.id} tầng ${s.floor}, ${cost(s, q)}k/người`), 'Cả nhà chọn số mấy?'].join('\n'), 'Đã sao chép, dán vào nhóm chat là xong.');
+  });
+
+  /* ---------- Sơ đồ tầng ---------- */
+  const mall = $('#mall');
+  mall.innerHTML = [3, 2, 1].map(f => `<div class="floor" data-floor="${f}">
+      <p class="floor-name"><b>Tầng ${f}</b>${FLOORS[f]}</p>
+      <div class="units">${SHOPS.filter(s => s.floor === f).map(s =>
+        `<button class="unit" type="button" data-id="${s.id}" style="grid-column:${s.pos > 3 ? s.pos + 1 : s.pos}" aria-label="Gian ${s.id}, ${s.name}, ${CATS[s.cat].name}">${icon(s.cat)}${s.id}</button>`).join('')}<div class="escalator"></div></div>
+      <div class="corridor"></div></div>`).join('') + '<p class="door">Cửa chính</p><svg class="route" aria-hidden="true"></svg>';
+  let active = null;
+  const drawRoute = animate => {
+    const svg = $('.route', mall);
+    if (!active) { svg.innerHTML = ''; return; }
+    // Gốc toạ độ của svg là mép trong đường viền của .mall
+    const box = svg.getBoundingClientRect(), s = shop(active);
+    const mid = (el, k) => { const r = el.getBoundingClientRect(); return k === 'x' ? r.left + r.width / 2 - box.left : r.top + r.height / 2 - box.top; };
+    const hall = f => mid($(`[data-floor="${f}"] .corridor`, mall), 'y');
+    const unit = $(`[data-id="${active}"]`, mall), x0 = mid($('.escalator', mall), 'x'), x1 = mid(unit, 'x');
+    const yEnd = unit.getBoundingClientRect().bottom - box.top + 3;
+    const d = `M${x0} ${hall(1)}V${hall(s.floor)}H${x1}V${yEnd}`;
+    svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+    svg.innerHTML = `<path class="route-mask${animate ? ' run' : ''}" pathLength="1" d="${d}" fill="none" style="stroke:var(--route)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x0}" cy="${hall(1)}" r="7" style="fill:var(--route)"/>`;
+  };
+  function show(id) {
+    active = id;
+    const s = shop(id), q = last.q;
+    $$('.unit').forEach(u => {
+      const on = +u.dataset.id === id;
+      u.classList.toggle('active', on);
+      u.setAttribute('aria-pressed', on);
+    });
+    $('#spot').innerHTML = `<h3>${s.name}, gian ${s.id}</h3><p>${way(s)}</p><p>${s.dish}, ${cost(s, q)}k mỗi người, tối đa ${s.seats} chỗ một bàn.</p>`;
+    drawRoute(true);
+  }
+  function clearSpot() {
+    active = null;
+    $$('.unit').forEach(u => { u.classList.remove('active'); u.setAttribute('aria-pressed', 'false'); });
+    $('#spot').innerHTML = '<h3>Chưa có quán nào sáng đèn</h3><p>Nâng ngân sách, hoặc bấm vào một gian để xem quán đó.</p>';
+    drawRoute();
+  }
+  mall.addEventListener('click', e => { const u = e.target.closest('.unit'); if (u) show(+u.dataset.id); });
+  // Đổi kích thước thì vẽ lại ngay, không chạy lại hiệu ứng (trừ lần gọi đầu khi kích thước chưa đổi)
+  let mallSize = `${mall.offsetWidth}x${mall.offsetHeight}`;
+  new ResizeObserver(() => {
+    const size = `${mall.offsetWidth}x${mall.offsetHeight}`;
+    if (size !== mallSize) { mallSize = size; drawRoute(false); }
+  }).observe(mall);
+
+  /* ---------- Bản đồ vị giác ---------- */
+  $('#audience').innerHTML = Object.entries(AUD).map(([k, n]) =>
+    `<label class="chip"><input type="radio" name="aud" value="${k}"${k === 'all' ? ' checked' : ''}><span>${n}</span></label>`).join('');
+  $('#tastes').innerHTML = Object.entries(CATS).map(([k, c]) => {
+    const own = SHOPS.filter(s => s.cat === k), min = Math.min(...own.map(s => cost(s, { drink: true })));
+    const floors = [...new Set(own.map(s => s.floor))].join(', ');
+    return `<li data-cat="${k}"><button class="taste" type="button"><span class="mark">${icon(k)}</span><span><b>${c.name}</b><span class="who">${c.who}. Tầng ${floors}</span></span><span class="from">từ <strong>${min}k</strong></span></button></li>`;
+  }).join('');
+  $('#audience').addEventListener('change', e => {
+    const a = e.target.value;
+    $$('#tastes li').forEach(li => li.classList.toggle('dim', a !== 'all' && !CATS[li.dataset.cat].aud.includes(a)));
+    $('#taste-status').textContent = `Đang hiện ${$$('#tastes li:not(.dim)').length} nhóm món.`;
+  });
+  $('#tastes').addEventListener('click', e => {
+    const li = e.target.closest('li');
+    if (li) { setCravings([li.dataset.cat]); choose(true); }
+  });
+
+  /* ---------- Cẩm nang ---------- */
+  const PROMPT = 'Đây là ảnh menu nhà hàng. Hãy dịch sang tiếng Việt thành bảng gồm: tên gốc, tên tiếng Việt, nguyên liệu chính, độ cay từ 0 đến 5, giá. Đánh dấu món có hải sản, đậu phộng hoặc sữa. Chỗ nào ảnh mờ, ghi "không đọc rõ", đừng đoán.';
+  const WAITS = [['11:00', 5], ['11:30', 15], ['12:15', 30], ['13:15', 10], ['17:30', 10], ['18:30', 35], ['19:30', 45], ['20:30', 15]];
+  const POSTS = [
+    { t: 'Combo 4 người có thật sự rẻ hơn gọi lẻ?', d: 'Cộng thử từng món trước khi gật đầu với chữ “tiết kiệm”.', b: `
+      <p>Combo chỉ rẻ khi bạn vốn định ăn hết mọi thứ trong đó. Ví dụ một combo lẩu 699k cho 4 người, giá minh họa:</p>
+      <table><thead><tr><th scope="col">Món trong combo</th><th scope="col">Giá lẻ</th></tr></thead><tbody>
+      <tr><td>Nồi lẩu</td><td>289k</td></tr><tr><td>2 đĩa bò</td><td>238k</td></tr><tr><td>Rau nấm</td><td>45k</td></tr><tr><td>4 ly nước</td><td>100k</td></tr><tr><td>Đĩa tráng miệng</td><td>65k</td></tr><tr><th scope="row">Cộng giá lẻ</th><th>737k</th></tr></tbody></table>
+      <p>Nếu cả nhóm muốn tráng miệng, combo rẻ hơn 38k. Nếu không ai ăn, gọi lẻ chỉ hết 672k, tức combo đắt hơn 27k.</p>
+      <p>Khi nhờ AI so sánh, hãy gửi cả giá lẻ lẫn giá combo và nói rõ món nào nhóm bạn sẽ bỏ qua.</p>` },
+    { t: 'Đi lúc mấy giờ để khỏi xếp hàng?', d: 'Lệch giờ cao điểm 45 phút là đã khác hẳn.', b: `
+      <p>Thời gian đợi bàn cuối tuần tại một quán lẩu đông khách, số liệu minh họa:</p>
+      <div class="bars">${WAITS.map(([h, m]) => `<div><span>${h}</span><i style="width:${m / 45 * 100}%"></i><span>${m} phút</span></div>`).join('')}</div>
+      <p>Hai khoảng dễ thở nhất là trước 11:30 và sau 13:00. Buổi tối, vào bàn lúc 17:30 nhanh hơn 19:30 khoảng 35 phút.</p>
+      <p>Nếu buộc phải đi đúng giờ đông, lấy số trước rồi hãy đi mua sắm. Và chọn sẵn quán dự phòng ở cùng tầng.</p>` },
+    { t: 'Dịch menu tiếng Nhật, tiếng Hàn bằng một tấm ảnh', d: 'Câu lệnh mẫu để hỏi được cả nguyên liệu và độ cay.', b: `
+      <p>Chụp thẳng góc, đủ sáng, mỗi ảnh một trang menu. Rồi gửi kèm câu lệnh này cho trợ lý AI bạn đang dùng:</p>
+      <p class="prompt">${PROMPT}</p>
+      <p><button class="btn" type="button" data-copy-prompt>Sao chép câu lệnh</button></p>
+      <p>Nếu trong nhóm có người dị ứng, bản dịch chỉ để tham khảo. Luôn hỏi lại nhân viên trước khi gọi món.</p>` },
+    { t: 'Buffet 199k, 259k hay 329k: chọn gói nào?', d: 'Tính số đĩa cần ăn để hòa vốn với từng gói.', b: `
+      <p>Lấy giá gói chia cho giá trung bình một đĩa gọi lẻ. Giả sử một đĩa thịt là 89k:</p>
+      <table><thead><tr><th scope="col">Gói</th><th scope="col">Số đĩa để hòa vốn</th></tr></thead><tbody><tr><td>199k</td><td>2,2 đĩa</td></tr><tr><td>259k</td><td>2,9 đĩa</td></tr><tr><td>329k</td><td>3,7 đĩa</td></tr></tbody></table>
+      <p>Người ăn ít nên dừng ở gói đầu. Gói cao chỉ đáng khi có món bạn thật sự muốn ăn, không phải vì danh sách dài hơn.</p>
+      <p>Nhớ hỏi ba điều: giá đã gồm VAT chưa, nước có tính riêng không, và có phụ thu đồ ăn thừa không.</p>` }
+  ];
+  $('#posts').innerHTML = POSTS.map((p, i) => `<li><button class="post" type="button" data-post="${i}" aria-haspopup="dialog"><b>${p.t}</b><span>${p.d}</span></button></li>`).join('');
+  $('#posts').addEventListener('click', e => {
+    const b = e.target.closest('[data-post]');
+    if (!b) return;
+    const p = POSTS[b.dataset.post];
+    $('#reader-title').textContent = p.t;
+    $('#reader-body').innerHTML = p.b;
+    $('#reader').showModal();
+    $('#reader').scrollTop = 0;
+  });
+  $('#reader-body').addEventListener('click', e => {
+    const b = e.target.closest('[data-copy-prompt]');
+    if (!b) return;
+    navigator.clipboard.writeText(PROMPT).then(() => { b.textContent = 'Đã sao chép'; }, () => { b.textContent = 'Hãy bôi đen và chép tay'; });
+  });
+
+  setPeople(4);
+  setBudget(200);
+  choose(false);
+})();
+</script>
+</body>
+</html>
